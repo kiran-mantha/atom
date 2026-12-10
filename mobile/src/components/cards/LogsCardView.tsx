@@ -237,7 +237,7 @@ export function LogsCardView({ logs, onAdd, onClose }: LogsCardViewProps) {
         </button>
       </form>
 
-      <div className="no-scrollbar flex max-h-[280px] flex-col gap-gutter-sm overflow-y-auto">
+      <div className="no-scrollbar flex flex-1 min-h-0 flex-col gap-gutter-sm overflow-y-auto">
         {visibleLogs.length === 0 && (
           <p className="py-gutter-lg text-center font-body text-body-sm text-dark-on-surface-variant">
             No log entries for {selectedDate === todayIso ? 'today' : selectedDate}.

@@ -3,6 +3,7 @@ import type { Session } from '@google/genai';
 import { useAudioPipeline } from './useAudioPipeline';
 import { useLocalStore } from './useLocalStore';
 import * as D from '../lib/data';
+import { syncAgendaReminders } from '../lib/notifications';
 import {
   connectLiveSession,
   describeGeminiError,
@@ -103,14 +104,22 @@ export function useAtomApp() {
 
   const addEvent = useCallback(
     (title: string, startIso: string, durationMinutes = 60) => {
-      update((data) => D.addAgendaEvent(data, title, startIso, durationMinutes));
+      update((data) => {
+        D.addAgendaEvent(data, title, startIso, durationMinutes);
+        syncAgendaReminders(data.agenda);
+        return data;
+      });
     },
     [update]
   );
 
   const deleteEvent = useCallback(
     (id: string) => {
-      update((data) => D.deleteAgendaEvent(data, id));
+      update((data) => {
+        D.deleteAgendaEvent(data, id);
+        syncAgendaReminders(data.agenda);
+        return data;
+      });
     },
     [update]
   );
@@ -140,6 +149,33 @@ export function useAtomApp() {
   const addLog = useCallback(
     (text: string, dateYmd?: string) => {
       update((data) => D.rememberNote(data, text, dateYmd));
+    },
+    [update]
+  );
+
+  const addDocNote = useCallback(
+    (title: string, content: string): string => {
+      let createdId = '';
+      update((data) => {
+        const res = D.addDocNote(data, title, content);
+        createdId = res.note.id;
+        return res.data;
+      });
+      return createdId;
+    },
+    [update]
+  );
+
+  const updateDocNote = useCallback(
+    (id: string, title: string, content: string) => {
+      update((data) => D.updateDocNote(data, id, title, content));
+    },
+    [update]
+  );
+
+  const deleteDocNote = useCallback(
+    (id: string) => {
+      update((data) => D.deleteDocNote(data, id));
     },
     [update]
   );
@@ -336,6 +372,9 @@ export function useAtomApp() {
     deleteChat,
     switchChat,
     addLog,
+    addDocNote,
+    updateDocNote,
+    deleteDocNote,
     sendTextTurn,
     startLiveVoice,
     stopLiveVoice,

@@ -79,7 +79,7 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
               type="text"
               value={title}
               onChange={(event) => setTitle(event.target.value)}
-              placeholder="Design review"
+              placeholder="Enter a title"
               maxLength={120}
               className="recessed-glass-input rounded-sm px-gutter-md py-gutter-sm text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none"
             />
@@ -137,7 +137,7 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
         </button>
       )}
 
-      <div className="no-scrollbar flex max-h-[320px] flex-col gap-gutter-sm overflow-y-auto">
+      <div className="no-scrollbar flex flex-1 min-h-0 flex-col gap-gutter-sm overflow-y-auto">
         {sorted.length === 0 && (
           <p className="py-gutter-lg text-center font-body text-body-sm text-dark-on-surface-variant">
             Nothing scheduled. Add a block above, or say “put gym at 7pm tomorrow” in Voice or Chat.

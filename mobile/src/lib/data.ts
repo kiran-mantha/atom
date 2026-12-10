@@ -4,6 +4,7 @@ import type {
   ChatMessage,
   ChatSession,
   ChecklistItem,
+  DocNote,
   ChecklistTag,
   Note,
   Settings
@@ -42,6 +43,7 @@ export function createEmptyData(apiKey = bakedApiKey()): AppData {
     agenda: [],
     sessions: [],
     notes: [],
+    docNotes: [],
     settings: { ...defaultSettings(apiKey), activeSessionId: null }
   };
 }
@@ -239,6 +241,38 @@ export function purgeCompletedTasks(
   });
   if (nextChecklist.length === data.checklist.length) return data;
   return { ...data, checklist: nextChecklist };
+}
+
+export function addDocNote(data: AppData, title: string, content: string): { data: AppData; note: DocNote } {
+  const now = nowIso();
+  const note: DocNote = {
+    id: makeId('doc'),
+    title,
+    content,
+    createdAt: now,
+    updatedAt: now
+  };
+  return {
+    data: { ...data, docNotes: [note, ...(data.docNotes ?? [])] },
+    note
+  };
+}
+
+export function updateDocNote(data: AppData, id: string, title: string, content: string): AppData {
+  const now = nowIso();
+  return {
+    ...data,
+    docNotes: (data.docNotes ?? []).map((n) =>
+      n.id === id ? { ...n, title, content, updatedAt: now } : n
+    )
+  };
+}
+
+export function deleteDocNote(data: AppData, id: string): AppData {
+  return {
+    ...data,
+    docNotes: (data.docNotes ?? []).filter((n) => n.id !== id)
+  };
 }
 
 export function rememberNote(data: AppData, text: string, dateYmd?: string): AppData {

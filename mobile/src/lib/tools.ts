@@ -103,6 +103,30 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
       properties: { fact: { type: Type.STRING } },
       required: ['fact']
     }
+  },
+  {
+    name: 'get_logs',
+    description:
+      'Read the user\'s daily logs/notes. Optionally pass date (YYYY-MM-DD) to filter to a specific day; omit to get recent logs.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        date: { type: Type.STRING, description: 'Optional YYYY-MM-DD date filter' }
+      }
+    }
+  },
+  {
+    name: 'add_log_entry',
+    description:
+      'Add a new daily log entry. Optionally pass date (YYYY-MM-DD); defaults to today.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        content: { type: Type.STRING },
+        date: { type: Type.STRING, description: 'Optional YYYY-MM-DD date (defaults to today)' }
+      },
+      required: ['content']
+    }
   }
 ];
 
@@ -237,6 +261,41 @@ export function runTool(name: string, args: Record<string, unknown>, data: AppDa
       const fact = textArg(args, 'fact');
       if (!fact) return { data, response: { error: 'fact is required' } };
       return { data: rememberNote(data, fact), response: { remembered: fact } };
+    }
+    case 'get_logs': {
+      const dateFilter = textArg(args, 'date');
+      const toYmd = (iso: string) => {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      };
+      const entries = (
+        dateFilter
+          ? data.notes.filter((n) => toYmd(n.createdAt) === dateFilter)
+          : data.notes.slice(-20)
+      ).map((n) => ({
+        id: n.id,
+        content: n.text,
+        date: toYmd(n.createdAt),
+        createdAt: n.createdAt
+      }));
+      return {
+        data,
+        response: {
+          date: dateFilter || 'recent',
+          count: entries.length,
+          entries
+        }
+      };
+    }
+    case 'add_log_entry': {
+      const content = textArg(args, 'content');
+      const date = textArg(args, 'date') || undefined;
+      if (!content) return { data, response: { error: 'content is required' } };
+      return {
+        data: rememberNote(data, content, date),
+        response: { added: content, date: date ?? 'today' }
+      };
     }
     default:
       return { data, response: { error: `Unknown tool: ${name}` } };

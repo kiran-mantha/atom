@@ -4,12 +4,14 @@ import { AgendaCardView } from './cards/AgendaCardView';
 import { ChatCardView } from './cards/ChatCardView';
 import { ChecklistCardView } from './cards/ChecklistCardView';
 import { LogsCardView } from './cards/LogsCardView';
+import { NotesCardView } from './cards/NotesCardView';
 
-type CardId = 'checklist' | 'logs' | 'agenda' | 'chat';
+type CardId = 'checklist' | 'logs' | 'notes' | 'agenda' | 'chat';
 
 const TRAY: Array<{ id: CardId; icon: string; label: string }> = [
   { id: 'checklist', icon: 'checklist', label: 'Daily Checklist' },
   { id: 'logs', icon: 'history', label: 'Logs' },
+  { id: 'notes', icon: 'description', label: 'Notes' },
   { id: 'agenda', icon: 'calendar_today', label: 'Agenda & Events' },
   { id: 'chat', icon: 'chat_bubble', label: 'Atom Chat' }
 ];
@@ -178,7 +180,7 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig }: HomeScreenProps) 
             </div>
           </section>
         ) : (
-          <div key={activeCard} className="card-expand-anim">
+          <div key={activeCard} className="card-expand-anim flex flex-1 flex-col min-h-0">
             {activeCard === 'checklist' && (
               <ChecklistCardView
                 items={data.checklist}
@@ -217,6 +219,15 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig }: HomeScreenProps) 
               <LogsCardView
                 logs={data.notes}
                 onAdd={app.addLog}
+                onClose={() => setActiveCard(null)}
+              />
+            )}
+            {activeCard === 'notes' && (
+              <NotesCardView
+                notes={data.docNotes ?? []}
+                onAdd={app.addDocNote}
+                onUpdate={app.updateDocNote}
+                onDelete={app.deleteDocNote}
                 onClose={() => setActiveCard(null)}
               />
             )}

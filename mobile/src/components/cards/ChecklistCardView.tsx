@@ -104,7 +104,7 @@ export function ChecklistCardView({
         </div>
       </form>
 
-      <div className="no-scrollbar flex max-h-[330px] flex-col gap-gutter-sm overflow-y-auto">
+      <div className="no-scrollbar flex flex-1 min-h-0 flex-col gap-gutter-sm overflow-y-auto">
         {items.length === 0 && (
           <p className="py-gutter-lg text-center font-body text-body-sm text-dark-on-surface-variant">
             Nothing here yet. Add a task above, or just say “add milk to my list” in Voice or Chat.

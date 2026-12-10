@@ -29,7 +29,7 @@ interface CardShellProps {
 export function CardShell({ icon, tone = 'primary', title, subtitle, onClose, children }: CardShellProps) {
   const styles = TONE_STYLES[tone];
   return (
-    <section className="smoked-glass-panel card-expand-anim flex min-h-[470px] flex-col gap-gutter-md rounded-lg p-gutter-md">
+    <section className="smoked-glass-panel card-expand-anim flex flex-1 min-h-0 flex-col gap-gutter-md rounded-lg p-gutter-md">
       <header className="flex items-center justify-between gap-gutter-sm border-b border-dark-outline-variant/60 pb-gutter-sm">
         <div className="flex items-center gap-gutter-sm">
           <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${styles.ring} ${styles.icon}`}>

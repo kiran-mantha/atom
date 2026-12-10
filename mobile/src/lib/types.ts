@@ -55,12 +55,21 @@ export interface Settings {
   fireflies: boolean;
 }
 
+export interface DocNote {
+  id: string;
+  title: string;
+  content: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface AppData {
   version: 1;
   checklist: ChecklistItem[];
   agenda: AgendaEvent[];
   sessions: ChatSession[];
   notes: Note[];
+  docNotes?: DocNote[];
   settings: Settings;
 }
 

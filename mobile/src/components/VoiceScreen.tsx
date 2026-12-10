@@ -29,12 +29,6 @@ const VOICE_STATE: Record<string, { label: string; dot: string; text: string; en
   }
 };
 
-function formatClock(timestamp: string): string {
-  const date = new Date(timestamp);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-}
-
 interface VoiceScreenProps {
   app: AtomApp;
   /** Hide the full screen but keep the Live session running as a floating pill. */
@@ -48,16 +42,45 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
   const [seconds, setSeconds] = useState(0);
   const state = VOICE_STATE[app.status] ?? VOICE_STATE.idle;
   const active = app.audio.micActive;
-  const data = app.store.data;
-  const activeSession = data.settings.activeSessionId
-    ? data.sessions.find((s) => s.id === data.settings.activeSessionId)
-    : undefined;
-  const recent = activeSession?.messages.slice(-4) ?? [];
   const hasApiKey = app.hasApiKey;
 
   useEffect(() => {
     const timer = window.setInterval(() => setSeconds((value) => value + 1), 1000);
     return () => window.clearInterval(timer);
+  }, []);
+
+  // Keep the screen awake and unlocked while voice mode is active.
+  useEffect(() => {
+    let sentinel: WakeLockSentinel | null = null;
+    let active = true;
+
+    const acquire = async () => {
+      try {
+        if (active && 'wakeLock' in navigator && document.visibilityState === 'visible') {
+          sentinel = await navigator.wakeLock.request('screen');
+        }
+      } catch {
+        // Ignore if Wake Lock API is unsupported or denied by the OS.
+      }
+    };
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible' && !sentinel) {
+        void acquire();
+      }
+    };
+
+    void acquire();
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      active = false;
+      document.removeEventListener('visibilitychange', onVisibility);
+      if (sentinel) {
+        void sentinel.release().catch(() => {});
+        sentinel = null;
+      }
+    };
   }, []);
 
   const mm = String(Math.floor(seconds / 60)).padStart(2, '0');
@@ -76,6 +99,11 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
 
   return (
     <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col justify-between bg-black py-gutter-lg">
+      {/* Faint bloom behind the controls so the frosted glass has something to refract. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(120%_90%_at_50%_-20%,rgba(56,189,248,0.22),rgba(99,102,241,0.12)_38%,transparent_72%)]"
+      />
       <header className="relative flex items-start justify-between px-gutter-lg safe-top">
         <div className="pt-1.5">
           <span className="font-mono text-label-sm tabular-nums tracking-widest text-dark-primary">
@@ -131,7 +159,7 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
             type="button"
             onClick={end}
             aria-label="End voice session"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-dark-error/45 bg-dark-error-container/75 text-dark-error transition-colors hover:bg-dark-error-container"
+            className="amoled-danger-pill flex h-10 w-10 items-center justify-center rounded-full text-dark-error"
           >
             <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
               call_end
@@ -186,31 +214,12 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
         className="mx-auto flex h-[36vh] w-full max-w-[330px] flex-col justify-end px-gutter-lg pb-gutter-sm"
       >
         <div className="transcript-fade no-scrollbar flex flex-col gap-gutter-md overflow-y-auto pr-1">
-          {!active && !app.liveUserText && !app.liveModelText && recent.length === 0 && (
+          {!active && !app.liveUserText && !app.liveModelText && (
             <p className="font-body text-body-md leading-relaxed text-dark-on-surface-variant">
               Tap Start Voice Session for a live, hands-free conversation. ATOM can add tasks and
               schedule events just by talking.
             </p>
           )}
-
-          {!active &&
-            recent.map((message) => (
-              <div
-                key={message.id}
-                className={`max-w-[86%] ${message.role === 'user' ? 'self-end text-right' : 'self-start'}`}
-              >
-                <p
-                  className={`font-body text-body-md leading-relaxed ${
-                    message.role === 'user' ? 'text-dark-primary/80' : 'text-dark-on-surface'
-                  }`}
-                >
-                  {message.text}
-                </p>
-                <span className="font-mono text-mono-xs text-dark-on-surface-variant">
-                  {formatClock(message.timestamp)}
-                </span>
-              </div>
-            ))}
 
           {app.liveModelText && (
             <div className="max-w-[86%] self-start">

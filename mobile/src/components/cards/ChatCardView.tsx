@@ -95,7 +95,7 @@ export function ChatCardView({
               </button>
             </div>
 
-            <div className="no-scrollbar flex max-h-[300px] flex-col gap-gutter-xs overflow-y-auto">
+            <div className="no-scrollbar flex flex-1 min-h-0 flex-col gap-gutter-xs overflow-y-auto">
               {sessions.length === 0 && (
                 <p className="py-gutter-lg text-center font-body text-body-sm text-dark-on-surface-variant">
                   No chats yet. Tap "New chat" to start a conversation.
@@ -170,7 +170,7 @@ export function ChatCardView({
         <>
           <div
             ref={scrollRef}
-            className="no-scrollbar flex max-h-[300px] min-h-[160px] flex-col gap-gutter-sm overflow-y-auto"
+            className="no-scrollbar flex flex-1 min-h-0 flex-col gap-gutter-sm overflow-y-auto"
           >
             {messages.length === 0 && (
               <div className="smoked-glass-subcard self-start rounded-sm p-gutter-md">

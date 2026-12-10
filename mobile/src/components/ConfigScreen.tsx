@@ -163,7 +163,7 @@ export function ConfigScreen({ app, onClose }: ConfigScreenProps) {
 
           <p className="font-body text-body-sm text-dark-on-surface-variant">
             Create a key in Google AI Studio. It is saved in this app's storage and used to call Gemini
-            directly from the phone — no ATOM server is involved.
+            directly from the phone.
           </p>
 
           <button
@@ -278,10 +278,6 @@ export function ConfigScreen({ app, onClose }: ConfigScreenProps) {
             <span className="min-w-0">
               <span className="block font-title text-title-sm text-dark-on-surface">
                 Fireflies
-              </span>
-              <span className="font-body text-body-sm text-dark-on-surface-variant">
-                Drifting particles on the backdrop. This is the app's heaviest animation — turn it
-                off to save battery. Applies instantly.
               </span>
             </span>
             <span
