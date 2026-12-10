@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ConfigScreen } from './components/ConfigScreen';
 import { HomeScreen } from './components/HomeScreen';
 import { MiniVoiceBar } from './components/MiniVoiceBar';
@@ -44,9 +44,11 @@ export default function App() {
   }, [app]);
 
   const minimizeVoice = useCallback(() => {
-    setVoiceMinimized(true);
+    // Only float a pill when a session is actually running; otherwise there is
+    // nothing to keep alive.
+    if (app.audio.micActive || app.status !== 'idle') setVoiceMinimized(true);
     setView('home');
-  }, []);
+  }, [app]);
 
   const endVoice = useCallback(() => {
     app.stopLiveVoice();
@@ -56,6 +58,13 @@ export default function App() {
   const miniBar = voiceMinimized ? (
     <MiniVoiceBar app={app} onExpand={openVoice} onEnd={endVoice} />
   ) : null;
+
+  // If the session dies on its own, drop the pill; the Home banner shows the error.
+  useEffect(() => {
+    if (voiceMinimized && !app.audio.micActive && app.status === 'idle') {
+      setVoiceMinimized(false);
+    }
+  }, [app.audio.micActive, app.status, voiceMinimized]);
 
   // Leaving the voice screen keeps the Live session alive while minimized; the
   // user ends it explicitly with the call-end button.

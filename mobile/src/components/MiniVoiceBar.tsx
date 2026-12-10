@@ -2,6 +2,7 @@ import type { AtomApp } from '../hooks/useAtomApp';
 
 const STATUS: Record<string, { label: string; dot: string; text: string }> = {
   idle: { label: 'MIC OFF', dot: 'bg-dark-outline', text: 'text-dark-on-surface-variant' },
+  connecting: { label: 'CONNECTING', dot: 'bg-warning', text: 'text-warning' },
   listening: { label: 'LISTENING', dot: 'bg-dark-secondary', text: 'text-dark-secondary' },
   thinking: { label: 'THINKING', dot: 'bg-dark-tertiary', text: 'text-dark-tertiary' },
   speaking: { label: 'SPEAKING', dot: 'bg-dark-primary', text: 'text-dark-primary' }
@@ -19,7 +20,14 @@ interface MiniVoiceBarProps {
  * running so the user can move around the app and tap back in at any time.
  */
 export function MiniVoiceBar({ app, onExpand, onEnd }: MiniVoiceBarProps) {
-  const state = STATUS[app.status] ?? STATUS.idle;
+  const label = app.audio.micMuted
+    ? 'MUTED'
+    : app.status !== 'idle'
+      ? app.status
+      : app.audio.micActive
+        ? 'connecting'
+        : 'idle';
+  const state = STATUS[label] ?? STATUS.idle;
   const caption = app.liveModelText || app.liveUserText || app.error;
 
   return (
