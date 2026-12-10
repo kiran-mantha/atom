@@ -1,0 +1,351 @@
+import { useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
+import type { AtomApp } from '../hooks/useAtomApp';
+import { DEFAULT_LIVE_MODEL, DEFAULT_TEXT_MODEL, DEFAULT_VOICE } from '../lib/data';
+
+const VOICES = ['Puck', 'Charon', 'Kore', 'Fenrir', 'Aoede', 'Leda', 'Orus', 'Zephyr'];
+
+const MODEL_PRESETS = [
+  { value: DEFAULT_TEXT_MODEL, label: 'Fast · 3.5 Flash Lite' },
+  { value: 'gemini-3.5-flash', label: 'Balanced · 3.5 Flash' }
+];
+
+const LIVE_PRESETS = [
+  { value: DEFAULT_LIVE_MODEL, label: 'Default · 3.8 Live' },
+  { value: 'gemini-4-live', label: 'Gemini 4 Live' }
+];
+
+function Section({
+  icon,
+  tone,
+  title,
+  subtitle,
+  children
+}: {
+  icon: string;
+  tone: string;
+  title: string;
+  subtitle: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="smoked-glass-panel flex flex-col gap-gutter-md rounded-lg p-gutter-md">
+      <div className="flex items-center gap-gutter-sm border-b border-dark-outline-variant/60 pb-gutter-sm">
+        <div className={`flex h-8 w-8 items-center justify-center rounded-full border ${tone}`}>
+          <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+            {icon}
+          </span>
+        </div>
+        <div className="min-w-0">
+          <h2 className="font-title text-title-sm text-dark-on-surface">{title}</h2>
+          <span className="font-mono text-mono-xs text-dark-on-surface-variant">{subtitle}</span>
+        </div>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+const fieldClass =
+  'recessed-glass-input rounded-sm px-gutter-md py-gutter-sm font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none';
+
+const labelClass = 'flex flex-col gap-gutter-xs';
+
+interface ConfigScreenProps {
+  app: AtomApp;
+  onClose: () => void;
+}
+
+export function ConfigScreen({ app, onClose }: ConfigScreenProps) {
+  const settings = app.store.data.settings;
+  const [apiKey, setApiKey] = useState(settings.apiKey);
+  const [textModel, setTextModel] = useState(settings.textModel);
+  const [liveModel, setLiveModel] = useState(settings.liveModel);
+  const [voiceName, setVoiceName] = useState(settings.voiceName);
+  const [honorific, setHonorific] = useState(settings.honorific);
+  const [showKey, setShowKey] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const [testResult, setTestResult] = useState<{ ok: boolean; message: string } | null>(null);
+
+  const dirty = useMemo(
+    () =>
+      apiKey !== settings.apiKey ||
+      textModel !== settings.textModel ||
+      liveModel !== settings.liveModel ||
+      voiceName !== settings.voiceName ||
+      honorific !== settings.honorific,
+    [apiKey, honorific, liveModel, settings, textModel, voiceName]
+  );
+
+  const commit = () => {
+    app.saveSettings({ apiKey, textModel, liveModel, voiceName, honorific });
+    setSaved(true);
+    window.setTimeout(() => setSaved(false), 1600);
+  };
+
+  const testKey = async () => {
+    setTesting(true);
+    setTestResult(null);
+    if (dirty) commit();
+    const result = await app.testKey(apiKey.trim(), textModel.trim() || DEFAULT_TEXT_MODEL);
+    setTestResult(result);
+    setTesting(false);
+  };
+
+  return (
+    <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col gap-gutter-md pb-gutter-xl">
+      <header className="sticky top-0 z-30 px-gutter-md pb-gutter-sm pt-gutter-md safe-top">
+        <div className="smoked-glass-panel flex items-center justify-between gap-gutter-sm rounded-lg px-gutter-md py-gutter-sm">
+          <div className="flex items-center gap-gutter-sm">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Back to Home"
+              className="tray-glass-idle flex h-9 w-9 items-center justify-center rounded-full text-dark-on-surface-variant hover:text-dark-on-surface"
+            >
+              <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                arrow_back
+              </span>
+            </button>
+            <h1 className="font-headline text-headline-md tracking-tight text-dark-on-surface">
+              Configuration
+            </h1>
+          </div>
+          <button
+            type="button"
+            onClick={commit}
+            disabled={!dirty}
+            className={`rounded-full border px-gutter-sm py-0.5 font-mono text-label-sm uppercase transition-colors ${
+              saved
+                ? 'border-success/40 bg-success/20 text-success'
+                : dirty
+                  ? 'border-dark-primary/50 bg-dark-primary-container/20 text-dark-primary'
+                  : 'border-dark-outline-variant text-dark-on-surface-variant'
+            }`}
+          >
+            {saved ? 'Saved' : dirty ? 'Save' : 'Local'}
+          </button>
+        </div>
+      </header>
+
+      <main className="flex flex-1 flex-col gap-gutter-md px-gutter-md">
+        <Section
+          icon="key"
+          tone="border-dark-primary/40 bg-dark-primary-container/20 text-dark-primary"
+          title="Gemini API Key"
+          subtitle="Stored only on this device"
+        >
+          <label className={labelClass}>
+            <span className="font-label text-label-lg text-dark-on-surface">API key</span>
+            <div className="relative">
+              <input
+                type={showKey ? 'text' : 'password'}
+                value={apiKey}
+                onChange={(event) => setApiKey(event.target.value)}
+                placeholder="AIza…"
+                autoComplete="off"
+                spellCheck={false}
+                className={`${fieldClass} w-full pr-11`}
+              />
+              <button
+                type="button"
+                onClick={() => setShowKey((value) => !value)}
+                aria-label={showKey ? 'Hide API key' : 'Show API key'}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-dark-on-surface-variant"
+              >
+                <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                  {showKey ? 'visibility_off' : 'visibility'}
+                </span>
+              </button>
+            </div>
+          </label>
+
+          <p className="font-body text-body-sm text-dark-on-surface-variant">
+            Create a key in Google AI Studio. It is saved in this app's storage and used to call Gemini
+            directly from the phone — no ATOM server is involved.
+          </p>
+
+          <button
+            type="button"
+            onClick={() => void testKey()}
+            disabled={testing || !apiKey.trim()}
+            className="glass-btn flex w-full items-center justify-center gap-gutter-sm rounded-sm py-2.5 font-label text-label-lg font-semibold text-dark-primary disabled:opacity-50"
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              network_check
+            </span>
+            {testing ? 'Testing…' : 'Test key'}
+          </button>
+
+          {testResult && (
+            <p
+              className={`rounded-sm border p-gutter-sm font-body text-body-sm ${
+                testResult.ok
+                  ? 'border-success/40 bg-success/10 text-success'
+                  : 'border-dark-error/40 bg-dark-error-container/20 text-dark-error'
+              }`}
+            >
+              {testResult.message}
+            </p>
+          )}
+        </Section>
+
+        <Section
+          icon="memory"
+          tone="border-dark-tertiary/40 bg-dark-tertiary/20 text-dark-tertiary"
+          title="Models"
+          subtitle="Text and realtime voice"
+        >
+          <label className={labelClass}>
+            <span className="font-label text-label-lg text-dark-on-surface">Chat model</span>
+            <select
+              value={textModel}
+              onChange={(event) => setTextModel(event.target.value)}
+              className="recessed-glass-input rounded-sm px-gutter-md py-gutter-sm font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none"
+            >
+              {MODEL_PRESETS.map((preset) => (
+                <option key={preset.value} value={preset.value} className="bg-dark-surface-container">
+                  {preset.label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className={labelClass}>
+            <span className="font-label text-label-lg text-dark-on-surface">Live voice model</span>
+            <select
+              value={liveModel}
+              onChange={(event) => setLiveModel(event.target.value)}
+              className="recessed-glass-input rounded-sm px-gutter-md py-gutter-sm font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none"
+            >
+              {LIVE_PRESETS.map((preset) => (
+                <option key={preset.value} value={preset.value} className="bg-dark-surface-container">
+                  {preset.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </Section>
+
+        <Section
+          icon="graphic_eq"
+          tone="border-dark-secondary/40 bg-dark-secondary/20 text-dark-secondary"
+          title="Voice & Persona"
+          subtitle="How ATOM sounds and speaks to you"
+        >
+          <label className={labelClass}>
+            <span className="font-label text-label-lg text-dark-on-surface">Voice</span>
+            <select
+              value={voiceName}
+              onChange={(event) => setVoiceName(event.target.value)}
+              className="recessed-glass-input rounded-sm px-gutter-md py-gutter-sm font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none"
+            >
+              {[...new Set([voiceName, ...VOICES, DEFAULT_VOICE])].filter(Boolean).map((voice) => (
+                <option key={voice} value={voice} className="bg-dark-surface-container">
+                  {voice}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className={labelClass}>
+            <span className="font-label text-label-lg text-dark-on-surface">Preferred honorific</span>
+            <input
+              type="text"
+              value={honorific}
+              maxLength={24}
+              onChange={(event) => setHonorific(event.target.value)}
+              placeholder="Sir"
+              className={fieldClass}
+            />
+          </label>
+        </Section>
+
+        <Section
+          icon="eco"
+          tone="border-success/40 bg-success/15 text-success"
+          title="Appearance & Battery"
+          subtitle="Ambient effects"
+        >
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.fireflies}
+            onClick={() => app.saveSettings({ fireflies: !settings.fireflies })}
+            className="smoked-glass-subcard flex w-full items-center justify-between gap-gutter-sm rounded-sm p-gutter-md text-left"
+          >
+            <span className="min-w-0">
+              <span className="block font-title text-title-sm text-dark-on-surface">
+                Fireflies
+              </span>
+              <span className="font-body text-body-sm text-dark-on-surface-variant">
+                Drifting particles on the backdrop. This is the app's heaviest animation — turn it
+                off to save battery. Applies instantly.
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
+                settings.fireflies ? 'bg-dark-primary-container' : 'bg-dark-surface-container-highest'
+              }`}
+            >
+              <span
+                className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-transform ${
+                  settings.fireflies ? 'translate-x-5' : 'translate-x-0.5'
+                }`}
+              />
+            </span>
+          </button>
+        </Section>
+
+        <Section
+          icon="backup"
+          title="Data & Backup"
+          subtitle="Export or restore on-device data"
+          tone="border-dark-primary/40 bg-dark-primary-container/20 text-dark-primary"
+        >
+          <div className="smoked-glass-subcard flex items-center justify-between rounded-sm px-gutter-md py-gutter-sm font-mono text-mono-xs text-dark-on-surface-variant">
+            <span>
+              {app.store.data.checklist.length} tasks · {app.store.data.agenda.length} events · {app.store.data.notes.length} logs
+            </span>
+            <span>On-device JSON</span>
+          </div>
+          <div className="grid grid-cols-2 gap-gutter-sm">
+            <button
+              type="button"
+              onClick={() => void app.exportBackup()}
+              className="glass-btn flex items-center justify-center gap-gutter-xs rounded-sm py-2.5 font-label text-label-sm font-semibold text-dark-primary"
+            >
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>
+              Export
+            </button>
+            <label className="glass-btn flex cursor-pointer items-center justify-center gap-gutter-xs rounded-sm py-2.5 font-label text-label-sm font-semibold text-dark-on-surface">
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">upload</span>
+              Import
+              <input
+                type="file"
+                accept="application/json,.json"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) void app.importBackup(file);
+                  e.target.value = '';
+                }}
+              />
+            </label>
+          </div>
+        </Section>
+
+        <p className="text-center font-body text-body-sm text-dark-on-surface-variant">
+          ATOM runs on your phone. Data, key and settings never leave this device except in calls to
+          Google's Gemini API.
+        </p>
+
+        <p className="text-center font-mono text-mono-xs text-dark-on-surface-variant">
+          ATOM Mobile · v0.2.0 · standalone
+        </p>
+      </main>
+    </div>
+  );
+}

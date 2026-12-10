@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Full backup rules for ATOM Mobile.
+     The app is fully local/standalone: no Google login, no server. All app
+     data (tasks, agenda, chat, notes, settings) lives in SharedPreferences via
+     Capacitor Preferences under the key atom.data.v1. Including it in Auto
+     Backup lets a reinstall restore the user's data. An exported backup file
+     (Data & Backup card) remains the portable copy the user fully controls. -->
+<full-backup-content>
+    <include domain="sharedpref" path="." />
+</full-backup-content>

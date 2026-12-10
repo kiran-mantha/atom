@@ -1,0 +1,268 @@
+import { useMemo, useState } from 'react';
+import type { Note } from '../../lib/types';
+import { CardShell } from './CardShell';
+
+function localIsoOffset(daysOffset: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + daysOffset);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function toLocalYmd(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function formatStamp(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+}
+
+interface LogsCardViewProps {
+  logs: Note[];
+  onAdd: (text: string, dateYmd?: string) => void;
+  onClose: () => void;
+}
+
+export function LogsCardView({ logs, onAdd, onClose }: LogsCardViewProps) {
+  const todayIso = localIsoOffset(0);
+  const yesterdayIso = localIsoOffset(-1);
+
+  const [selectedDate, setSelectedDate] = useState<string>(todayIso);
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [calMonth, setCalMonth] = useState<{ year: number; month: number }>(() => {
+    const now = new Date();
+    return { year: now.getFullYear(), month: now.getMonth() };
+  });
+  const [draft, setDraft] = useState('');
+
+  const countByDate = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const entry of logs) {
+      const ymd = toLocalYmd(entry.createdAt);
+      if (ymd) map.set(ymd, (map.get(ymd) ?? 0) + 1);
+    }
+    return map;
+  }, [logs]);
+
+  const visibleLogs = useMemo(
+    () => logs.filter((entry) => toLocalYmd(entry.createdAt) === selectedDate).reverse(),
+    [logs, selectedDate]
+  );
+
+  const calendarCells = useMemo(() => {
+    const firstWeekday = new Date(calMonth.year, calMonth.month, 1).getDay();
+    const daysInMonth = new Date(calMonth.year, calMonth.month + 1, 0).getDate();
+    const cells: Array<number | null> = [];
+    for (let i = 0; i < firstWeekday; i++) cells.push(null);
+    for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+    return cells;
+  }, [calMonth]);
+
+  const monthLabel = new Date(calMonth.year, calMonth.month, 1).toLocaleString(undefined, {
+    month: 'short',
+    year: 'numeric'
+  });
+
+  const shiftMonth = (delta: number) => {
+    setCalMonth(({ year, month }) => {
+      const next = new Date(year, month + delta, 1);
+      return { year: next.getFullYear(), month: next.getMonth() };
+    });
+  };
+
+  const openCalendar = () => {
+    setCalendarOpen((prev) => {
+      if (!prev) {
+        const [y, m] = selectedDate.split('-').map(Number);
+        if (y && m) setCalMonth({ year: y, month: m - 1 });
+      }
+      return !prev;
+    });
+  };
+
+  const submit = () => {
+    const value = draft.trim();
+    if (!value) return;
+    onAdd(value, selectedDate === todayIso ? undefined : selectedDate);
+    setDraft('');
+  };
+
+  return (
+    <CardShell
+      icon="history"
+      tone="secondary"
+      title="Logs"
+      subtitle={`${visibleLogs.length} Entr${visibleLogs.length === 1 ? 'y' : 'ies'} · ${selectedDate === todayIso ? 'Today' : selectedDate === yesterdayIso ? 'Yesterday' : selectedDate}`}
+      onClose={onClose}
+    >
+      {/* Date selector pills + customized calendar toggle */}
+      <div className="flex items-center justify-between gap-gutter-xs">
+        <div className="flex items-center gap-gutter-xs">
+          {[
+            { label: 'Today', ymd: todayIso },
+            { label: 'Yesterday', ymd: yesterdayIso }
+          ].map((item) => {
+            const active = selectedDate === item.ymd;
+            return (
+              <button
+                key={item.ymd}
+                type="button"
+                onClick={() => {
+                  setSelectedDate(item.ymd);
+                  setCalendarOpen(false);
+                }}
+                className={`rounded-full px-3 py-1 font-label text-label-sm transition-colors ${
+                  active
+                    ? 'bg-dark-secondary/25 text-dark-secondary border border-dark-secondary/40'
+                    : 'bg-dark-surface-container-low text-dark-on-surface-variant border border-dark-outline-variant/50'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          onClick={openCalendar}
+          aria-label="Choose log date"
+          aria-expanded={calendarOpen}
+          className={`flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-mono-xs transition-colors ${
+            calendarOpen
+              ? 'bg-dark-primary-container/25 text-dark-primary border border-dark-primary/40'
+              : 'bg-dark-surface-container-low text-dark-on-surface-variant border border-dark-outline-variant/50'
+          }`}
+        >
+          <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+            calendar_month
+          </span>
+          <span>{selectedDate}</span>
+        </button>
+      </div>
+
+      {/* Customized Calendar Popover */}
+      {calendarOpen && (
+        <div className="smoked-glass-subcard rounded-md p-gutter-sm flex flex-col gap-gutter-xs">
+          <div className="flex items-center justify-between px-1">
+            <button
+              type="button"
+              onClick={() => shiftMonth(-1)}
+              aria-label="Previous month"
+              className="flex h-7 w-7 items-center justify-center rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container-high"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
+            </button>
+            <span className="font-title text-title-sm text-dark-on-surface">{monthLabel}</span>
+            <button
+              type="button"
+              onClick={() => shiftMonth(1)}
+              aria-label="Next month"
+              className="flex h-7 w-7 items-center justify-center rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container-high"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-7 text-center font-mono text-mono-xs text-dark-on-surface-variant">
+            {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
+              <span key={i} className="py-1">{d}</span>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-7 gap-1">
+            {calendarCells.map((day, idx) => {
+              if (day === null) return <span key={`empty-${idx}`} />;
+              const ymd = `${calMonth.year}-${String(calMonth.month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+              const isSelected = ymd === selectedDate;
+              const isToday = ymd === todayIso;
+              const hasLogs = (countByDate.get(ymd) ?? 0) > 0;
+              return (
+                <button
+                  key={ymd}
+                  type="button"
+                  onClick={() => {
+                    setSelectedDate(ymd);
+                    setCalendarOpen(false);
+                  }}
+                  className={`relative flex h-8 flex-col items-center justify-center rounded-sm font-mono text-mono-xs transition-colors ${
+                    isSelected
+                      ? 'bg-dark-secondary text-dark-on-secondary font-semibold'
+                      : isToday
+                        ? 'border border-dark-primary/60 text-dark-primary'
+                        : 'text-dark-on-surface hover:bg-dark-surface-container-high'
+                  }`}
+                >
+                  <span>{day}</span>
+                  {hasLogs && (
+                    <span
+                      className={`h-1 w-1 rounded-full ${isSelected ? 'bg-dark-on-secondary' : 'bg-dark-secondary'}`}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Direct log input (defaults to Today) */}
+      <form
+        className="flex items-center gap-gutter-sm"
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit();
+        }}
+      >
+        <input
+          type="text"
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          placeholder={`Add log for ${selectedDate === todayIso ? 'today' : selectedDate}…`}
+          maxLength={300}
+          className="recessed-glass-input flex-1 rounded-sm px-gutter-md py-gutter-sm text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none"
+        />
+        <button
+          type="submit"
+          aria-label="Add log entry"
+          disabled={!draft.trim()}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-dark-secondary/25 text-dark-secondary transition-colors hover:bg-dark-secondary/40 disabled:opacity-40"
+        >
+          <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+            add
+          </span>
+        </button>
+      </form>
+
+      <div className="no-scrollbar flex max-h-[280px] flex-col gap-gutter-sm overflow-y-auto">
+        {visibleLogs.length === 0 && (
+          <p className="py-gutter-lg text-center font-body text-body-sm text-dark-on-surface-variant">
+            No log entries for {selectedDate === todayIso ? 'today' : selectedDate}.
+          </p>
+        )}
+        {visibleLogs.map((entry) => (
+          <div
+            key={entry.id}
+            className="smoked-glass-subcard flex items-start gap-gutter-sm rounded-sm p-gutter-md"
+          >
+            <span
+              className="material-symbols-outlined mt-0.5 text-title-sm text-dark-secondary"
+              aria-hidden="true"
+            >
+              history
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="font-body text-body-sm text-dark-on-surface">{entry.text}</p>
+              <span className="font-mono text-mono-xs uppercase text-dark-on-surface-variant">
+                {formatStamp(entry.createdAt)}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </CardShell>
+  );
+}

@@ -1,0 +1,74 @@
+export type ChecklistTag = 'today' | 'work' | 'errands';
+
+export interface ChecklistItem {
+  id: string;
+  title: string;
+  tag: ChecklistTag;
+  completed: boolean;
+  createdAt: string;
+  completedAt?: string;
+}
+
+export interface AgendaEvent {
+  id: string;
+  title: string;
+  startIso: string;
+  durationMinutes: number;
+  location?: string;
+  notes?: string;
+  createdAt: string;
+}
+
+export type ChatRole = 'user' | 'atom';
+
+export interface ChatMessage {
+  id: string;
+  role: ChatRole;
+  text: string;
+  timestamp: string;
+}
+
+export interface ChatSession {
+  id: string;
+  title: string;
+  messages: ChatMessage[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Note {
+  id: string;
+  text: string;
+  createdAt: string;
+}
+
+export interface Settings {
+  /** Gemini API key. Stored only on this device. */
+  apiKey: string;
+  textModel: string;
+  liveModel: string;
+  voiceName: string;
+  honorific: string;
+  lastBackupAt?: string;
+  activeSessionId: string | null;
+  /** Ambient firefly animation on the backdrop. Off saves a lot of battery. */
+  fireflies: boolean;
+}
+
+export interface AppData {
+  version: 1;
+  checklist: ChecklistItem[];
+  agenda: AgendaEvent[];
+  sessions: ChatSession[];
+  notes: Note[];
+  settings: Settings;
+}
+
+export interface BackupFile {
+  app: 'atom-mobile';
+  version: 1;
+  exportedAt: string;
+  data: AppData;
+}
+
+export type AtomStatus = 'idle' | 'listening' | 'thinking' | 'speaking';

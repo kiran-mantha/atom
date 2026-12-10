@@ -1,0 +1,123 @@
+import { useCallback, useState } from 'react';
+import { ConfigScreen } from './components/ConfigScreen';
+import { HomeScreen } from './components/HomeScreen';
+import { MiniVoiceBar } from './components/MiniVoiceBar';
+import { Onboarding } from './components/Onboarding';
+import { Starfield } from './components/Starfield';
+import { VoiceScreen } from './components/VoiceScreen';
+import { useAtomApp } from './hooks/useAtomApp';
+
+type View = 'home' | 'voice' | 'config';
+
+const ONBOARDED_KEY = 'atom.mobile.onboarded';
+
+function readOnboarded(): boolean {
+  try {
+    return localStorage.getItem(ONBOARDED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export default function App() {
+  const app = useAtomApp();
+  const [view, setView] = useState<View>('home');
+  const [onboarded, setOnboarded] = useState(readOnboarded);
+  // Voice minimized to the floating pill: session keeps running, app stays usable.
+  const [voiceMinimized, setVoiceMinimized] = useState(false);
+  const fireflies = app.store.data.settings.fireflies;
+
+  const finishOnboarding = useCallback(() => {
+    try {
+      localStorage.setItem(ONBOARDED_KEY, '1');
+    } catch {
+      // Non-fatal: onboarding repeats next launch if storage is unavailable.
+    }
+    setOnboarded(true);
+  }, []);
+
+  const openVoice = useCallback(() => {
+    // Kick off inside the tap gesture so the WebView allows mic capture.
+    if (app.hasApiKey) void app.startLiveVoice();
+    setVoiceMinimized(false);
+    setView('voice');
+  }, [app]);
+
+  const minimizeVoice = useCallback(() => {
+    setVoiceMinimized(true);
+    setView('home');
+  }, []);
+
+  const endVoice = useCallback(() => {
+    app.stopLiveVoice();
+    setVoiceMinimized(false);
+  }, [app]);
+
+  const miniBar = voiceMinimized ? (
+    <MiniVoiceBar app={app} onExpand={openVoice} onEnd={endVoice} />
+  ) : null;
+
+  // Leaving the voice screen keeps the Live session alive while minimized; the
+  // user ends it explicitly with the call-end button.
+
+  if (!app.store.ready) {
+    return (
+      <div className="relative flex min-h-[100dvh] w-full max-w-[430px] flex-col items-center justify-center gap-gutter-md">
+        <Starfield variant="space" fireflies={fireflies} />
+        <img
+          src="/atom.svg"
+          alt="ATOM"
+          className="core-breath relative z-10 h-20 w-20 rounded-lg shadow-[0_0_48px_rgba(56,189,248,0.3)]"
+        />
+        <span className="relative z-10 font-mono text-label-sm uppercase tracking-[0.3em] text-dark-primary">
+          Initializing
+        </span>
+      </div>
+    );
+  }
+
+  if (!onboarded) {
+    return <Onboarding onDone={finishOnboarding} />;
+  }
+
+  if (view === 'voice') {
+    return (
+      <div className="relative min-h-[100dvh] w-full">
+        <Starfield variant="amoled" fireflies={fireflies} />
+        <VoiceScreen
+          app={app}
+          onMinimize={minimizeVoice}
+          onEnd={() => {
+            endVoice();
+            setView('home');
+          }}
+          onOpenConfig={() => setView('config')}
+        />
+      </div>
+    );
+  }
+
+  if (view === 'config') {
+    return (
+      <div
+        className="relative min-h-[100dvh] w-full"
+        style={voiceMinimized ? { paddingTop: 56 } : undefined}
+      >
+        <Starfield variant="amoled" fireflies={fireflies} />
+        <ConfigScreen app={app} onClose={() => setView('home')} />
+        {miniBar}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="relative min-h-[100dvh] w-full"
+      style={voiceMinimized ? { paddingTop: 56 } : undefined}
+    >
+      <Starfield variant="amoled" fireflies={fireflies} />
+      <HomeScreen app={app} onOpenVoice={openVoice} onOpenConfig={() => setView('config')} />
+      {miniBar}
+    </div>
+  );
+}
