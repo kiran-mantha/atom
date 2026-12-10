@@ -110,7 +110,7 @@ export default function App() {
     return (
       <div
         className="relative min-h-[100dvh] w-full"
-        style={voiceMinimized ? { paddingTop: 56 } : undefined}
+        style={voiceMinimized ? { paddingTop: 'calc(env(safe-area-inset-top, 0px) + 66px)' } : undefined}
       >
         <Starfield variant="amoled" fireflies={fireflies} />
         <ConfigScreen app={app} onClose={() => setView('home')} />
@@ -122,7 +122,7 @@ export default function App() {
   return (
     <div
       className="relative min-h-[100dvh] w-full"
-      style={voiceMinimized ? { paddingTop: 56 } : undefined}
+      style={voiceMinimized ? { paddingTop: 'calc(env(safe-area-inset-top, 0px) + 66px)' } : undefined}
     >
       <Starfield variant="amoled" fireflies={fireflies} />
       <HomeScreen app={app} onOpenVoice={openVoice} onOpenConfig={() => setView('config')} />
