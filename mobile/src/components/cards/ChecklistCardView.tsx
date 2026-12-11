@@ -33,8 +33,11 @@ export function ChecklistCardView({
 }: ChecklistCardViewProps) {
   const [draft, setDraft] = useState('');
   const [tag, setTag] = useState<ChecklistTag>('today');
-  const active = items.filter((item) => !item.completed).length;
-  const done = items.length - active;
+  const activeItems = items.filter((item) => !item.completed);
+  const completedItems = items.filter((item) => item.completed);
+  const orderedItems = [...activeItems, ...completedItems];
+  const active = activeItems.length;
+  const done = completedItems.length;
 
   const submit = () => {
     const value = draft.trim();
@@ -110,7 +113,7 @@ export function ChecklistCardView({
             Nothing here yet. Add a task above, or just say “add milk to my list” in Voice or Chat.
           </p>
         )}
-        {items.map((item) => (
+        {orderedItems.map((item) => (
           <div
             key={item.id}
             className="smoked-glass-subcard flex items-start gap-gutter-sm rounded-sm p-gutter-md"

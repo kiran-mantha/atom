@@ -194,6 +194,21 @@ export function deleteChecklistItem(data: AppData, id: string): AppData {
   return { ...data, checklist: data.checklist.filter((item) => item.id !== id) };
 }
 
+/** Removes completed checklist items whose `completedAt` is older than `maxAgeMs` (default 12h). */
+export function clearOldCompletedChecklist(
+  data: AppData,
+  maxAgeMs = 12 * 60 * 60 * 1000
+): AppData {
+  const cutoff = Date.now() - maxAgeMs;
+  const filtered = data.checklist.filter((item) => {
+    if (!item.completed) return true;
+    const ts = item.completedAt ? new Date(item.completedAt).getTime() : NaN;
+    return !Number.isFinite(ts) || ts > cutoff;
+  });
+  if (filtered.length === data.checklist.length) return data;
+  return { ...data, checklist: filtered };
+}
+
 export function clearCompletedChecklist(data: AppData): AppData {
   return { ...data, checklist: data.checklist.filter((item) => !item.completed) };
 }

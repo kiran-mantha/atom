@@ -21,7 +21,7 @@
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/atom_splash</item>
         <item name="windowSplashScreenBackground">@color/atom_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/atom_mark</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/atom_splash_icon</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>

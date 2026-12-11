@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Session } from '@google/genai';
 import { useAudioPipeline } from './useAudioPipeline';
 import { useLocalStore } from './useLocalStore';
@@ -11,7 +11,7 @@ import {
   testGeminiKey
 } from '../lib/gemini';
 import { runTool } from '../lib/tools';
-import { exportBackupFile, readBackupFile } from '../lib/backup';
+import { exportBackupFile, readBackupFile, runDailyBackupIfDue } from '../lib/backup';
 import type { AtomStatus, ChecklistTag, Settings } from '../lib/types';
 
 function mergeTranscription(previous: string, next: string): string {
@@ -43,6 +43,12 @@ export function useAtomApp() {
   });
 
   const { flush, getData, replace, reset, update } = store;
+
+  useEffect(() => {
+    if (!store.ready) return;
+    update((data) => D.clearOldCompletedChecklist(data));
+    void runDailyBackupIfDue(getData());
+  }, [store.ready, getData, update]);
 
   const executeTool = useCallback(
     (name: string, args: Record<string, unknown>) => {
@@ -105,9 +111,9 @@ export function useAtomApp() {
   const addEvent = useCallback(
     (title: string, startIso: string, durationMinutes = 60) => {
       update((data) => {
-        D.addAgendaEvent(data, title, startIso, durationMinutes);
-        syncAgendaReminders(data.agenda);
-        return data;
+        const next = D.addAgendaEvent(data, title, startIso, durationMinutes);
+        syncAgendaReminders(next.agenda);
+        return next;
       });
     },
     [update]
@@ -116,9 +122,9 @@ export function useAtomApp() {
   const deleteEvent = useCallback(
     (id: string) => {
       update((data) => {
-        D.deleteAgendaEvent(data, id);
-        syncAgendaReminders(data.agenda);
-        return data;
+        const next = D.deleteAgendaEvent(data, id);
+        syncAgendaReminders(next.agenda);
+        return next;
       });
     },
     [update]

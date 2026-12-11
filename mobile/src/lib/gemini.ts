@@ -241,4 +241,50 @@ export async function testGeminiKey(
   }
 }
 
+export interface ModelOption {
+  value: string;
+  label: string;
+}
+
+/** Fetches available Gemini models for the given API key, split by chat vs live voice support. */
+export async function fetchGeminiModels(
+  apiKey: string
+): Promise<{ chatModels: ModelOption[]; liveModels: ModelOption[] }> {
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}&pageSize=100`
+  );
+  if (!res.ok) {
+    throw new Error(`Failed to fetch models (${res.status})`);
+  }
+  const data = (await res.json()) as {
+    models?: Array<{
+      name?: string;
+      displayName?: string;
+      supportedGenerationMethods?: string[];
+    }>;
+  };
+  const chatModels: ModelOption[] = [];
+  const liveModels: ModelOption[] = [];
+
+  const isPracticalGemini3Plus = (id: string) =>
+    /^gemini-(3|4)/i.test(id) &&
+    !/(embedding|imagen|veo|gemma|aqa|tts|image)/i.test(id);
+
+  for (const m of data.models ?? []) {
+    const rawName = m.name ?? '';
+    const value = rawName.startsWith('models/') ? rawName.slice('models/'.length) : rawName;
+    if (!value || !isPracticalGemini3Plus(value)) continue;
+    const label = m.displayName ? `${m.displayName} (${value})` : value;
+    const methods = m.supportedGenerationMethods ?? [];
+    if (methods.includes('generateContent') && chatModels.length < 5) {
+      chatModels.push({ value, label });
+    }
+    if (methods.includes('bidiGenerateContent') && liveModels.length < 5) {
+      liveModels.push({ value, label });
+    }
+  }
+
+  return { chatModels, liveModels };
+}
+
 export { runTool };

@@ -1,4 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
+import { App as CapApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
+import { Filesystem } from '@capacitor/filesystem';
+import { LocalNotifications } from '@capacitor/local-notifications';
 import { ConfigScreen } from './components/ConfigScreen';
 import { HomeScreen } from './components/HomeScreen';
 import { MiniVoiceBar } from './components/MiniVoiceBar';
@@ -66,6 +70,42 @@ export default function App() {
     }
   }, [app.audio.micActive, app.status, voiceMinimized]);
 
+  useEffect(() => {
+    if (!app.store.ready || !Capacitor.isNativePlatform()) return;
+    const key = 'atom:permissionsPrompted';
+    if (window.localStorage.getItem(key)) return;
+    window.localStorage.setItem(key, '1');
+
+    void (async () => {
+      await LocalNotifications.requestPermissions().catch(() => {});
+      await Filesystem.requestPermissions().catch(() => {});
+      try {
+        const stream = await navigator.mediaDevices?.getUserMedia({ audio: true });
+        stream?.getTracks().forEach((track) => track.stop());
+      } catch {
+        // User declined or mic unavailable; voice mode will prompt again if needed.
+      }
+    })();
+  }, [app.store.ready]);
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    const handle = CapApp.addListener('backButton', () => {
+      if (view === 'config') {
+        setView('home');
+        return;
+      }
+      if (view === 'voice') {
+        minimizeVoice();
+        return;
+      }
+      void CapApp.exitApp();
+    });
+    return () => {
+      void handle.then((listener) => listener.remove());
+    };
+  }, [view, minimizeVoice]);
+
   // Leaving the voice screen keeps the Live session alive while minimized; the
   // user ends it explicitly with the call-end button.
 
@@ -121,11 +161,16 @@ export default function App() {
 
   return (
     <div
-      className="relative min-h-[100dvh] w-full"
+      className="relative flex h-[100dvh] w-full flex-col overflow-hidden"
       style={voiceMinimized ? { paddingTop: 'calc(env(safe-area-inset-top, 0px) + 66px)' } : undefined}
     >
       <Starfield variant="amoled" fireflies={fireflies} />
-      <HomeScreen app={app} onOpenVoice={openVoice} onOpenConfig={() => setView('config')} />
+      <HomeScreen
+        app={app}
+        onOpenVoice={openVoice}
+        onOpenConfig={() => setView('config')}
+        voiceMinimized={voiceMinimized}
+      />
       {miniBar}
     </div>
   );
