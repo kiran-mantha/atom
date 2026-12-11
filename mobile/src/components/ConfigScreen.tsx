@@ -375,7 +375,7 @@ export function ConfigScreen({ app, onClose }: ConfigScreenProps) {
                     ? 'check_circle'
                     : exportState === 'error'
                       ? 'error'
-                      : 'download'}
+                      : 'upload'}
               </span>
               {exportState === 'saving'
                 ? 'Backing up…'
@@ -386,7 +386,7 @@ export function ConfigScreen({ app, onClose }: ConfigScreenProps) {
                     : 'Export'}
             </button>
             <label className="glass-btn flex cursor-pointer items-center justify-center gap-gutter-xs rounded-sm py-2.5 font-label text-label-sm font-semibold text-dark-on-surface">
-              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">upload</span>
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>
               Import
               <input
                 type="file"
