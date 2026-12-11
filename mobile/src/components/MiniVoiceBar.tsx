@@ -32,10 +32,10 @@ export function MiniVoiceBar({ app, onExpand, onEnd }: MiniVoiceBarProps) {
 
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-gutter-md"
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-2.5"
       style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 10px)' }}
     >
-      <div className="pointer-events-auto flex w-full max-w-[398px] items-center gap-gutter-xs rounded-full border border-dark-primary/30 bg-[rgba(9,13,22,0.88)] px-1.5 py-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.6)] backdrop-blur-md">
+      <div className="pointer-events-auto flex w-full max-w-[410px] items-center gap-gutter-xs rounded-full border border-dark-primary/30 bg-[rgba(9,13,22,0.88)] px-1.5 py-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.6)] backdrop-blur-md">
         <button
           type="button"
           onClick={onExpand}

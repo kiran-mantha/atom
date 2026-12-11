@@ -66,6 +66,7 @@ export async function syncAgendaReminders(events: AgendaEvent[]): Promise<void> 
       title: event.title,
       body: `Starts in ${REMINDER_LEAD_MINUTES} minutes · ${reminderTime(startsAt)}`,
       channelId: CHANNEL_ID,
+      smallIcon: 'ic_stat_atom',
       schedule: {
         at: new Date(startsAt - LEAD_MS),
         allowWhileIdle: true,

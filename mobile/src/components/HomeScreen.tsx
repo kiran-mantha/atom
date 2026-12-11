@@ -11,8 +11,8 @@ type CardId = 'checklist' | 'logs' | 'notes' | 'agenda' | 'chat';
 const TRAY: Array<{ id: CardId; icon: string; label: string }> = [
   { id: 'checklist', icon: 'checklist', label: 'Daily Checklist' },
   { id: 'logs', icon: 'history', label: 'Logs' },
-  { id: 'notes', icon: 'description', label: 'Notes' },
   { id: 'agenda', icon: 'calendar_today', label: 'Agenda & Events' },
+  { id: 'notes', icon: 'description', label: 'Notes' },
   { id: 'chat', icon: 'chat_bubble', label: 'Atom Chat' }
 ];
 
@@ -43,9 +43,10 @@ interface HomeScreenProps {
   app: AtomApp;
   onOpenVoice: () => void;
   onOpenConfig: () => void;
+  voiceMinimized?: boolean;
 }
 
-export function HomeScreen({ app, onOpenVoice, onOpenConfig }: HomeScreenProps) {
+export function HomeScreen({ app, onOpenVoice, onOpenConfig, voiceMinimized = false }: HomeScreenProps) {
   const { data } = app.store;
   const [activeCard, setActiveCard] = useState<CardId | null>('checklist');
   const [activeChatSessionId, setActiveChatSessionId] = useState<string | null>(null);
@@ -58,8 +59,12 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig }: HomeScreenProps) 
   ).length;
 
   return (
-    <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col pb-28">
-      <header className="sticky top-0 z-30 px-gutter-md pb-gutter-sm pt-gutter-md safe-top">
+    <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-[430px] flex-1 flex-col overflow-hidden pb-[90px]">
+      <header
+        className={`relative z-30 shrink-0 px-2.5 pb-1 ${
+          voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'
+        }`}
+      >
         <div className="smoked-glass-panel flex items-center justify-between gap-gutter-sm rounded-lg px-gutter-md py-gutter-sm">
           <div className="flex items-center gap-gutter-sm">
             <img
@@ -110,7 +115,7 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig }: HomeScreenProps) 
         </div>
       </header>
 
-      <main className="flex flex-1 flex-col justify-center px-gutter-md pt-gutter-sm">
+      <main className="flex min-h-0 flex-1 flex-col px-2.5 pt-1">
         {!hasApiKey && (
           <button
             type="button"
@@ -237,10 +242,10 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig }: HomeScreenProps) 
 
       <nav
         aria-label="Module tray"
-        className="fixed bottom-4 left-1/2 z-40 w-[calc(100%-32px)] max-w-[398px] -translate-x-1/2"
+        className="fixed bottom-4 left-1/2 z-40 w-[calc(100%-20px)] max-w-[410px] -translate-x-1/2"
       >
         <div className="smoked-glass-panel rounded-full px-gutter-md py-gutter-xs">
-          <div className="no-scrollbar flex justify-center items-center gap-gutter-md overflow-x-auto px-1 py-1.5">
+          <div className="no-scrollbar flex items-center justify-between overflow-x-auto px-2 py-1.5">
             {TRAY.map((item) => {
               const isActive = activeCard === item.id;
               return (

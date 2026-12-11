@@ -42,8 +42,8 @@ function stamp(): string {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
 }
 
-/** Writes a backup JSON file and opens the Android share sheet. */
-export async function exportBackupFile(data: AppData): Promise<'shared' | 'downloaded'> {
+/** Writes a backup JSON file to `Documents/Atom/backup/atom-backup.json` in internal storage. */
+export async function exportBackupFile(data: AppData): Promise<'saved' | 'downloaded'> {
   const json = serializeBackup(data);
   const fileName = `atom-backup-${stamp()}.json`;
 
@@ -58,24 +58,63 @@ export async function exportBackupFile(data: AppData): Promise<'shared' | 'downl
     return 'downloaded';
   }
 
-  // Write to Documents (persistent, discoverable via file manager) rather than
-  // Cache, which the system can clear. This file is the user's portable copy —
-  // it survives app deletion if copied off the device (via the share sheet,
-  // USB, or a file manager), and Android Auto Backup restores the in-app store
-  // on reinstall via res/xml/backup_rules.xml.
-  const written = await Filesystem.writeFile({
-    path: fileName,
+  await Filesystem.writeFile({
+    path: DAILY_BACKUP_PATH,
     data: json,
     directory: Directory.Documents,
-    encoding: Encoding.UTF8
+    encoding: Encoding.UTF8,
+    recursive: true
   });
-  await Share.share({
-    title: 'ATOM backup',
-    text: 'ATOM data backup',
-    files: [written.uri],
-    dialogTitle: 'Save or share your ATOM backup'
-  });
-  return 'shared';
+  return 'saved';
+}
+
+const DAILY_BACKUP_KEY = 'atom:lastDailyBackupDate';
+const DAILY_BACKUP_PATH = 'Atom/backup/atom-backup.json';
+
+function todayKey(): string {
+  const now = new Date();
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+function hasAnyData(data: AppData): boolean {
+  return (
+    data.checklist.length +
+      data.agenda.length +
+      data.sessions.reduce((sum, s) => sum + s.messages.length, 0) +
+      data.notes.length +
+      (data.docNotes?.length ?? 0) >
+    0
+  );
+}
+
+/**
+ * Runs once per day in the morning (from 05:00 local time) when the app starts.
+ * Writes (and overwrites) `Books/Atom/backup/atom-backup.json` in internal shared
+ * storage so data can be recovered after an app data clear.
+ */
+export async function runDailyBackupIfDue(data: AppData): Promise<void> {
+  if (!Capacitor.isNativePlatform()) return;
+  if (!hasAnyData(data)) return;
+
+  const now = new Date();
+  if (now.getHours() < 5) return;
+
+  const today = todayKey();
+  if (window.localStorage.getItem(DAILY_BACKUP_KEY) === today) return;
+
+  try {
+    await Filesystem.writeFile({
+      path: DAILY_BACKUP_PATH,
+      data: serializeBackup(data),
+      directory: Directory.Documents,
+      encoding: Encoding.UTF8,
+      recursive: true
+    });
+    window.localStorage.setItem(DAILY_BACKUP_KEY, today);
+  } catch {
+    // Best-effort background backup; never block app startup.
+  }
 }
 
 /** Opens the system file picker (used for restore). */

@@ -7,7 +7,8 @@ const VOICES = ['Puck', 'Charon', 'Kore', 'Fenrir', 'Aoede', 'Leda', 'Orus', 'Ze
 
 const MODEL_PRESETS = [
   { value: DEFAULT_TEXT_MODEL, label: 'Fast · 3.5 Flash Lite' },
-  { value: 'gemini-3.5-flash', label: 'Balanced · 3.5 Flash' }
+  { value: 'gemini-3.5-flash', label: 'Balanced · 3.5 Flash' },
+  { value: 'gemini-3.1-pro', label: 'Pro · 3.1 Pro' }
 ];
 
 const LIVE_PRESETS = [
@@ -67,6 +68,19 @@ export function ConfigScreen({ app, onClose }: ConfigScreenProps) {
   const [saved, setSaved] = useState(false);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<{ ok: boolean; message: string } | null>(null);
+  const [exportState, setExportState] = useState<'idle' | 'saving' | 'done' | 'error'>('idle');
+
+  const handleExport = async () => {
+    if (exportState === 'saving') return;
+    setExportState('saving');
+    try {
+      await app.exportBackup();
+      setExportState('done');
+    } catch {
+      setExportState('error');
+    }
+    window.setTimeout(() => setExportState('idle'), 2500);
+  };
 
   const dirty = useMemo(
     () =>
@@ -85,13 +99,18 @@ export function ConfigScreen({ app, onClose }: ConfigScreenProps) {
   };
 
   const testKey = async () => {
+    const trimmed = apiKey.trim();
+    if (!trimmed) return;
     setTesting(true);
     setTestResult(null);
     if (dirty) commit();
-    const result = await app.testKey(apiKey.trim(), textModel.trim() || DEFAULT_TEXT_MODEL);
+    const result = await app.testKey(trimmed, textModel.trim() || DEFAULT_TEXT_MODEL);
     setTestResult(result);
     setTesting(false);
   };
+
+  const chatOptions = MODEL_PRESETS;
+  const liveOptions = LIVE_PRESETS;
 
   return (
     <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col gap-gutter-md pb-gutter-xl">
@@ -199,32 +218,48 @@ export function ConfigScreen({ app, onClose }: ConfigScreenProps) {
         >
           <label className={labelClass}>
             <span className="font-label text-label-lg text-dark-on-surface">Chat model</span>
-            <select
-              value={textModel}
-              onChange={(event) => setTextModel(event.target.value)}
-              className="recessed-glass-input rounded-sm px-gutter-md py-gutter-sm font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none"
-            >
-              {MODEL_PRESETS.map((preset) => (
-                <option key={preset.value} value={preset.value} className="bg-dark-surface-container">
-                  {preset.label}
-                </option>
-              ))}
-            </select>
+            <div className="relative">
+              <select
+                value={textModel}
+                onChange={(event) => setTextModel(event.target.value)}
+                className="recessed-glass-input w-full appearance-none rounded-sm py-gutter-sm pl-gutter-md pr-10 font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none"
+              >
+                {chatOptions.map((preset) => (
+                  <option key={preset.value} value={preset.value} className="bg-dark-surface-container">
+                    {preset.label}
+                  </option>
+                ))}
+              </select>
+              <span
+                className="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[18px] text-dark-on-surface-variant"
+                aria-hidden="true"
+              >
+                expand_more
+              </span>
+            </div>
           </label>
 
           <label className={labelClass}>
             <span className="font-label text-label-lg text-dark-on-surface">Live voice model</span>
-            <select
-              value={liveModel}
-              onChange={(event) => setLiveModel(event.target.value)}
-              className="recessed-glass-input rounded-sm px-gutter-md py-gutter-sm font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none"
-            >
-              {LIVE_PRESETS.map((preset) => (
-                <option key={preset.value} value={preset.value} className="bg-dark-surface-container">
-                  {preset.label}
-                </option>
-              ))}
-            </select>
+            <div className="relative">
+              <select
+                value={liveModel}
+                onChange={(event) => setLiveModel(event.target.value)}
+                className="recessed-glass-input w-full appearance-none rounded-sm py-gutter-sm pl-gutter-md pr-10 font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none"
+              >
+                {liveOptions.map((preset) => (
+                  <option key={preset.value} value={preset.value} className="bg-dark-surface-container">
+                    {preset.label}
+                  </option>
+                ))}
+              </select>
+              <span
+                className="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[18px] text-dark-on-surface-variant"
+                aria-hidden="true"
+              >
+                expand_more
+              </span>
+            </div>
           </label>
         </Section>
 
@@ -236,17 +271,25 @@ export function ConfigScreen({ app, onClose }: ConfigScreenProps) {
         >
           <label className={labelClass}>
             <span className="font-label text-label-lg text-dark-on-surface">Voice</span>
-            <select
-              value={voiceName}
-              onChange={(event) => setVoiceName(event.target.value)}
-              className="recessed-glass-input rounded-sm px-gutter-md py-gutter-sm font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none"
-            >
-              {[...new Set([voiceName, ...VOICES, DEFAULT_VOICE])].filter(Boolean).map((voice) => (
-                <option key={voice} value={voice} className="bg-dark-surface-container">
-                  {voice}
-                </option>
-              ))}
-            </select>
+            <div className="relative">
+              <select
+                value={voiceName}
+                onChange={(event) => setVoiceName(event.target.value)}
+                className="recessed-glass-input w-full appearance-none rounded-sm py-gutter-sm pl-gutter-md pr-10 font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none"
+              >
+                {[...new Set([voiceName, ...VOICES, DEFAULT_VOICE])].filter(Boolean).map((voice) => (
+                  <option key={voice} value={voice} className="bg-dark-surface-container">
+                    {voice}
+                  </option>
+                ))}
+              </select>
+              <span
+                className="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[18px] text-dark-on-surface-variant"
+                aria-hidden="true"
+              >
+                expand_more
+              </span>
+            </div>
           </label>
 
           <label className={labelClass}>
@@ -310,11 +353,37 @@ export function ConfigScreen({ app, onClose }: ConfigScreenProps) {
           <div className="grid grid-cols-2 gap-gutter-sm">
             <button
               type="button"
-              onClick={() => void app.exportBackup()}
-              className="glass-btn flex items-center justify-center gap-gutter-xs rounded-sm py-2.5 font-label text-label-sm font-semibold text-dark-primary"
+              disabled={exportState === 'saving'}
+              onClick={() => void handleExport()}
+              className={`glass-btn flex items-center justify-center gap-gutter-xs rounded-sm py-2.5 font-label text-label-sm font-semibold transition-all duration-200 disabled:opacity-70 ${
+                exportState === 'done'
+                  ? 'border-dark-secondary/50 bg-dark-secondary/15 text-dark-secondary'
+                  : exportState === 'error'
+                    ? 'border-dark-error/50 bg-dark-error/15 text-dark-error'
+                    : 'text-dark-primary'
+              }`}
             >
-              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>
-              Export
+              <span
+                className={`material-symbols-outlined text-[16px] ${
+                  exportState === 'saving' ? 'animate-spin' : ''
+                }`}
+                aria-hidden="true"
+              >
+                {exportState === 'saving'
+                  ? 'progress_activity'
+                  : exportState === 'done'
+                    ? 'check_circle'
+                    : exportState === 'error'
+                      ? 'error'
+                      : 'download'}
+              </span>
+              {exportState === 'saving'
+                ? 'Backing up…'
+                : exportState === 'done'
+                  ? 'Saved!'
+                  : exportState === 'error'
+                    ? 'Failed'
+                    : 'Export'}
             </button>
             <label className="glass-btn flex cursor-pointer items-center justify-center gap-gutter-xs rounded-sm py-2.5 font-label text-label-sm font-semibold text-dark-on-surface">
               <span className="material-symbols-outlined text-[16px]" aria-hidden="true">upload</span>

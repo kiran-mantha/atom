@@ -50,7 +50,11 @@ export function ChatCardView({
 
   useEffect(() => {
     const node = scrollRef.current;
-    if (node) node.scrollTop = node.scrollHeight;
+    if (!node) return;
+    const raf = requestAnimationFrame(() => {
+      node.scrollTop = node.scrollHeight;
+    });
+    return () => cancelAnimationFrame(raf);
   }, [messages.length, busy, activeSessionId]);
 
   const submit = () => {
