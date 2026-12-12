@@ -138,26 +138,6 @@ export function ConfigScreen({ app, onClose, updater }: ConfigScreenProps) {
             ? 'Current'
             : 'Unknown';
 
-  const updateStatusTone =
-    updater.status === 'error'
-      ? 'text-dark-error'
-      : updater.status === 'available'
-        ? 'text-dark-primary'
-        : updater.status === 'current'
-          ? 'text-success'
-          : 'text-dark-on-surface-variant';
-
-  const updateStatusMessage =
-    updater.status === 'checking'
-      ? 'Checking…'
-      : updater.status === 'error'
-        ? (updater.message ?? 'Could not check for updates.')
-        : updater.status === 'available'
-          ? (updater.message ?? 'Update available.')
-          : updater.status === 'current'
-            ? 'Up to date'
-            : 'Not checked yet';
-
   return (
     <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col gap-gutter-md pb-gutter-xl">
       <header className="sticky top-0 z-30 px-gutter-md pb-gutter-sm pt-gutter-md safe-top">
@@ -403,8 +383,6 @@ export function ConfigScreen({ app, onClose, updater }: ConfigScreenProps) {
               {updateBadgeLabel}
             </span>
           </div>
-
-          <p className={`font-body text-body-sm ${updateStatusTone}`}>{updateStatusMessage}</p>
 
           {pendingUpdate && (
             <div className="smoked-glass-subcard flex flex-col gap-gutter-sm rounded-sm p-gutter-md">
