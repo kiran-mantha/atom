@@ -62,7 +62,7 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
       icon="calendar_today"
       tone="secondary"
       title="Agenda & Events"
-      subtitle={`${upcoming.length} Upcoming · Stored On Device`}
+      subtitle={`${upcoming.length} Upcoming`}
       onClose={onClose}
     >
       {open ? (

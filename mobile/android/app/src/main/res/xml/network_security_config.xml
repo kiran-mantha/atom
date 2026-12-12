@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- ATOM is fully standalone: the UI is bundled in the APK (served from
-     https://localhost by the Capacitor WebView) and the only network traffic is
-     HTTPS calls to the Gemini API. Cleartext is therefore never allowed. -->
+     https://localhost by the Capacitor WebView). Traffic is HTTPS only: the
+     Gemini API plus an optional, throttled GitHub update check. Cleartext is
+     therefore never allowed. -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false" />
 </network-security-config>
