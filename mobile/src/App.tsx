@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { Filesystem } from '@capacitor/filesystem';
@@ -8,8 +9,10 @@ import { HomeScreen } from './components/HomeScreen';
 import { MiniVoiceBar } from './components/MiniVoiceBar';
 import { Onboarding } from './components/Onboarding';
 import { Starfield } from './components/Starfield';
+import { UpdateModal } from './components/UpdateModal';
 import { VoiceScreen } from './components/VoiceScreen';
 import { useAtomApp } from './hooks/useAtomApp';
+import { useUpdater } from './hooks/useUpdater';
 
 type View = 'home' | 'voice' | 'config';
 
@@ -25,6 +28,7 @@ function readOnboarded(): boolean {
 
 export default function App() {
   const app = useAtomApp();
+  const updater = useUpdater();
   const [view, setView] = useState<View>('home');
   const [onboarded, setOnboarded] = useState(readOnboarded);
   // Voice minimized to the floating pill: session keeps running, app stays usable.
@@ -109,6 +113,11 @@ export default function App() {
   // Leaving the voice screen keeps the Live session alive while minimized; the
   // user ends it explicitly with the call-end button.
 
+  useEffect(() => {
+    if (!app.store.ready || !onboarded || !updater.installed) return;
+    void updater.autoCheck();
+  }, [app.store.ready, onboarded, updater.installed, updater.autoCheck]);
+
   if (!app.store.ready) {
     return (
       <div className="relative flex min-h-[100dvh] w-full max-w-[430px] flex-col items-center justify-center gap-gutter-md">
@@ -129,8 +138,10 @@ export default function App() {
     return <Onboarding onDone={finishOnboarding} />;
   }
 
+  let screen: ReactNode;
+
   if (view === 'voice') {
-    return (
+    screen = (
       <div className="relative min-h-[100dvh] w-full">
         <Starfield variant="amoled" fireflies={fireflies} />
         <VoiceScreen
@@ -144,34 +155,47 @@ export default function App() {
         />
       </div>
     );
-  }
-
-  if (view === 'config') {
-    return (
+  } else if (view === 'config') {
+    screen = (
       <div
         className="relative min-h-[100dvh] w-full"
         style={voiceMinimized ? { paddingTop: 'calc(env(safe-area-inset-top, 0px) + 66px)' } : undefined}
       >
         <Starfield variant="amoled" fireflies={fireflies} />
-        <ConfigScreen app={app} onClose={() => setView('home')} />
+        <ConfigScreen app={app} onClose={() => setView('home')} updater={updater} />
+        {miniBar}
+      </div>
+    );
+  } else {
+    screen = (
+      <div
+        className="relative flex h-[100dvh] w-full flex-col overflow-hidden"
+        style={voiceMinimized ? { paddingTop: 'calc(env(safe-area-inset-top, 0px) + 66px)' } : undefined}
+      >
+        <Starfield variant="amoled" fireflies={fireflies} />
+        <HomeScreen
+          app={app}
+          onOpenVoice={openVoice}
+          onOpenConfig={() => setView('config')}
+          voiceMinimized={voiceMinimized}
+        />
         {miniBar}
       </div>
     );
   }
 
   return (
-    <div
-      className="relative flex h-[100dvh] w-full flex-col overflow-hidden"
-      style={voiceMinimized ? { paddingTop: 'calc(env(safe-area-inset-top, 0px) + 66px)' } : undefined}
-    >
-      <Starfield variant="amoled" fireflies={fireflies} />
-      <HomeScreen
-        app={app}
-        onOpenVoice={openVoice}
-        onOpenConfig={() => setView('config')}
-        voiceMinimized={voiceMinimized}
-      />
-      {miniBar}
-    </div>
+    <>
+      {screen}
+      {updater.prompt && (
+        <UpdateModal
+          update={updater.prompt}
+          currentVersion={updater.installed?.version ?? ''}
+          onDownload={() => updater.openDownload(updater.prompt)}
+          onLater={updater.dismissPrompt}
+          onSkip={updater.skipPrompt}
+        />
+      )}
+    </>
   );
 }

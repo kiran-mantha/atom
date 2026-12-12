@@ -50,7 +50,7 @@ export function ChecklistCardView({
     <CardShell
       icon="checklist"
       title="Daily Checklist"
-      subtitle={`${active} Active · Stored On Device`}
+      subtitle={`${active} Active`}
       onClose={onClose}
     >
       <form

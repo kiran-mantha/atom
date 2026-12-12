@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { AtomApp } from '../hooks/useAtomApp';
+import type { UpdaterController } from '../hooks/useUpdater';
 import { DEFAULT_LIVE_MODEL, DEFAULT_TEXT_MODEL, DEFAULT_VOICE } from '../lib/data';
+import { formatReleaseDate } from '../lib/updater';
 
 const VOICES = ['Puck', 'Charon', 'Kore', 'Fenrir', 'Aoede', 'Leda', 'Orus', 'Zephyr'];
 
@@ -55,9 +57,10 @@ const labelClass = 'flex flex-col gap-gutter-xs';
 interface ConfigScreenProps {
   app: AtomApp;
   onClose: () => void;
+  updater: UpdaterController;
 }
 
-export function ConfigScreen({ app, onClose }: ConfigScreenProps) {
+export function ConfigScreen({ app, onClose, updater }: ConfigScreenProps) {
   const settings = app.store.data.settings;
   const [apiKey, setApiKey] = useState(settings.apiKey);
   const [textModel, setTextModel] = useState(settings.textModel);
@@ -111,6 +114,49 @@ export function ConfigScreen({ app, onClose }: ConfigScreenProps) {
 
   const chatOptions = MODEL_PRESETS;
   const liveOptions = LIVE_PRESETS;
+  const pendingUpdate = updater.update;
+
+  const updateBadgeTone =
+    updater.status === 'error'
+      ? 'border-dark-error/40 bg-dark-error/15 text-dark-error'
+      : updater.status === 'available'
+        ? 'border-dark-primary/50 bg-dark-primary-container/20 text-dark-primary'
+        : updater.status === 'current'
+          ? 'border-success/40 bg-success/15 text-success'
+          : updater.status === 'checking'
+            ? 'border-dark-secondary/40 bg-dark-secondary/15 text-dark-secondary'
+            : 'border-dark-outline-variant text-dark-on-surface-variant';
+
+  const updateBadgeLabel =
+    updater.status === 'checking'
+      ? 'Checking'
+      : updater.status === 'error'
+        ? 'Error'
+        : updater.status === 'available'
+          ? 'Update'
+          : updater.status === 'current'
+            ? 'Current'
+            : 'Unknown';
+
+  const updateStatusTone =
+    updater.status === 'error'
+      ? 'text-dark-error'
+      : updater.status === 'available'
+        ? 'text-dark-primary'
+        : updater.status === 'current'
+          ? 'text-success'
+          : 'text-dark-on-surface-variant';
+
+  const updateStatusMessage =
+    updater.status === 'checking'
+      ? 'Checking…'
+      : updater.status === 'error'
+        ? (updater.message ?? 'Could not check for updates.')
+        : updater.status === 'available'
+          ? (updater.message ?? 'Update available.')
+          : updater.status === 'current'
+            ? 'Up to date'
+            : 'Not checked yet';
 
   return (
     <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col gap-gutter-md pb-gutter-xl">
@@ -339,6 +385,75 @@ export function ConfigScreen({ app, onClose }: ConfigScreenProps) {
         </Section>
 
         <Section
+          icon="system_update"
+          tone="border-dark-secondary/40 bg-dark-secondary/20 text-dark-secondary"
+          title="App & Updates"
+          subtitle="Version and release channel"
+        >
+          <div className="smoked-glass-subcard flex items-center justify-between gap-gutter-sm rounded-sm px-gutter-md py-gutter-sm">
+            <div className="min-w-0">
+              <span className="block font-title text-title-sm text-dark-on-surface">ATOM Mobile</span>
+              <span className="block font-mono text-mono-xs text-dark-on-surface-variant">
+                {updater.installed ? `v${updater.installed.version}` : 'Loading…'}
+              </span>
+            </div>
+            <span
+              className={`shrink-0 rounded-full border px-gutter-sm py-0.5 font-mono text-label-sm uppercase ${updateBadgeTone}`}
+            >
+              {updateBadgeLabel}
+            </span>
+          </div>
+
+          <p className={`font-body text-body-sm ${updateStatusTone}`}>{updateStatusMessage}</p>
+
+          {pendingUpdate && (
+            <div className="smoked-glass-subcard flex flex-col gap-gutter-sm rounded-sm p-gutter-md">
+              <div className="min-w-0">
+                <span className="block truncate font-title text-title-sm text-dark-on-surface">
+                  {pendingUpdate.name || `Release v${pendingUpdate.version}`}
+                </span>
+                <span className="block font-mono text-mono-xs text-dark-primary">
+                  v{pendingUpdate.version}
+                  {formatReleaseDate(pendingUpdate.publishedAt)
+                    ? ` · ${formatReleaseDate(pendingUpdate.publishedAt)}`
+                    : ''}
+                </span>
+              </div>
+              <div className="max-h-40 overflow-y-auto no-scrollbar whitespace-pre-wrap font-body text-body-sm text-dark-on-surface-variant">
+                {pendingUpdate.notes || 'No release notes were provided.'}
+              </div>
+              <button
+                type="button"
+                onClick={() => updater.openDownload(pendingUpdate)}
+                className="glass-btn flex w-full items-center justify-center gap-gutter-xs rounded-sm py-2.5 font-label text-label-sm font-semibold text-dark-primary"
+              >
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                  {pendingUpdate.apkUrl ? 'download' : 'open_in_new'}
+                </span>
+                {pendingUpdate.apkUrl
+                  ? `Download v${pendingUpdate.version} (.apk)`
+                  : `View v${pendingUpdate.version} on GitHub`}
+              </button>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => void updater.checkNow()}
+            disabled={updater.checking}
+            className="glass-btn flex w-full items-center justify-center gap-gutter-sm rounded-sm py-2.5 font-label text-label-lg font-semibold text-dark-primary disabled:opacity-50"
+          >
+            <span
+              className={`material-symbols-outlined text-title-sm ${updater.checking ? 'animate-spin' : ''}`}
+              aria-hidden="true"
+            >
+              {updater.checking ? 'progress_activity' : 'refresh'}
+            </span>
+            {updater.checking ? 'Checking…' : 'Check for updates'}
+          </button>
+        </Section>
+
+        <Section
           icon="backup"
           title="Data & Backup"
           subtitle="Export or restore on-device data"
@@ -404,11 +519,11 @@ export function ConfigScreen({ app, onClose }: ConfigScreenProps) {
 
         <p className="text-center font-body text-body-sm text-dark-on-surface-variant">
           ATOM runs on your phone. Data, key and settings never leave this device except in calls to
-          Google's Gemini API.
+          Google's Gemini API and an optional update check against GitHub.
         </p>
 
         <p className="text-center font-mono text-mono-xs text-dark-on-surface-variant">
-          ATOM Mobile · v0.2.0 · standalone
+          {`ATOM Mobile${updater.installed ? ` · v${updater.installed.version}` : ''} · standalone`}
         </p>
       </main>
     </div>

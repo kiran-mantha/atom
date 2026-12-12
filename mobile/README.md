@@ -3,15 +3,16 @@
 The ATOM app. A React + Vite + Tailwind UI in `src/`, packaged by Capacitor into an installable
 Android APK. **There is no server, no Google login, and no account required.** The UI is bundled
 into the APK (`webDir: dist`, no `server.url`), all data lives on the device, and the only outbound
-traffic is the Gemini API call made with the key you enter in Configuration.
+traffic is the Gemini API call made with the key you enter in Configuration, plus an optional HTTPS
+update check against `api.github.com`.
 
 ```
 mobile/
 ├─ src/                  React UI
 │  ├─ components/        Onboarding, HomeScreen, VoiceScreen, MiniVoiceBar,
-│  │                     ConfigScreen, Starfield, RibbonCanvas, cards/
-│  ├─ hooks/             useAtomApp (facade), useLocalStore, useAudioPipeline
-│  └─ lib/               types, data, storage, backup, gemini, tools
+│  │                     ConfigScreen, UpdateModal, Starfield, RibbonCanvas, cards/
+│  ├─ hooks/             useAtomApp (facade), useLocalStore, useAudioPipeline, useUpdater
+│  └─ lib/               types, data, storage, backup, gemini, tools, updater, version
 ├─ public/               Logo + PWA manifest
 ├─ capacitor.config.ts   Android shell config (standalone, bundled UI)
 ├─ vite.config.ts        Dev server on :5174, no API/WS proxies
@@ -42,6 +43,13 @@ calling the Gemini API directly from the WebView with the key stored on this dev
   `clear_completed_tasks`, `list_agenda`, `add_agenda_event`, `delete_agenda_event`,
   `remember_fact`. Every one writes straight to local state — there is no approval gate because
   there is no remote system to write to.
+- `lib/updater.ts` — fetches the latest GitHub release from `api.github.com`, compares semver,
+  persists the skip/last-check values, and maps failures (offline, rate-limit, HTTP, parse) to
+  readable messages.
+- `lib/version.ts` — resolves the installed version: native `CapApp.getInfo()` in the APK, falling
+  back to the Vite `__APP_VERSION__`/`__APP_BUILD__` define on the web.
+- `useUpdater` — shared updater state consumed by `App` and `Configuration`: the 8-hour auto-check
+  throttle, manual checks, and the startup modal's download/later/skip actions.
 - `Starfield` / `RibbonCanvas` — canvas background (see **Battery**) and the voice-mode ribbon.
 
 ## Screens
@@ -54,8 +62,38 @@ calling the Gemini API directly from the WebView with the key stored on this dev
   (`MiniVoiceBar`) with status, a one-line caption, and an end-call button; tapping the pill
   reopens the full screen on the same session. The pill disappears on its own if the session dies.
 - **Configuration** — Gemini API Key (with "Test key"), Models (text + Live), Voice & Persona
-  (voice name, honorific), Appearance & Battery (fireflies), Data & Backup (Export/Import), and a
-  live count of tasks/events/logs.
+  (voice name, honorific), Appearance & Battery (fireflies), Data & Backup (Export/Import), **App &
+  Updates** (installed version/build, last-checked time, status, a manual check, release notes, and a
+  direct APK download plus a link to the GitHub releases), and a live count of tasks/events/logs.
+
+## App updates
+
+ATOM checks GitHub Releases for a newer build and offers a one-tap download. It never installs
+anything itself — tapping download hands the APK to Android.
+
+- **Single-source version** — `package.json` (`0.2.0`) feeds the Vite `__APP_VERSION__` define for
+  web and dev, while the APK reports its own `versionName "0.2.0"` / `versionCode 2` through
+  `CapApp.getInfo()`. `lib/version.ts` uses the native value when packaged and falls back to the
+  define on the web.
+- **Startup modal** — a smoked-glass prompt appears when a newer release exists, showing the version
+  jump and release notes with three actions: **Download Update** (opens the APK), **Later**
+  (dismisses it for this session), and **Skip this version** (persisted so the same release never
+  nags again; a newer one still will).
+- **Settings → App & Updates** — shows `vX.Y.Z (build N)`, the last-checked time, a status line
+  (Up to date / Update available / Checking… / an error message), a **Check for updates** button,
+  the release notes, a direct **Download vX.Y.Z (.apk)** button, and a link to
+  `https://github.com/kiran-mantha/atom/releases`.
+- **Direct download** — opens the first release asset whose name ends in `.apk`
+  (`browser_download_url`) in the system browser/downloader so Android prompts to save it. If a
+  release ships no `.apk` asset, the button falls back to the release `html_url` and is labeled
+  accordingly.
+- **Throttle and storage** — the automatic check runs at most once every 8 hours, and only after the
+  app is ready and onboarded; manual checks always run and never pop the modal. `localStorage` keys
+  `atom.updates.skippedVersion` and `atom.updates.lastCheckedAt` persist the skip and last-check
+  time.
+- **HTTPS only** — the check is a plain HTTPS `GET` to `api.github.com`, silent on failure during the
+  automatic run; cleartext stays disallowed and the download URL is an HTTPS asset handed to the
+  system browser.
 
 ## Where data lives
 
@@ -123,6 +161,10 @@ adb shell am start -n ai.atom.mobile/.MainActivity
 `npm run cap:sync` runs `build` + `cap sync android` in one step; `npm run cap:open` opens the
 project in Android Studio.
 
+The version shown in-app comes from `package.json`/the Vite `__APP_VERSION__` define for web and from
+Android's `versionName "0.2.0"` / `versionCode 2` (in `android/app/build.gradle`) on the device — bump
+both when you cut a release.
+
 ## Run the UI in a browser (fastest loop)
 
 ```bash
@@ -155,7 +197,11 @@ Configuration.
 - `android.permission.MODIFY_AUDIO_SETTINGS` (audio routing)
 
 Cleartext HTTP is never allowed (`res/xml/network_security_config.xml`) and
-`allowMixedContent: false`; all traffic is HTTPS to the Gemini API.
+`allowMixedContent: false`; all traffic is HTTPS (Gemini plus the optional GitHub update check).
+
+The app also makes an optional HTTPS `GET` to `api.github.com` to check for updates (throttled to
+once every 8 hours, plus manual checks). The user-triggered APK download is an HTTPS release-asset
+URL opened in the system browser/download manager, not a WebView request.
 
 ## Known limitations
 
@@ -163,4 +209,6 @@ Cleartext HTTP is never allowed (`res/xml/network_security_config.xml`) and
   Outfit families from `fonts.googleapis.com`, so fully offline the icons degrade to ligature text.
   Vendoring those font files into `public/` would make the app 100% offline.
 - Card layouts are phone-shaped (single expanded card per tray icon); there is no desktop layout.
-- Version shown in Configuration: `ATOM Mobile · v0.2.0 · standalone`.
+- The Configuration footer shows the resolved installed version — native `CapApp.getInfo()` in the
+  APK, the Vite `__APP_VERSION__` define on web — rather than a hardcoded string, so it tracks the
+  build.

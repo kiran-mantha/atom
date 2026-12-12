@@ -3,13 +3,15 @@
 A fully standalone, local-first Android app. ATOM is a React + Vite + Tailwind UI packaged by
 Capacitor into an installable APK whose WebView loads assets bundled **inside** the app — there is
 no ATOM server, no backend, no login, and no account. The only network traffic is the Gemini API
-call made directly from the device with the API key you enter yourself.
+call made directly from the device with the API key you enter yourself, plus an optional, throttled
+HTTPS check against GitHub for app updates.
 
 ```
 Android APK (ai.atom.mobile)
 └─ Capacitor WebView → bundled dist/ assets (mobile/src)
    ├─ local store  → Capacitor Preferences (SharedPreferences, atom.data.v1)
-   └─ Gemini API   → https://generativelanguage.googleapis.com (your key)
+   ├─ Gemini API   → https://generativelanguage.googleapis.com (your key)
+   └─ update check → https://api.github.com (optional, throttled)
 ```
 
 ## What it does
@@ -25,7 +27,8 @@ Android APK (ai.atom.mobile)
 - **Agenda & Events** — a local calendar list, also writable by ATOM through tools.
 - **Logs** — dated memory notes, including facts ATOM records via `remember_fact`.
 - **Configuration** — Gemini API key (with a "Test key" probe), text and Live model names, voice
-  name, honorific, the firefly backdrop toggle, and Export/Import backup.
+  name, honorific, the firefly backdrop toggle, Export/Import backup, and **App & Updates**
+  (installed version/build, manual update check, direct APK download).
 
 ## Requirements
 
@@ -120,7 +123,12 @@ Both model names can be switched to a newer model from Configuration without a r
 - `android.permission.MODIFY_AUDIO_SETTINGS` — audio routing/playback
 
 Cleartext HTTP is disallowed (`res/xml/network_security_config.xml`) and
-`allowMixedContent: false`, so the WebView only ever talks HTTPS to Gemini.
+`allowMixedContent: false`, so all traffic is HTTPS (Gemini plus the optional GitHub update check).
+
+The app also optionally calls `https://api.github.com/repos/kiran-mantha/atom/releases/latest` over
+HTTPS to check for updates — at most once every 8 hours, plus manual checks from Settings. The
+user-triggered APK download is an HTTPS release-asset URL handed to the Android system browser/
+download manager rather than fetched by the WebView. Cleartext remains disallowed.
 
 ## Repository layout
 
@@ -128,9 +136,9 @@ Cleartext HTTP is disallowed (`res/xml/network_security_config.xml`) and
 mobile/
 ├─ src/                  React UI
 │  ├─ components/        Onboarding, HomeScreen, VoiceScreen, MiniVoiceBar,
-│  │                     ConfigScreen, Starfield, RibbonCanvas, cards/
-│  ├─ hooks/             useAtomApp (facade), useLocalStore, useAudioPipeline
-│  └─ lib/               types, data, storage, backup, gemini, tools
+│  │                     ConfigScreen, UpdateModal, Starfield, RibbonCanvas, cards/
+│  ├─ hooks/             useAtomApp (facade), useLocalStore, useAudioPipeline, useUpdater
+│  └─ lib/               types, data, storage, backup, gemini, tools, updater, version
 ├─ public/               Logo + PWA manifest
 ├─ capacitor.config.ts   Standalone Android shell (webDir: dist, no server.url)
 ├─ vite.config.ts        Dev server on :5174, no proxies
