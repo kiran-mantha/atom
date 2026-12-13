@@ -47,6 +47,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
       .sort((a, b) => new Date(b.startIso).getTime() - new Date(a.startIso).getTime())
   ];
 
+  const isUtility =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'utility';
+
   const submit = () => {
     const value = title.trim();
     const parsed = new Date(start);
@@ -124,6 +127,17 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
             </button>
           </div>
         </form>
+      ) : isUtility ? (
+        <div className="-mx-gutter-md -mt-gutter-md border-b border-[#2B3129] bg-[#141713] p-gutter-md">
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="flex w-full items-center justify-center gap-2 rounded-none border border-dashed border-[#444D40] bg-[#121512] px-4 py-2.5 text-body-sm font-medium text-[#E5E9E3] transition-colors hover:border-[#84CC16]"
+          >
+            <span className="font-mono font-bold text-[#84CC16]">+</span>
+            <span>Schedule a block</span>
+          </button>
+        </div>
       ) : (
         <button
           type="button"
@@ -137,7 +151,11 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
         </button>
       )}
 
-      <div className="no-scrollbar flex flex-1 min-h-0 flex-col gap-gutter-sm overflow-y-auto">
+      <div
+        className={`no-scrollbar flex flex-1 min-h-0 flex-col overflow-y-auto ${
+          isUtility ? '-mx-gutter-md divide-y divide-[#252A23]' : 'gap-gutter-sm'
+        }`}
+      >
         {sorted.length === 0 && (
           <p className="py-gutter-lg text-center font-body text-body-sm text-dark-on-surface-variant">
             Nothing scheduled. Add a block above, or say “put gym at 7pm tomorrow” in Voice or Chat.
@@ -148,21 +166,35 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
           return (
             <div
               key={event.id}
-              className={`smoked-glass-subcard flex items-start gap-gutter-sm rounded-sm p-gutter-md ${
-                isPast ? 'opacity-55' : ''
-              }`}
+              className={`flex items-start gap-gutter-sm ${
+                isUtility
+                  ? 'px-gutter-md py-3.5'
+                  : 'smoked-glass-subcard rounded-sm p-gutter-md'
+              } ${isPast ? 'opacity-55' : ''}`}
             >
-              <div className="flex w-14 shrink-0 flex-col items-center">
+              <div
+                className={`flex w-14 shrink-0 flex-col ${
+                  isUtility ? 'border-r border-[#2B3129] pr-3 text-right' : 'items-center'
+                }`}
+              >
                 <span className="font-mono text-mono-xs uppercase text-dark-on-surface-variant">
                   {formatDay(event.startIso).split(',')[0]}
                 </span>
-                <span className="font-title text-title-sm text-dark-secondary">
+                <span
+                  className={`font-mono text-title-sm font-bold ${
+                    isUtility ? 'text-[#A3E635]' : 'text-dark-secondary'
+                  }`}
+                >
                   {formatTime(event.startIso)}
                 </span>
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-gutter-xs">
                 <span className="font-body text-body-md text-dark-on-surface">{event.title}</span>
-                <span className="font-mono text-label-sm uppercase text-dark-on-surface-variant">
+                <span
+                  className={`font-mono text-label-sm uppercase ${
+                    isUtility ? 'text-[#EAB308]' : 'text-dark-on-surface-variant'
+                  }`}
+                >
                   {formatDay(event.startIso)} · {event.durationMinutes} min
                   {event.location ? ` · ${event.location}` : ''}
                 </span>

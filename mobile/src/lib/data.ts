@@ -1,3 +1,4 @@
+import { DEFAULT_THEME_ID, normalizeThemeId } from './themes';
 import type {
   AgendaEvent,
   AppData,
@@ -32,6 +33,7 @@ export function defaultSettings(apiKey: string): Settings {
     voiceName: DEFAULT_VOICE,
     honorific: DEFAULT_HONORIFIC,
     fireflies: true,
+    themeId: DEFAULT_THEME_ID,
     activeSessionId: null
   };
 }
@@ -457,6 +459,7 @@ export function normalizeAppData(raw: unknown): AppData {
       honorific: str(settingsSource.honorific, DEFAULT_HONORIFIC).trim() || DEFAULT_HONORIFIC,
       // Older backups have no flag: keep the effect on to match the original look.
       fireflies: settingsSource.fireflies === undefined ? true : Boolean(settingsSource.fireflies),
+      themeId: normalizeThemeId(settingsSource.themeId),
       lastBackupAt: str(settingsSource.lastBackupAt).trim() || undefined,
       activeSessionId: sessions.length > 0 ? sessions[0].id : null
     }

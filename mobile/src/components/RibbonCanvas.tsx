@@ -1,4 +1,27 @@
 import { useEffect, useRef } from 'react';
+import { getTheme, type ThemeId } from '../lib/themes';
+
+type VizMode = 'ribbon' | 'bars' | 'ink-wave' | 'oscilloscope';
+
+function getVizMode(themeId: ThemeId): VizMode {
+  switch (themeId) {
+    case 'orbital':
+    case 'spatial':
+      return 'ribbon';
+    case 'nothing':
+    case 'synth':
+    case 'utility':
+    case 'cockpit':
+    case 'cyberpunk':
+      return 'bars';
+    case 'terminal':
+    case 'brutalist':
+    case 'swiss':
+      return 'oscilloscope';
+    default:
+      return 'ink-wave';
+  }
+}
 
 interface Ribbon {
   amp: number;
@@ -6,18 +29,25 @@ interface Ribbon {
   speed: number;
   phase: number;
   lw: number;
-  grad: string[];
 }
 
 const RIBBONS: Ribbon[] = [
-  { amp: 46, freq: 1.5, speed: 1.4, phase: 0.2, lw: 3.0, grad: ['#1D4ED8', '#38BDF8', '#A855F7', '#38BDF8', '#1D4ED8'] },
-  { amp: 38, freq: 2.1, speed: -1.7, phase: 1.8, lw: 2.6, grad: ['#0EA5E9', '#89CEFF', '#EC4899', '#F59E0B', '#1D4ED8'] },
-  { amp: 52, freq: 1.2, speed: 1.1, phase: 3.4, lw: 3.0, grad: ['#1D4ED8', '#7DD3FC', '#FFFFFF', '#C084FC', '#1D4ED8'] },
-  { amp: 28, freq: 2.7, speed: 2.1, phase: 4.9, lw: 2.4, grad: ['#38BDF8', '#FDE68A', '#FFFFFF', '#38BDF8', '#1D4ED8'] }
+  { amp: 46, freq: 1.5, speed: 1.4, phase: 0.2, lw: 3.0 },
+  { amp: 38, freq: 2.1, speed: -1.7, phase: 1.8, lw: 2.6 },
+  { amp: 52, freq: 1.2, speed: 1.1, phase: 3.4, lw: 3.0 },
+  { amp: 28, freq: 2.7, speed: 2.1, phase: 4.9, lw: 2.4 }
 ];
 
-/** Luminous multi-ribbon visualizer driven by live audio energy. */
-export function RibbonCanvas({ energy, active }: { energy: number; active: boolean }) {
+/** Theme-matched live audio visualizer (ribbons, hardware bars, ink waves, or oscilloscope). */
+export function RibbonCanvas({
+  energy,
+  active,
+  themeId
+}: {
+  energy: number;
+  active: boolean;
+  themeId?: ThemeId;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const energyRef = useRef(energy);
   energyRef.current = energy;
@@ -27,6 +57,21 @@ export function RibbonCanvas({ energy, active }: { energy: number; active: boole
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+
+    const theme = getTheme(themeId);
+    const viz = getVizMode(theme.id);
+    const isLight = theme.scheme === 'light';
+    const bgColor =
+      theme.id === 'synth'
+        ? '#1D1D1B'
+        : theme.id === 'orbital'
+          ? '#000000'
+          : theme.bgSolid;
+
+    const primary = theme.colors.primary;
+    const secondary = theme.colors.secondary;
+    const tertiary = theme.colors.tertiary;
+    const onSurface = theme.colors.onSurface;
 
     const reduced =
       typeof window.matchMedia === 'function' &&
@@ -39,7 +84,7 @@ export function RibbonCanvas({ energy, active }: { energy: number; active: boole
     const resize = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = canvas.clientWidth || 360;
-      height = canvas.clientHeight || 220;
+      height = canvas.clientHeight || 200;
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
     };
@@ -47,7 +92,7 @@ export function RibbonCanvas({ energy, active }: { energy: number; active: boole
     window.addEventListener('resize', resize);
 
     let time = 1.25;
-    let current = active ? 0.6 : 0.1;
+    let current = active ? 0.6 : 0.12;
     let raf = 0;
 
     const horizontalGradient = (stops: string[]) => {
@@ -64,7 +109,9 @@ export function RibbonCanvas({ energy, active }: { energy: number; active: boole
         const x = nx * width;
         const envelope = Math.pow(Math.sin(nx * Math.PI), 1.85);
         const wave1 = Math.sin(nx * Math.PI * 2 * ribbon.freq - time * ribbon.speed + ribbon.phase);
-        const wave2 = Math.cos(nx * Math.PI * 2 * (ribbon.freq * 0.65) + time * (ribbon.speed * 0.8) - ribbon.phase);
+        const wave2 = Math.cos(
+          nx * Math.PI * 2 * (ribbon.freq * 0.65) + time * (ribbon.speed * 0.8) - ribbon.phase
+        );
         const y = centerY + (wave1 * 0.72 + wave2 * 0.28) * ribbon.amp * envelope * level;
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
@@ -78,55 +125,165 @@ export function RibbonCanvas({ energy, active }: { energy: number; active: boole
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalCompositeOperation = 'source-over';
       ctx.filter = 'none';
-      ctx.fillStyle = '#000000';
+      ctx.fillStyle = bgColor;
       ctx.fillRect(0, 0, width, height);
 
       const centerY = height * 0.5;
-      const steps = 140;
       const pitchMod = 0.82 + 0.18 * Math.sin(time * 2.3);
       const level = current * pitchMod;
 
-      ctx.globalCompositeOperation = 'lighter';
+      if (viz === 'ribbon') {
+        const gradSets =
+          theme.id === 'spatial'
+            ? [
+                ['#7E22CE', '#C084FC', '#F472B6', '#C084FC', '#7E22CE'],
+                ['#C084FC', '#F472B6', '#FBBF24', '#F472B6', '#7E22CE'],
+                ['#9333EA', '#E9D5FF', '#FFFFFF', '#F9A8D4', '#9333EA'],
+                ['#F472B6', '#FDE68A', '#FFFFFF', '#C084FC', '#7E22CE']
+              ]
+            : [
+                ['#1D4ED8', '#38BDF8', '#A855F7', '#38BDF8', '#1D4ED8'],
+                ['#0EA5E9', '#89CEFF', '#EC4899', '#F59E0B', '#1D4ED8'],
+                ['#1D4ED8', '#7DD3FC', '#FFFFFF', '#C084FC', '#1D4ED8'],
+                ['#38BDF8', '#FDE68A', '#FFFFFF', '#38BDF8', '#1D4ED8']
+              ];
 
-      ctx.filter = 'blur(14px)';
-      RIBBONS.forEach((ribbon, index) => {
-        strokeRibbon(ribbon, centerY, level, steps);
-        ctx.strokeStyle = index % 2 === 0 ? 'rgba(29, 78, 216, 0.55)' : 'rgba(56, 189, 248, 0.45)';
-        ctx.lineWidth = ribbon.lw * 5.5;
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.filter = 'blur(14px)';
+        RIBBONS.forEach((ribbon, index) => {
+          strokeRibbon(ribbon, centerY, level, 120);
+          ctx.strokeStyle =
+            theme.id === 'spatial'
+              ? index % 2 === 0
+                ? 'rgba(192, 132, 252, 0.5)'
+                : 'rgba(244, 114, 182, 0.45)'
+              : index % 2 === 0
+                ? 'rgba(29, 78, 216, 0.55)'
+                : 'rgba(56, 189, 248, 0.45)';
+          ctx.lineWidth = ribbon.lw * 5.5;
+          ctx.stroke();
+        });
+
+        ctx.filter = 'blur(4px)';
+        RIBBONS.forEach((ribbon, index) => {
+          strokeRibbon(ribbon, centerY, level, 120);
+          ctx.strokeStyle = horizontalGradient(gradSets[index]);
+          ctx.globalAlpha = 0.68;
+          ctx.lineWidth = ribbon.lw * 2.1;
+          ctx.stroke();
+        });
+
+        ctx.filter = 'none';
+        RIBBONS.forEach((ribbon, index) => {
+          strokeRibbon(ribbon, centerY, level, 120);
+          ctx.strokeStyle = horizontalGradient(gradSets[index]);
+          ctx.globalAlpha = 0.92;
+          ctx.lineWidth = ribbon.lw;
+          ctx.stroke();
+        });
+
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(0, centerY);
+        ctx.lineTo(width, centerY);
+        ctx.strokeStyle = horizontalGradient([
+          'transparent',
+          primary,
+          '#FFFFFF',
+          primary,
+          'transparent'
+        ]);
+        ctx.lineWidth = 1.4;
         ctx.stroke();
-      });
+      } else if (viz === 'bars') {
+        const count = 28;
+        const padX = 20;
+        const usableW = Math.max(40, width - padX * 2);
+        const slotW = usableW / count;
+        const barW = Math.max(3, slotW * 0.58);
+        const accentBar = theme.id === 'nothing' ? '#D71921' : theme.id === 'synth' ? '#FF5500' : primary;
+        const mainBar = theme.id === 'nothing' ? '#F4F4F0' : theme.id === 'synth' ? '#F4F3EE' : secondary;
 
-      ctx.filter = 'blur(4px)';
-      RIBBONS.forEach((ribbon) => {
-        strokeRibbon(ribbon, centerY, level, steps);
-        ctx.strokeStyle = horizontalGradient(ribbon.grad);
-        ctx.globalAlpha = 0.68;
-        ctx.lineWidth = ribbon.lw * 2.1;
+        // Subtle center baseline
+        ctx.strokeStyle = theme.id === 'synth' ? 'rgba(255,255,255,0.12)' : 'rgba(128,128,128,0.25)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padX, centerY);
+        ctx.lineTo(width - padX, centerY);
         ctx.stroke();
-      });
 
-      ctx.filter = 'none';
-      RIBBONS.forEach((ribbon) => {
-        strokeRibbon(ribbon, centerY, level, steps);
-        ctx.strokeStyle = horizontalGradient(ribbon.grad);
-        ctx.globalAlpha = 0.92;
-        ctx.lineWidth = ribbon.lw;
+        for (let i = 0; i < count; i++) {
+          const nx = i / (count - 1);
+          const env = Math.pow(Math.sin(nx * Math.PI), 0.9);
+          const pulse =
+            0.35 +
+            0.65 *
+              Math.abs(
+                Math.sin(time * 2.8 + i * 0.45) * 0.65 +
+                  Math.cos(time * 1.9 - i * 0.28) * 0.35
+              );
+          const barH = Math.max(6, env * pulse * (height * 0.68) * Math.max(0.18, level * 1.35));
+          const x = padX + i * slotW + (slotW - barW) / 2;
+          const y = centerY - barH / 2;
+          ctx.fillStyle = i % 5 === 0 ? accentBar : mainBar;
+          ctx.globalAlpha = i % 5 === 0 ? 0.95 : 0.72;
+          ctx.fillRect(x, y, barW, barH);
+        }
+      } else if (viz === 'oscilloscope') {
+        // Technical gridlines
+        ctx.strokeStyle = isLight ? 'rgba(10,10,10,0.08)' : 'rgba(16,185,129,0.14)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let gx = 0; gx <= width; gx += 32) {
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, height);
+        }
+        ctx.moveTo(0, centerY);
+        ctx.lineTo(width, centerY);
         ctx.stroke();
-      });
 
-      const baseline = ctx.createLinearGradient(0, 0, width, 0);
-      baseline.addColorStop(0, 'rgba(56, 189, 248, 0.15)');
-      baseline.addColorStop(0.2, 'rgba(56, 189, 248, 0.75)');
-      baseline.addColorStop(0.5, 'rgba(255, 255, 255, 0.95)');
-      baseline.addColorStop(0.8, 'rgba(56, 189, 248, 0.75)');
-      baseline.addColorStop(1, 'rgba(56, 189, 248, 0.15)');
-      ctx.globalAlpha = 0.85;
-      ctx.beginPath();
-      ctx.moveTo(0, centerY);
-      ctx.lineTo(width, centerY);
-      ctx.strokeStyle = baseline;
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
+        // Primary crisp trace
+        ctx.beginPath();
+        const steps = 120;
+        for (let i = 0; i <= steps; i++) {
+          const nx = i / steps;
+          const x = nx * width;
+          const env = Math.pow(Math.sin(nx * Math.PI), 1.2);
+          const y =
+            centerY +
+            (Math.sin(nx * Math.PI * 6 - time * 3.2) * 0.6 +
+              Math.cos(nx * Math.PI * 11 + time * 2.1) * 0.4) *
+              (height * 0.34) *
+              env *
+              Math.max(0.16, level * 1.3);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = primary;
+        ctx.lineWidth = theme.id === 'brutalist' ? 3 : 2.2;
+        ctx.stroke();
+      } else {
+        // ink-wave: calm harmonic curves for Niagara, E-Ink, Editorial, Botanical, Kyoto, Material
+        const curves = [
+          { amp: 34, freq: 1.8, speed: 1.4, phase: 0, color: primary, lw: 2.2, alpha: 0.9 },
+          { amp: 24, freq: 2.5, speed: -1.1, phase: 1.6, color: secondary, lw: 1.5, alpha: 0.55 },
+          { amp: 16, freq: 3.1, speed: 0.9, phase: 3.1, color: tertiary, lw: 1.1, alpha: 0.35 }
+        ];
+        for (const c of curves) {
+          strokeRibbon({ amp: c.amp, freq: c.freq, speed: c.speed, phase: c.phase, lw: c.lw }, centerY, Math.max(0.2, level * 1.2), 120);
+          ctx.strokeStyle = c.color;
+          ctx.globalAlpha = c.alpha;
+          ctx.lineWidth = c.lw;
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 0.2;
+        ctx.beginPath();
+        ctx.moveTo(24, centerY);
+        ctx.lineTo(width - 24, centerY);
+        ctx.strokeStyle = onSurface;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
 
       ctx.restore();
 
@@ -142,7 +299,7 @@ export function RibbonCanvas({ energy, active }: { energy: number; active: boole
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
     };
-  }, [active]);
+  }, [active, themeId]);
 
-  return <canvas ref={canvasRef} aria-label="Voice timeline flow" className="block h-56 w-full" />;
+  return <canvas ref={canvasRef} aria-label="Voice timeline flow" className="block h-52 w-full" />;
 }

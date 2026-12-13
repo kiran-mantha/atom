@@ -77,6 +77,9 @@ export function useAtomApp() {
         if (patch.honorific !== undefined) {
           normalized.honorific = patch.honorific.trim() || D.DEFAULT_HONORIFIC;
         }
+        if (patch.themeId !== undefined) {
+          normalized.themeId = patch.themeId;
+        }
         return D.updateSettings(data, normalized);
       });
     },

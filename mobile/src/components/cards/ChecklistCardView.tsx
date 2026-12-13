@@ -33,11 +33,15 @@ export function ChecklistCardView({
 }: ChecklistCardViewProps) {
   const [draft, setDraft] = useState('');
   const [tag, setTag] = useState<ChecklistTag>('today');
-  const activeItems = items.filter((item) => !item.completed);
-  const completedItems = items.filter((item) => item.completed);
+  const isUtility =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'utility';
+  const isNiagara =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'niagara';
+  const visibleItems = items.filter((item) => item.tag === tag);
+  const activeItems = visibleItems.filter((item) => !item.completed);
+  const completedItems = visibleItems.filter((item) => item.completed);
   const orderedItems = [...activeItems, ...completedItems];
   const active = activeItems.length;
-  const done = completedItems.length;
 
   const submit = () => {
     const value = draft.trim();
@@ -49,65 +53,99 @@ export function ChecklistCardView({
   return (
     <CardShell
       icon="checklist"
-      title="Daily Checklist"
+      title="Daily Tasks"
       subtitle={`${active} Active`}
       onClose={onClose}
     >
       <form
-        className="flex flex-col gap-gutter-sm"
+        className={`flex flex-col ${
+          isUtility ? '' : 'gap-gutter-sm'
+        }`}
         onSubmit={(event) => {
           event.preventDefault();
           submit();
         }}
       >
-        <div className="flex items-center gap-gutter-sm">
+        <div
+          className={`flex items-center gap-gutter-sm ${
+            isUtility ? '-mx-gutter-md -mt-gutter-md border-b border-[#2B3129] bg-[#141713] p-gutter-md' : ''
+          }`}
+        >
           <input
             type="text"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             placeholder="Add task..."
             maxLength={120}
-            className="recessed-glass-input flex-1 rounded-sm px-gutter-md py-gutter-sm text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none"
+            className={
+              isUtility
+                ? 'flex-1 rounded-none border border-[#384036] bg-[#0D0F0C] px-3 py-2 text-body-sm text-white placeholder:text-[#6B7266] focus:border-[#84CC16] focus:outline-none'
+                : 'recessed-glass-input flex-1 rounded-sm px-gutter-md py-gutter-sm text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none'
+            }
           />
           <button
             type="submit"
             aria-label="Add task"
             disabled={!draft.trim()}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-dark-primary-container text-dark-on-primary-container transition-colors hover:bg-dark-primary disabled:opacity-40"
+            className={
+              isUtility
+                ? 'shrink-0 rounded-none bg-[#65A30D] px-4 py-2 font-label text-label-lg font-bold text-[#0A0E08] disabled:opacity-40'
+                : 'flex h-10 shrink-0 items-center justify-center rounded-sm bg-dark-primary-container px-3.5 font-mono text-label-sm font-bold text-dark-on-primary-container transition-colors hover:bg-dark-primary disabled:opacity-40'
+            }
           >
-            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
-              add
-            </span>
+            {isUtility ? (
+              'Add'
+            ) : (
+              <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                add
+              </span>
+            )}
           </button>
         </div>
-        <div className="flex items-center gap-1">
-          {TAGS.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              onClick={() => setTag(option.value)}
-              className={`rounded-full border px-gutter-sm py-0.5 font-mono text-label-sm uppercase transition-colors ${
-                tag === option.value
-                  ? 'border-dark-primary/50 bg-dark-primary-container/20 text-dark-primary'
-                  : 'border-dark-outline-variant text-dark-on-surface-variant'
-              }`}
-            >
-              {option.label}
-            </button>
-          ))}
-          {done > 0 && (
-            <button
-              type="button"
-              onClick={onClearCompleted}
-              className="ml-auto font-mono text-label-sm uppercase text-dark-on-surface-variant hover:text-dark-error"
-            >
-              Clear done ({done})
-            </button>
-          )}
-        </div>
+        {isUtility ? (
+          <div className="-mx-gutter-md grid grid-cols-3 border-b border-[#2B3129] bg-[#181B17]">
+            {TAGS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => setTag(option.value)}
+                className={`border-b-2 py-2 text-center font-mono text-label-sm uppercase transition-colors ${
+                  tag === option.value
+                    ? 'border-[#84CC16] bg-[#212620] text-white'
+                    : 'border-transparent text-[#94A390] hover:text-white'
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="flex items-center gap-1">
+            {TAGS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => setTag(option.value)}
+                className={`rounded-full border px-gutter-sm py-0.5 font-mono text-label-sm uppercase transition-colors ${
+                  tag === option.value
+                    ? isNiagara
+                      ? 'border-[#86EFAC]/50 bg-[#0F1E16] text-[#86EFAC]'
+                      : 'border-dark-primary/50 bg-dark-primary-container/20 text-dark-primary'
+                    : 'border-dark-outline-variant text-dark-on-surface-variant'
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        )}
       </form>
 
-      <div className="no-scrollbar flex flex-1 min-h-0 flex-col gap-gutter-sm overflow-y-auto">
+      <div
+        className={`no-scrollbar flex flex-1 min-h-0 flex-col overflow-y-auto ${
+          isUtility ? '-mx-gutter-md divide-y divide-[#2B3129]' : 'gap-gutter-sm'
+        }`}
+      >
         {items.length === 0 && (
           <p className="py-gutter-lg text-center font-body text-body-sm text-dark-on-surface-variant">
             Nothing here yet. Add a task above, or just say “add milk to my list” in Voice or Chat.
@@ -116,7 +154,11 @@ export function ChecklistCardView({
         {orderedItems.map((item) => (
           <div
             key={item.id}
-            className="smoked-glass-subcard flex items-start gap-gutter-sm rounded-sm p-gutter-md"
+            className={`flex items-start gap-gutter-sm ${
+              isUtility
+                ? 'px-gutter-md py-3'
+                : 'smoked-glass-subcard rounded-sm p-gutter-md'
+            }`}
           >
             <button
               type="button"
@@ -124,10 +166,20 @@ export function ChecklistCardView({
               aria-checked={item.completed}
               aria-label={item.completed ? `Reopen ${item.title}` : `Complete ${item.title}`}
               onClick={() => onToggle(item.id, !item.completed)}
-              className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors ${
+              className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center border transition-colors ${
+                isUtility ? 'rounded-none' : isNiagara ? 'rounded-full' : 'rounded'
+              } ${
                 item.completed
-                  ? 'border-dark-primary-container bg-dark-primary-container text-dark-on-primary-container'
-                  : 'border-dark-outline bg-transparent text-transparent'
+                  ? isUtility
+                    ? 'border-[#84CC16] bg-[#84CC16] text-[#0A0E08]'
+                    : isNiagara
+                      ? 'border-[#86EFAC] bg-[#86EFAC] text-[#052E16]'
+                      : 'border-dark-primary-container bg-dark-primary-container text-dark-on-primary-container'
+                  : isUtility
+                    ? 'border-[#525D4F] bg-[#0D0F0C] text-transparent'
+                    : isNiagara
+                      ? 'border-white/30 bg-transparent text-transparent'
+                      : 'border-dark-outline bg-transparent text-transparent'
               }`}
             >
               <span className="material-symbols-outlined text-[16px]" aria-hidden="true">

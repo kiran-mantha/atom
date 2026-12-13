@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { getTheme } from '../../lib/themes';
 
 type Tone = 'primary' | 'secondary' | 'tertiary';
 
@@ -28,6 +29,133 @@ interface CardShellProps {
 
 export function CardShell({ icon, tone = 'primary', title, subtitle, onClose, children }: CardShellProps) {
   const styles = TONE_STYLES[tone];
+  const themeId =
+    typeof document !== 'undefined' ? document.documentElement.dataset.theme : undefined;
+  const theme = getTheme(themeId);
+
+  if (theme.id === 'niagara' || theme.id === 'eink') {
+    return (
+      <section className="card-expand-anim flex min-h-0 flex-1 flex-col gap-gutter-md px-1 pt-2">
+        <header
+          className={`flex items-end justify-between gap-gutter-sm pb-gutter-sm ${
+            theme.id === 'niagara' ? '' : 'border-b border-dark-outline-variant/70'
+          }`}
+        >
+          <div>
+            <span className="block font-mono text-mono-xs uppercase tracking-widest text-dark-on-surface-variant">
+              {subtitle}
+            </span>
+            <h2 className="font-display text-display-lg-mobile tracking-tight text-dark-on-surface">
+              {title}
+            </h2>
+          </div>
+          {false && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={`Close ${title}`}
+              className="flex h-8 w-8 items-center justify-center rounded-full text-dark-on-surface-variant transition-colors hover:text-dark-on-surface"
+            >
+              <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                close
+              </span>
+            </button>
+          )}
+        </header>
+        {children}
+      </section>
+    );
+  }
+
+  if (theme.id === 'nothing') {
+    return (
+      <section className="card-expand-anim flex min-h-0 flex-1 flex-col gap-gutter-sm">
+        <header className="flex items-center justify-between gap-gutter-sm rounded-lg bg-[#F4F4F0] p-gutter-md text-[#0D0D0F]">
+          <div>
+            <span className="block font-mono text-[11px] uppercase tracking-widest text-[#52525B]">
+              MODULE // {subtitle}
+            </span>
+            <h2 className="font-headline text-headline-lg uppercase tracking-wide text-[#0D0D0F]">
+              {title}
+            </h2>
+          </div>
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0D0D0F] text-[#F4F4F0]">
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              {icon}
+            </span>
+          </div>
+        </header>
+        <div className="flex min-h-0 flex-1 flex-col gap-gutter-sm rounded-lg border border-dashed border-white/20 bg-[#161618] p-gutter-md">
+          {children}
+        </div>
+      </section>
+    );
+  }
+
+  if (theme.id === 'synth') {
+    return (
+      <section className="card-expand-anim flex min-h-0 flex-1 flex-col gap-gutter-sm">
+        <header className="flex items-center justify-between gap-gutter-sm rounded-md border border-[#383834] bg-[#1D1D1B] p-gutter-md">
+          <div>
+            <span className="block font-mono text-[10px] uppercase tracking-wider text-[#9A9A92]">
+              CH-01 // {subtitle}
+            </span>
+            <h2 className="font-mono text-headline-md uppercase tracking-wide text-[#F4F3EE]">
+              {title}
+            </h2>
+          </div>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-[#44443E] bg-[#2C2C28] text-[#FF5500]">
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              {icon}
+            </span>
+          </div>
+        </header>
+        <div className="smoked-glass-panel flex min-h-0 flex-1 flex-col gap-gutter-md rounded-md p-gutter-md">
+          {children}
+        </div>
+      </section>
+    );
+  }
+
+  if (theme.id === 'swiss') {
+    return (
+      <section className="card-expand-anim flex min-h-0 flex-1 flex-col border-2 border-[#0A0A0A] bg-white">
+        <header className="grid grid-cols-3 border-b-2 border-[#0A0A0A]">
+          <div className="col-span-2 border-r border-[#0A0A0A] p-gutter-md">
+            <span className="block font-mono text-[10px] uppercase tracking-widest text-[#DC2626]">
+              MODULE / {subtitle}
+            </span>
+            <h2 className="font-headline text-headline-lg font-bold leading-tight tracking-tight text-[#0A0A0A]">
+              {title}
+            </h2>
+          </div>
+          <div className="flex items-center justify-center bg-[#F5F5F5] p-gutter-sm">
+            <span className="material-symbols-outlined text-headline-md text-[#DC2626]" aria-hidden="true">
+              {icon}
+            </span>
+          </div>
+        </header>
+        <div className="flex min-h-0 flex-1 flex-col gap-gutter-md p-gutter-md">
+          {children}
+        </div>
+      </section>
+    );
+  }
+
+  if (theme.id === 'utility') {
+    return (
+      <section className="card-expand-anim flex min-h-0 flex-1 flex-col bg-[#000000]">
+        <header className="flex items-center justify-between border-b border-[#2B3129] bg-[#181B17] px-gutter-md py-2.5">
+          <h2 className="font-headline text-title-sm text-[#E2E6ED]">{title}</h2>
+          <span className="font-mono text-mono-xs uppercase text-[#9CA3AF]">{subtitle}</span>
+        </header>
+        <div className="flex min-h-0 flex-1 flex-col gap-gutter-sm p-gutter-md">
+          {children}
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="smoked-glass-panel card-expand-anim flex flex-1 min-h-0 flex-col gap-gutter-md rounded-lg p-gutter-md">
       <header className="flex items-center justify-between gap-gutter-sm border-b border-dark-outline-variant/60 pb-gutter-sm">
@@ -38,20 +166,12 @@ export function CardShell({ icon, tone = 'primary', title, subtitle, onClose, ch
             </span>
           </div>
           <div>
-            <h2 className="font-headline text-headline-md tracking-tight text-dark-on-surface">{title}</h2>
+            <h2 className="font-headline text-headline-md tracking-tight text-dark-on-surface">
+              {theme.id === 'terminal' ? `> ${title.toUpperCase()}` : title}
+            </h2>
             <span className="font-mono text-label-sm uppercase text-dark-on-surface-variant">{subtitle}</span>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={`Close ${title}`}
-          className="smoked-glass-subcard flex h-8 w-8 items-center justify-center rounded-full text-dark-on-surface-variant transition-colors hover:text-dark-on-surface"
-        >
-          <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
-            close
-          </span>
-        </button>
       </header>
       {children}
     </section>

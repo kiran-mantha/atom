@@ -107,6 +107,9 @@ export function NotesCardView({
 
   const activeNote = notes.find((n) => n.id === activeId) ?? null;
 
+  const isUtility =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'utility';
+
   const openNew = () => {
     const id = onAdd('', '');
     setActiveId(id);
@@ -197,17 +200,31 @@ export function NotesCardView({
       subtitle={`${notes.length} Document${notes.length === 1 ? '' : 's'} · Markdown`}
       onClose={onClose}
     >
-      <div className="flex items-center justify-between border-b border-dark-outline-variant/60 pb-gutter-sm">
+      <div
+        className={
+          isUtility
+            ? '-mx-gutter-md -mt-gutter-md flex items-center border-b border-[#2B3129] bg-[#141713] p-gutter-md'
+            : 'flex items-center justify-between border-b border-dark-outline-variant/60 pb-gutter-sm'
+        }
+      >
         <button
           type="button"
           onClick={openNew}
-          className="glass-btn rounded-sm px-gutter-md py-2 font-label text-label-sm font-semibold text-dark-primary"
+          className={
+            isUtility
+              ? 'rounded-none border border-[#84CC16] bg-[#252D20] px-4 py-2 font-mono text-label-sm font-bold text-[#A3E635]'
+              : 'glass-btn rounded-sm px-gutter-md py-2 font-label text-label-sm font-semibold text-dark-primary'
+          }
         >
           New note
         </button>
       </div>
 
-      <div className="no-scrollbar flex flex-1 min-h-0 flex-col gap-gutter-sm overflow-y-auto">
+      <div
+        className={`no-scrollbar flex flex-1 min-h-0 flex-col overflow-y-auto ${
+          isUtility ? '-mx-gutter-md divide-y divide-[#252A23]' : 'gap-gutter-sm'
+        }`}
+      >
         {notes.length === 0 && (
           <p className="py-gutter-lg text-center font-body text-body-sm text-dark-on-surface-variant">
             No notes yet. Tap New note to create a markdown document.
@@ -221,22 +238,40 @@ export function NotesCardView({
               setActiveId(note.id);
               setPreview(false);
             }}
-            className="smoked-glass-subcard flex items-start gap-gutter-sm rounded-sm p-gutter-md text-left transition-colors hover:border-dark-primary/40"
+            className={
+              isUtility
+                ? 'flex items-start justify-between gap-3 px-gutter-md py-3.5 text-left transition-colors hover:bg-[#181B17]'
+                : 'smoked-glass-subcard flex items-start gap-gutter-sm rounded-sm p-gutter-md text-left transition-colors hover:border-dark-primary/40'
+            }
           >
-            <span
-              className="material-symbols-outlined mt-0.5 text-title-sm text-dark-primary"
-              aria-hidden="true"
-            >
-              description
-            </span>
+            {!isUtility && (
+              <span
+                className="material-symbols-outlined mt-0.5 text-title-sm text-dark-primary"
+                aria-hidden="true"
+              >
+                description
+              </span>
+            )}
             <div className="min-w-0 flex-1">
               <p className="truncate font-title text-title-sm text-dark-on-surface">
                 {note.title || 'Untitled Note'}
               </p>
-              <span className="block font-mono text-mono-xs uppercase text-dark-on-surface-variant">
-                {formatStamp(note.updatedAt)}
+              <span
+                className={`block font-mono text-mono-xs uppercase ${
+                  isUtility ? 'mt-1 text-[#EAB308]' : 'text-dark-on-surface-variant'
+                }`}
+              >
+                {isUtility ? `MARKDOWN · ${formatStamp(note.updatedAt)}` : formatStamp(note.updatedAt)}
               </span>
             </div>
+            {isUtility && (
+              <span
+                className="material-symbols-outlined mt-0.5 shrink-0 text-title-sm text-[#84CC16]"
+                aria-hidden="true"
+              >
+                edit_note
+              </span>
+            )}
           </button>
         ))}
       </div>

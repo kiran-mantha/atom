@@ -66,6 +66,9 @@ export function LogsCardView({ logs, onAdd, onClose }: LogsCardViewProps) {
     year: 'numeric'
   });
 
+  const isUtility =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'utility';
+
   const shiftMonth = (delta: number) => {
     setCalMonth(({ year, month }) => {
       const next = new Date(year, month + delta, 1);
@@ -99,7 +102,11 @@ export function LogsCardView({ logs, onAdd, onClose }: LogsCardViewProps) {
       onClose={onClose}
     >
       {/* Date selector pills + customized calendar toggle */}
-      <div className="flex items-center justify-between gap-gutter-xs">
+      <div
+        className={`flex items-center justify-between gap-gutter-xs ${
+          isUtility ? '-mx-gutter-md -mt-gutter-md border-b border-[#2B3129] bg-[#141713] px-gutter-md py-2.5' : ''
+        }`}
+      >
         <div className="flex items-center gap-gutter-xs">
           {[
             { label: 'Today', ymd: todayIso },
@@ -114,11 +121,19 @@ export function LogsCardView({ logs, onAdd, onClose }: LogsCardViewProps) {
                   setSelectedDate(item.ymd);
                   setCalendarOpen(false);
                 }}
-                className={`rounded-full px-3 py-1 font-label text-label-sm transition-colors ${
-                  active
-                    ? 'bg-dark-secondary/25 text-dark-secondary border border-dark-secondary/40'
-                    : 'bg-dark-surface-container-low text-dark-on-surface-variant border border-dark-outline-variant/50'
-                }`}
+                className={
+                  isUtility
+                    ? `px-3 py-1 font-mono text-label-sm border transition-colors ${
+                        active
+                          ? 'bg-[#252D20] border-[#84CC16] text-[#A3E635]'
+                          : 'bg-[#1B1F1A] border-[#333A31] text-[#94A390]'
+                      }`
+                    : `rounded-full px-3 py-1 font-label text-label-sm transition-colors ${
+                        active
+                          ? 'bg-dark-secondary/25 text-dark-secondary border border-dark-secondary/40'
+                          : 'bg-dark-surface-container-low text-dark-on-surface-variant border border-dark-outline-variant/50'
+                      }`
+                }
               >
                 {item.label}
               </button>
@@ -131,13 +146,24 @@ export function LogsCardView({ logs, onAdd, onClose }: LogsCardViewProps) {
           onClick={openCalendar}
           aria-label="Choose log date"
           aria-expanded={calendarOpen}
-          className={`flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-mono-xs transition-colors ${
-            calendarOpen
-              ? 'bg-dark-primary-container/25 text-dark-primary border border-dark-primary/40'
-              : 'bg-dark-surface-container-low text-dark-on-surface-variant border border-dark-outline-variant/50'
-          }`}
+          className={
+            isUtility
+              ? `flex items-center gap-1.5 border px-2.5 py-1 font-mono text-mono-xs transition-colors ${
+                  calendarOpen
+                    ? 'bg-[#252D20] border-[#84CC16] text-[#A3E635]'
+                    : 'bg-[#1B1F1A] border-[#333A31] text-[#A3B19B]'
+                }`
+              : `flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-mono-xs transition-colors ${
+                  calendarOpen
+                    ? 'bg-dark-primary-container/25 text-dark-primary border border-dark-primary/40'
+                    : 'bg-dark-surface-container-low text-dark-on-surface-variant border border-dark-outline-variant/50'
+                }`
+          }
         >
-          <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+          <span
+            className={`material-symbols-outlined text-[15px] ${isUtility ? 'text-[#84CC16]' : ''}`}
+            aria-hidden="true"
+          >
             calendar_month
           </span>
           <span>{selectedDate}</span>
@@ -211,7 +237,9 @@ export function LogsCardView({ logs, onAdd, onClose }: LogsCardViewProps) {
 
       {/* Direct log input (defaults to Today) */}
       <form
-        className="flex items-center gap-gutter-sm"
+        className={`flex items-center gap-gutter-sm ${
+          isUtility ? '-mx-gutter-md border-b border-[#2B3129] bg-[#141713] p-gutter-md' : ''
+        }`}
         onSubmit={(event) => {
           event.preventDefault();
           submit();
@@ -223,13 +251,21 @@ export function LogsCardView({ logs, onAdd, onClose }: LogsCardViewProps) {
           onChange={(event) => setDraft(event.target.value)}
           placeholder={`Add log for ${selectedDate === todayIso ? 'today' : selectedDate}…`}
           maxLength={300}
-          className="recessed-glass-input flex-1 rounded-sm px-gutter-md py-gutter-sm text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none"
+          className={
+            isUtility
+              ? 'flex-1 rounded-none border border-[#384036] bg-[#0D0F0C] px-3 py-2 text-body-sm text-white placeholder:text-[#6B7266] focus:border-[#84CC16] focus:outline-none'
+              : 'recessed-glass-input flex-1 rounded-sm px-gutter-md py-gutter-sm text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none'
+          }
         />
         <button
           type="submit"
           aria-label="Add log entry"
           disabled={!draft.trim()}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-dark-secondary/25 text-dark-secondary transition-colors hover:bg-dark-secondary/40 disabled:opacity-40"
+          className={
+            isUtility
+              ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-none border border-[#84CC16] bg-[#252D20] font-mono text-[18px] font-bold text-[#A3E635] disabled:opacity-40'
+              : 'flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-dark-secondary/25 text-dark-secondary transition-colors hover:bg-dark-secondary/40 disabled:opacity-40'
+          }
         >
           <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
             add
@@ -237,7 +273,11 @@ export function LogsCardView({ logs, onAdd, onClose }: LogsCardViewProps) {
         </button>
       </form>
 
-      <div className="no-scrollbar flex flex-1 min-h-0 flex-col gap-gutter-sm overflow-y-auto">
+      <div
+        className={`no-scrollbar flex flex-1 min-h-0 flex-col overflow-y-auto ${
+          isUtility ? '-mx-gutter-md divide-y divide-[#252A23]' : 'gap-gutter-sm'
+        }`}
+      >
         {visibleLogs.length === 0 && (
           <p className="py-gutter-lg text-center font-body text-body-sm text-dark-on-surface-variant">
             No log entries for {selectedDate === todayIso ? 'today' : selectedDate}.
@@ -246,17 +286,27 @@ export function LogsCardView({ logs, onAdd, onClose }: LogsCardViewProps) {
         {visibleLogs.map((entry) => (
           <div
             key={entry.id}
-            className="smoked-glass-subcard flex items-start gap-gutter-sm rounded-sm p-gutter-md"
+            className={`flex items-start gap-gutter-sm ${
+              isUtility
+                ? 'px-gutter-md py-3.5'
+                : 'smoked-glass-subcard rounded-sm p-gutter-md'
+            }`}
           >
             <span
-              className="material-symbols-outlined mt-0.5 text-title-sm text-dark-secondary"
+              className={`material-symbols-outlined mt-0.5 text-title-sm ${
+                isUtility ? 'text-[#84CC16]' : 'text-dark-secondary'
+              }`}
               aria-hidden="true"
             >
               history
             </span>
             <div className="min-w-0 flex-1">
               <p className="font-body text-body-sm text-dark-on-surface">{entry.text}</p>
-              <span className="font-mono text-mono-xs uppercase text-dark-on-surface-variant">
+              <span
+                className={`font-mono text-mono-xs uppercase ${
+                  isUtility ? 'text-[#EAB308]' : 'text-dark-on-surface-variant'
+                }`}
+              >
                 {formatStamp(entry.createdAt)}
               </span>
             </div>

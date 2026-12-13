@@ -1,4 +1,5 @@
 import type { AtomApp } from '../hooks/useAtomApp';
+import { getTheme } from '../lib/themes';
 
 const STATUS: Record<string, { label: string; dot: string; text: string }> = {
   idle: { label: 'MIC OFF', dot: 'bg-dark-outline', text: 'text-dark-on-surface-variant' },
@@ -20,6 +21,12 @@ interface MiniVoiceBarProps {
  * running so the user can move around the app and tap back in at any time.
  */
 export function MiniVoiceBar({ app, onExpand, onEnd }: MiniVoiceBarProps) {
+  const theme = getTheme(app.store.data.settings.themeId);
+  const isUtility = theme.id === 'utility';
+  const isBoxy =
+    isUtility ||
+    theme.navStyle === 'docked-grid' ||
+    theme.navStyle === 'floating-box';
   const label = app.audio.micMuted
     ? 'MUTED'
     : app.status !== 'idle'
@@ -35,7 +42,15 @@ export function MiniVoiceBar({ app, onExpand, onEnd }: MiniVoiceBarProps) {
       className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-2.5"
       style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 10px)' }}
     >
-      <div className="pointer-events-auto flex w-full max-w-[410px] items-center gap-gutter-xs rounded-full border border-dark-primary/30 bg-[rgba(9,13,22,0.88)] px-1.5 py-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.6)] backdrop-blur-md">
+      <div
+        className={`atom-nav-dock pointer-events-auto flex w-full max-w-[410px] items-center gap-gutter-xs px-1.5 py-1.5 ${
+          isUtility
+            ? 'rounded-sm border-[#333A31] bg-[#1E221D]'
+            : isBoxy
+              ? 'rounded-sm'
+              : 'rounded-full'
+        }`}
+      >
         <button
           type="button"
           onClick={onExpand}
@@ -78,7 +93,13 @@ export function MiniVoiceBar({ app, onExpand, onEnd }: MiniVoiceBarProps) {
           type="button"
           onClick={onEnd}
           aria-label="End voice session"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-dark-error/40 bg-dark-error-container/50 text-dark-error"
+          className={`flex h-8 w-8 shrink-0 items-center justify-center ${
+            isUtility
+              ? 'rounded-sm bg-[#7F1D1D] text-white'
+              : isBoxy
+                ? 'rounded-sm border border-dark-error/40 bg-dark-error-container/50 text-dark-error'
+                : 'rounded-full border border-dark-error/40 bg-dark-error-container/50 text-dark-error'
+          }`}
         >
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
             call_end

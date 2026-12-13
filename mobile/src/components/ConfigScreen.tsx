@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type { AtomApp } from '../hooks/useAtomApp';
 import type { UpdaterController } from '../hooks/useUpdater';
 import { DEFAULT_LIVE_MODEL, DEFAULT_TEXT_MODEL, DEFAULT_VOICE } from '../lib/data';
+import { getTheme } from '../lib/themes';
 import { formatReleaseDate } from '../lib/updater';
 
 const VOICES = ['Puck', 'Charon', 'Kore', 'Fenrir', 'Aoede', 'Leda', 'Orus', 'Zephyr'];
@@ -23,18 +24,36 @@ function Section({
   tone,
   title,
   subtitle,
+  minimal = false,
+  squareBadge = false,
   children
 }: {
   icon: string;
   tone: string;
   title: string;
   subtitle: string;
+  minimal?: boolean;
+  squareBadge?: boolean;
   children: ReactNode;
 }) {
   return (
-    <section className="smoked-glass-panel flex flex-col gap-gutter-md rounded-lg p-gutter-md">
-      <div className="flex items-center gap-gutter-sm border-b border-dark-outline-variant/60 pb-gutter-sm">
-        <div className={`flex h-8 w-8 items-center justify-center rounded-full border ${tone}`}>
+    <section
+      className={
+        minimal
+          ? 'flex flex-col gap-gutter-md border-b border-dark-outline-variant/50 pb-gutter-lg'
+          : 'smoked-glass-panel flex flex-col gap-gutter-md rounded-lg p-gutter-md'
+      }
+    >
+      <div
+        className={`flex items-center gap-gutter-sm ${
+          minimal ? '' : 'border-b border-dark-outline-variant/60 pb-gutter-sm'
+        }`}
+      >
+        <div
+          className={`flex h-9 w-9 items-center justify-center border ${
+            squareBadge ? 'rounded-[2px]' : 'rounded-full'
+          } ${tone}`}
+        >
           <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
             {icon}
           </span>
@@ -57,11 +76,22 @@ const labelClass = 'flex flex-col gap-gutter-xs';
 interface ConfigScreenProps {
   app: AtomApp;
   onClose: () => void;
+  onOpenThemes: () => void;
   updater: UpdaterController;
 }
 
-export function ConfigScreen({ app, onClose, updater }: ConfigScreenProps) {
+export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScreenProps) {
   const settings = app.store.data.settings;
+  const isNiagara = settings.themeId === 'niagara';
+  const isUtility = settings.themeId === 'utility';
+  const sectionTone = (fallback: string, alt = false) =>
+    isNiagara
+      ? 'border-[#86EFAC]/40 bg-[#86EFAC]/15 text-[#86EFAC]'
+      : isUtility
+        ? alt
+          ? 'border-[#EAB308] bg-[#242012] text-[#EAB308]'
+          : 'border-[#84CC16] bg-[#252D20] text-[#84CC16]'
+        : fallback;
   const [apiKey, setApiKey] = useState(settings.apiKey);
   const [textModel, setTextModel] = useState(settings.textModel);
   const [liveModel, setLiveModel] = useState(settings.liveModel);
@@ -139,34 +169,64 @@ export function ConfigScreen({ app, onClose, updater }: ConfigScreenProps) {
             : 'Unknown';
 
   return (
-    <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col gap-gutter-md pb-gutter-xl">
-      <header className="sticky top-0 z-30 px-gutter-md pb-gutter-sm pt-gutter-md safe-top">
-        <div className="smoked-glass-panel flex items-center justify-between gap-gutter-sm rounded-lg px-gutter-md py-gutter-sm">
+    <div
+      className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col gap-gutter-md"
+      style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 3.5rem)' }}
+    >
+      <header
+        className={
+          isUtility
+            ? 'sticky top-0 z-30 border-b border-[#333A31] bg-[#1E221D] px-4 py-3 safe-top'
+            : 'sticky top-0 z-30 px-gutter-md pb-gutter-sm pt-gutter-md safe-top'
+        }
+      >
+        <div
+          className={
+            isUtility
+              ? 'flex items-center justify-between gap-3'
+              : 'smoked-glass-panel flex items-center justify-between gap-gutter-sm rounded-lg px-gutter-md py-gutter-sm'
+          }
+        >
           <div className="flex items-center gap-gutter-sm">
             <button
               type="button"
               onClick={onClose}
               aria-label="Back to Home"
-              className="tray-glass-idle flex h-9 w-9 items-center justify-center rounded-full text-dark-on-surface-variant hover:text-dark-on-surface"
+              className={
+                isUtility
+                  ? 'flex h-9 w-9 items-center justify-center border border-[#444D40] bg-[#2A3028] text-white'
+                  : 'tray-glass-idle flex h-9 w-9 items-center justify-center rounded-full text-dark-on-surface-variant hover:text-dark-on-surface'
+              }
             >
               <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
                 arrow_back
               </span>
             </button>
-            <h1 className="font-headline text-headline-md tracking-tight text-dark-on-surface">
-              Configuration
-            </h1>
+            <div>
+              <h1 className="font-headline text-headline-md tracking-tight text-dark-on-surface">
+                Configuration
+              </h1>
+              {isUtility && (
+                <span className="block font-mono text-[10px] text-[#A3B19B]">
+                  THEME 02 · CLASSIC UTILITY
+                </span>
+              )}
+            </div>
           </div>
           <button
             type="button"
             onClick={commit}
             disabled={!dirty}
-            className={`rounded-full border px-gutter-sm py-0.5 font-mono text-label-sm uppercase transition-colors ${
+            className={`border px-gutter-sm py-0.5 font-mono text-label-sm uppercase transition-colors ${
+              isUtility ? 'rounded-[2px]' : 'rounded-full'
+            } ${
               saved
                 ? 'border-success/40 bg-success/20 text-success'
                 : dirty
                   ? 'border-dark-primary/50 bg-dark-primary-container/20 text-dark-primary'
-                  : 'border-dark-outline-variant text-dark-on-surface-variant'
+                  : isUtility
+                    ? 'border-[#84CC16] bg-[#252D20] text-[#84CC16]'
+                    : 'border-dark-outline-variant text-dark-on-surface-variant'
             }`}
           >
             {saved ? 'Saved' : dirty ? 'Save' : 'Local'}
@@ -174,10 +234,11 @@ export function ConfigScreen({ app, onClose, updater }: ConfigScreenProps) {
         </div>
       </header>
 
-      <main className="flex flex-1 flex-col gap-gutter-md px-gutter-md">
+      <main className="flex flex-1 flex-col gap-gutter-md px-gutter-md pt-gutter-sm">
         <Section
+          squareBadge={isUtility}
           icon="key"
-          tone="border-dark-primary/40 bg-dark-primary-container/20 text-dark-primary"
+          tone={sectionTone('border-dark-primary/40 bg-dark-primary-container/20 text-dark-primary')}
           title="Gemini API Key"
           subtitle="Stored only on this device"
         >
@@ -237,8 +298,9 @@ export function ConfigScreen({ app, onClose, updater }: ConfigScreenProps) {
         </Section>
 
         <Section
+          squareBadge={isUtility}
           icon="memory"
-          tone="border-dark-tertiary/40 bg-dark-tertiary/20 text-dark-tertiary"
+          tone={sectionTone('border-dark-tertiary/40 bg-dark-tertiary/20 text-dark-tertiary', true)}
           title="Models"
           subtitle="Text and realtime voice"
         >
@@ -290,8 +352,9 @@ export function ConfigScreen({ app, onClose, updater }: ConfigScreenProps) {
         </Section>
 
         <Section
+          squareBadge={isUtility}
           icon="graphic_eq"
-          tone="border-dark-secondary/40 bg-dark-secondary/20 text-dark-secondary"
+          tone={sectionTone('border-dark-secondary/40 bg-dark-secondary/20 text-dark-secondary')}
           title="Voice & Persona"
           subtitle="How ATOM sounds and speaks to you"
         >
@@ -332,11 +395,33 @@ export function ConfigScreen({ app, onClose, updater }: ConfigScreenProps) {
         </Section>
 
         <Section
+          squareBadge={isUtility}
           icon="eco"
-          tone="border-success/40 bg-success/15 text-success"
+          tone={sectionTone('border-dark-primary/40 bg-dark-primary-container/20 text-dark-primary', true)}
           title="Appearance & Battery"
-          subtitle="Ambient effects"
+          subtitle="Ambient effects & theme"
         >
+          <button
+            type="button"
+            onClick={onOpenThemes}
+            className="smoked-glass-subcard flex w-full items-center justify-between gap-gutter-sm rounded-sm p-gutter-md text-left transition-colors hover:border-dark-primary/50"
+          >
+            <div className="min-w-0">
+              <span className="block font-title text-title-sm text-dark-on-surface">
+                Theme
+              </span>
+              <span className="block truncate font-mono text-mono-xs text-dark-on-surface-variant">
+                {getTheme(settings.themeId).code} · {getTheme(settings.themeId).name}
+              </span>
+            </div>
+            <span
+              className="material-symbols-outlined shrink-0 text-title-sm text-dark-on-surface-variant"
+              aria-hidden="true"
+            >
+              chevron_right
+            </span>
+          </button>
+
           <button
             type="button"
             role="switch"
@@ -348,16 +433,31 @@ export function ConfigScreen({ app, onClose, updater }: ConfigScreenProps) {
               <span className="block font-title text-title-sm text-dark-on-surface">
                 Fireflies
               </span>
+              <span className="block font-mono text-mono-xs text-dark-on-surface-variant">
+                Ambient particles · off saves battery
+              </span>
             </span>
             <span
               aria-hidden="true"
-              className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-                settings.fireflies ? 'bg-dark-primary-container' : 'bg-dark-surface-container-highest'
+              className={`relative h-6 w-11 shrink-0 transition-colors ${
+                isUtility
+                  ? `rounded-[2px] border ${
+                      settings.fireflies ? 'border-[#84CC16] bg-[#65A30D]' : 'border-[#333A31] bg-[#0D0F0C]'
+                    }`
+                  : `rounded-full ${
+                      settings.fireflies ? 'bg-dark-primary-container' : 'bg-dark-surface-container-highest'
+                    }`
               }`}
             >
               <span
-                className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-transform ${
-                  settings.fireflies ? 'translate-x-5' : 'translate-x-0.5'
+                className={`absolute top-0.5 transition-transform ${
+                  isUtility
+                    ? `h-4 w-4 rounded-[1px] ${
+                        settings.fireflies ? 'translate-x-5 bg-[#0A0E08]' : 'translate-x-0.5 bg-[#E5E9E3]'
+                      }`
+                    : `h-5 w-5 rounded-full bg-white ${
+                        settings.fireflies ? 'translate-x-5' : 'translate-x-0.5'
+                      }`
                 }`}
               />
             </span>
@@ -365,8 +465,9 @@ export function ConfigScreen({ app, onClose, updater }: ConfigScreenProps) {
         </Section>
 
         <Section
+          squareBadge={isUtility}
           icon="system_update"
-          tone="border-dark-secondary/40 bg-dark-secondary/20 text-dark-secondary"
+          tone={sectionTone('border-dark-secondary/40 bg-dark-secondary/20 text-dark-secondary')}
           title="App & Updates"
           subtitle="Version and release channel"
         >
@@ -432,10 +533,11 @@ export function ConfigScreen({ app, onClose, updater }: ConfigScreenProps) {
         </Section>
 
         <Section
-          icon="backup"
+          squareBadge={isUtility}
+          icon="cloud_upload"
           title="Data & Backup"
           subtitle="Export or restore on-device data"
-          tone="border-dark-primary/40 bg-dark-primary-container/20 text-dark-primary"
+          tone={sectionTone('border-dark-primary/40 bg-dark-primary-container/20 text-dark-primary', true)}
         >
           <div className="smoked-glass-subcard flex items-center justify-between rounded-sm px-gutter-md py-gutter-sm font-mono text-mono-xs text-dark-on-surface-variant">
             <span>

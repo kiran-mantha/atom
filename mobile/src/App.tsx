@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
@@ -9,12 +9,14 @@ import { HomeScreen } from './components/HomeScreen';
 import { MiniVoiceBar } from './components/MiniVoiceBar';
 import { Onboarding } from './components/Onboarding';
 import { Starfield } from './components/Starfield';
+import { ThemeScreen } from './components/ThemeScreen';
 import { UpdateModal } from './components/UpdateModal';
 import { VoiceScreen } from './components/VoiceScreen';
 import { useAtomApp } from './hooks/useAtomApp';
 import { useUpdater } from './hooks/useUpdater';
+import { applyTheme } from './lib/themes';
 
-type View = 'home' | 'voice' | 'config';
+type View = 'home' | 'voice' | 'config' | 'themes';
 
 const ONBOARDED_KEY = 'atom.mobile.onboarded';
 
@@ -30,10 +32,17 @@ export default function App() {
   const app = useAtomApp();
   const updater = useUpdater();
   const [view, setView] = useState<View>('home');
+  const prevViewRef = useRef<View>('home');
   const [onboarded, setOnboarded] = useState(readOnboarded);
   // Voice minimized to the floating pill: session keeps running, app stays usable.
   const [voiceMinimized, setVoiceMinimized] = useState(false);
   const fireflies = app.store.data.settings.fireflies;
+  const themeId = app.store.data.settings.themeId;
+
+  useEffect(() => {
+    if (!app.store.ready) return;
+    applyTheme(themeId);
+  }, [app.store.ready, themeId]);
 
   const finishOnboarding = useCallback(() => {
     try {
@@ -45,17 +54,18 @@ export default function App() {
   }, []);
 
   const openVoice = useCallback(() => {
+    if (view !== 'voice') prevViewRef.current = view;
     // Kick off inside the tap gesture so the WebView allows mic capture.
     if (app.hasApiKey) void app.startLiveVoice();
     setVoiceMinimized(false);
     setView('voice');
-  }, [app]);
+  }, [app, view]);
 
   const minimizeVoice = useCallback(() => {
     // Only float a pill when a session is actually running; otherwise there is
     // nothing to keep alive.
     if (app.audio.micActive || app.status !== 'idle') setVoiceMinimized(true);
-    setView('home');
+    setView(prevViewRef.current);
   }, [app]);
 
   const endVoice = useCallback(() => {
@@ -95,6 +105,10 @@ export default function App() {
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
     const handle = CapApp.addListener('backButton', () => {
+      if (view === 'themes') {
+        setView('config');
+        return;
+      }
       if (view === 'config') {
         setView('home');
         return;
@@ -121,7 +135,7 @@ export default function App() {
   if (!app.store.ready) {
     return (
       <div className="relative flex min-h-[100dvh] w-full max-w-[430px] flex-col items-center justify-center gap-gutter-md">
-        <Starfield variant="space" fireflies={fireflies} />
+        <Starfield variant="space" fireflies={fireflies} themeId={themeId} />
         <img
           src="/atom.svg"
           alt="ATOM"
@@ -143,16 +157,31 @@ export default function App() {
   if (view === 'voice') {
     screen = (
       <div className="relative min-h-[100dvh] w-full">
-        <Starfield variant="amoled" fireflies={fireflies} />
+        <Starfield variant="amoled" fireflies={fireflies} themeId={themeId} />
         <VoiceScreen
           app={app}
           onMinimize={minimizeVoice}
           onEnd={() => {
             endVoice();
-            setView('home');
+            setView(prevViewRef.current);
           }}
           onOpenConfig={() => setView('config')}
         />
+      </div>
+    );
+  } else if (view === 'themes') {
+    screen = (
+      <div
+        className="relative min-h-[100dvh] w-full"
+        style={voiceMinimized ? { paddingTop: 'calc(env(safe-area-inset-top, 0px) + 66px)' } : undefined}
+      >
+        <Starfield variant="amoled" fireflies={fireflies} themeId={themeId} />
+        <ThemeScreen
+          activeThemeId={themeId}
+          onSelect={(nextThemeId) => app.saveSettings({ themeId: nextThemeId })}
+          onClose={() => setView('config')}
+        />
+        {miniBar}
       </div>
     );
   } else if (view === 'config') {
@@ -161,8 +190,13 @@ export default function App() {
         className="relative min-h-[100dvh] w-full"
         style={voiceMinimized ? { paddingTop: 'calc(env(safe-area-inset-top, 0px) + 66px)' } : undefined}
       >
-        <Starfield variant="amoled" fireflies={fireflies} />
-        <ConfigScreen app={app} onClose={() => setView('home')} updater={updater} />
+        <Starfield variant="amoled" fireflies={fireflies} themeId={themeId} />
+        <ConfigScreen
+          app={app}
+          onClose={() => setView('home')}
+          onOpenThemes={() => setView('themes')}
+          updater={updater}
+        />
         {miniBar}
       </div>
     );
@@ -172,7 +206,7 @@ export default function App() {
         className="relative flex h-[100dvh] w-full flex-col overflow-hidden"
         style={voiceMinimized ? { paddingTop: 'calc(env(safe-area-inset-top, 0px) + 66px)' } : undefined}
       >
-        <Starfield variant="amoled" fireflies={fireflies} />
+        <Starfield variant="amoled" fireflies={fireflies} themeId={themeId} />
         <HomeScreen
           app={app}
           onOpenVoice={openVoice}

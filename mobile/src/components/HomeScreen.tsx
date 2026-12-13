@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { AtomApp } from '../hooks/useAtomApp';
+import { getTheme } from '../lib/themes';
 import { AgendaCardView } from './cards/AgendaCardView';
 import { ChatCardView } from './cards/ChatCardView';
 import { ChecklistCardView } from './cards/ChecklistCardView';
@@ -8,12 +9,12 @@ import { NotesCardView } from './cards/NotesCardView';
 
 type CardId = 'checklist' | 'logs' | 'notes' | 'agenda' | 'chat';
 
-const TRAY: Array<{ id: CardId; icon: string; label: string }> = [
-  { id: 'checklist', icon: 'checklist', label: 'Daily Checklist' },
-  { id: 'logs', icon: 'history', label: 'Logs' },
-  { id: 'agenda', icon: 'calendar_today', label: 'Agenda & Events' },
-  { id: 'notes', icon: 'description', label: 'Notes' },
-  { id: 'chat', icon: 'chat_bubble', label: 'Atom Chat' }
+const TRAY: Array<{ id: CardId; icon: string; label: string; shortLabel: string }> = [
+  { id: 'checklist', icon: 'checklist', label: 'Daily Tasks', shortLabel: 'Tasks' },
+  { id: 'logs', icon: 'history', label: 'Logs', shortLabel: 'Logs' },
+  { id: 'agenda', icon: 'calendar_today', label: 'Agenda & Events', shortLabel: 'Agenda' },
+  { id: 'notes', icon: 'description', label: 'Notes', shortLabel: 'Notes' },
+  { id: 'chat', icon: 'chat_bubble', label: 'Atom Chat', shortLabel: 'Chat' }
 ];
 
 const STATUS: Record<string, { label: string; pill: string; dot: string }> = {
@@ -50,6 +51,9 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig, voiceMinimized = fa
   const { data } = app.store;
   const [activeCard, setActiveCard] = useState<CardId | null>('checklist');
   const [activeChatSessionId, setActiveChatSessionId] = useState<string | null>(null);
+  const theme = getTheme(data.settings.themeId);
+  const isNiagara = theme.id === 'niagara';
+  const isUtility = theme.id === 'utility';
   const status = STATUS[app.status] ?? STATUS.idle;
   const hasApiKey = app.hasApiKey;
 
@@ -58,64 +62,225 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig, voiceMinimized = fa
     (event) => new Date(event.startIso).getTime() >= Date.now()
   ).length;
 
+  const headerOuterClass =
+    theme.headerStyle === 'flat-bordered'
+      ? `relative z-30 shrink-0 ${isUtility ? 'pb-0' : 'pb-1'} ${voiceMinimized ? 'pt-0' : 'safe-top'}`
+      : `relative z-30 shrink-0 px-2.5 pb-1 ${voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'}`;
+
+  const headerInnerClass =
+    theme.headerStyle === 'floating-pill'
+      ? 'smoked-glass-panel flex items-center justify-between gap-gutter-sm rounded-full px-gutter-md py-2'
+      : theme.headerStyle === 'flat-bordered'
+        ? `flex items-center justify-between gap-gutter-sm bg-dark-surface-container px-gutter-md py-2.5 ${
+            theme.id === 'swiss' || theme.id === 'cyberpunk'
+              ? 'border-b-2 border-dark-outline'
+              : 'border-b border-dark-outline-variant'
+          }`
+        : isNiagara
+          ? 'flex items-center justify-between gap-gutter-sm px-2 py-2.5'
+          : theme.headerStyle === 'minimal-rule'
+            ? 'flex items-center justify-between gap-gutter-sm border-b border-dark-outline-variant/60 px-2 py-2.5'
+            : 'smoked-glass-panel flex items-center justify-between gap-gutter-sm rounded-lg px-gutter-md py-gutter-sm';
+
+  const isDockedNav = theme.navStyle === 'docked-grid' || theme.navStyle === 'minimal-rail';
+  const navWrapperClass = isDockedNav
+    ? 'fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2'
+    : 'fixed left-1/2 z-40 w-[calc(100%-24px)] max-w-[404px] -translate-x-1/2';
+
+  const navWrapperStyle = isDockedNav
+    ? undefined
+    : { bottom: 'calc(env(safe-area-inset-bottom, 0px) + 1rem)' };
+
+  const navInnerStyle = isDockedNav
+    ? { paddingBottom: 'env(safe-area-inset-bottom, 0px)' }
+    : undefined;
+
+  const navInnerClass =
+    theme.navStyle === 'docked-grid'
+      ? `atom-nav-dock grid grid-cols-5 border-t ${
+          theme.id === 'swiss'
+            ? 'border-t-2 border-dark-outline divide-x divide-dark-outline'
+            : theme.id === 'cyberpunk'
+              ? 'border-t-2 border-dark-primary'
+              : 'border-dark-outline-variant'
+        }`
+      : theme.navStyle === 'minimal-rail'
+        ? 'atom-nav-dock grid grid-cols-5 border-t border-dark-outline-variant/60 px-1 py-1.5'
+        : theme.navStyle === 'floating-box'
+          ? 'atom-nav-dock flex items-center justify-around rounded-sm px-2 py-2'
+          : 'atom-nav-dock flex items-center justify-around rounded-full px-3 py-2';
+
+  const showTelemetryBar =
+    theme.id === 'terminal' ||
+    theme.id === 'cockpit' ||
+    theme.id === 'cyberpunk' ||
+    theme.id === 'editorial';
+
+  const brandLabel =
+    theme.id === 'nothing'
+      ? 'ATOM // OS'
+      : theme.id === 'synth'
+        ? 'ATOM-01'
+        : theme.id === 'terminal'
+          ? '[ATOM_OS]'
+          : 'ATOM';
+
   return (
-    <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-[430px] flex-1 flex-col overflow-hidden pb-[90px]">
-      <header
-        className={`relative z-30 shrink-0 px-2.5 pb-1 ${
-          voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'
-        }`}
-      >
-        <div className="smoked-glass-panel flex items-center justify-between gap-gutter-sm rounded-lg px-gutter-md py-gutter-sm">
+    <div
+      className={`relative z-10 mx-auto flex min-h-0 w-full max-w-[430px] flex-1 flex-col overflow-hidden ${
+        theme.id === 'swiss' ? 'border-x border-dark-outline' : ''
+      }`}
+      style={{
+        paddingBottom: `calc(env(safe-area-inset-bottom, 0px) + ${isDockedNav ? '76px' : '90px'})`
+      }}
+    >
+      <header className={headerOuterClass}>
+        <div
+          className={`${headerInnerClass} ${
+            theme.id === 'brutalist' ? '!bg-[#D9F99D] !text-[#111111]' : ''
+          }`}
+        >
           <div className="flex items-center gap-gutter-sm">
-            <img
-              src="/atom.svg"
-              alt="ATOM logo"
-              className="h-9 w-9 shrink-0 rounded-sm shadow-[0_0_14px_rgba(56,189,248,0.2)]"
-            />
-            <div className="flex items-center gap-gutter-xs">
+            {isNiagara ? (
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#86EFAC]/40 bg-[#86EFAC]/15 text-[#86EFAC]">
+                <span className="material-symbols-outlined flex items-center justify-center text-[16px]" aria-hidden="true">
+                  flare
+                </span>
+              </span>
+            ) : isUtility ? (
+              <span className="material-symbols-outlined text-[22px] text-[#84CC16]" aria-hidden="true">
+                smart_toy
+              </span>
+            ) : theme.id === 'nothing' ? (
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#D71921]" />
+            ) : theme.id === 'synth' ? (
+              <span className="h-3 w-3 shrink-0 rounded-full bg-[#FF5500]" />
+            ) : theme.id === 'swiss' ? (
+              <span className="inline-block h-4 w-4 shrink-0 bg-[#DC2626]" />
+            ) : (
+              <img
+                src="/atom.svg"
+                alt="ATOM logo"
+                className="h-9 w-9 shrink-0 rounded-sm shadow-[0_0_14px_rgb(var(--c-primary)/0.25)]"
+              />
+            )}
+            <div className={isUtility ? 'flex flex-col' : 'flex items-center gap-gutter-xs'}>
               <span className="font-headline text-headline-md tracking-tight text-dark-on-surface">
-                ATOM
+                {isUtility ? 'ATOM Mobile' : brandLabel}
               </span>
-              <span
-                className={`flex items-center gap-1 rounded-full border px-gutter-sm py-0.5 font-mono text-label-sm uppercase ${status.pill}`}
-              >
-                <span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} />
-                {status.label}
-              </span>
+              {isNiagara ? (
+                <span className="font-mono text-mono-xs uppercase text-[#86EFAC]">
+                  · {status.label}
+                </span>
+              ) : isUtility ? (
+                <span className="font-mono text-[10px] uppercase text-[#9CA3AF]">
+                  STATUS: {status.label}
+                </span>
+              ) : (
+                <span
+                  className={`flex items-center gap-1 rounded-full border px-gutter-sm py-0.5 font-mono text-label-sm uppercase ${status.pill}`}
+                >
+                  <span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} />
+                  {status.label}
+                </span>
+              )}
             </div>
           </div>
 
-          <div className="flex items-center gap-gutter-sm">
-            <button
-              type="button"
-              onClick={onOpenConfig}
-              aria-label="Open Configuration"
-              className={`tray-glass-idle relative inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:text-dark-on-surface ${
-                hasApiKey ? 'text-dark-on-surface-variant' : 'text-warning'
-              }`}
-            >
-              <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
-                tune
-              </span>
-              {!hasApiKey && (
-                <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-warning" />
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={onOpenVoice}
-              aria-label="Open Voice Mode"
-              className="tray-glass-active inline-flex h-10 w-10 items-center justify-center rounded-full text-dark-primary transition-colors hover:text-dark-on-surface"
-            >
-              <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
-                graphic_eq
-              </span>
-            </button>
+          <div className="flex items-center gap-gutter-xs">
+            {isUtility ? (
+              <>
+                <button
+                  type="button"
+                  onClick={onOpenConfig}
+                  className="border border-[#384036] bg-[#282E26] px-2.5 py-1 font-mono text-[11px] font-medium uppercase text-[#E2E6ED]"
+                >
+                  CONFIG
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenVoice}
+                  className="bg-[#84CC16] px-2.5 py-1 font-mono text-[11px] font-bold uppercase text-[#142202]"
+                >
+                  VOICE
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={onOpenConfig}
+                  aria-label="Open Configuration"
+                  className={`relative inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:text-dark-on-surface ${
+                    isNiagara ? '' : 'tray-glass-idle'
+                  } ${hasApiKey ? 'text-dark-on-surface-variant' : 'text-warning'}`}
+                >
+                  <span className="material-symbols-outlined text-[19px]" aria-hidden="true">
+                    tune
+                  </span>
+                  {!hasApiKey && (
+                    <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-warning" />
+                  )}
+                </button>
+                {!isNiagara && (
+                  <button
+                    type="button"
+                    onClick={onOpenVoice}
+                    aria-label="Open Voice Mode"
+                    className="tray-glass-active inline-flex h-9 w-9 items-center justify-center rounded-full text-dark-primary transition-colors hover:text-dark-on-surface"
+                  >
+                    <span className="material-symbols-outlined text-[19px]" aria-hidden="true">
+                      graphic_eq
+                    </span>
+                  </button>
+                )}
+              </>
+            )}
           </div>
         </div>
       </header>
 
-      <main className="flex min-h-0 flex-1 flex-col px-2.5 pt-1">
+      <main className={`flex min-h-0 flex-1 flex-col ${isUtility ? 'px-0 pt-0' : 'px-2.5 pt-1'}`}>
+        {showTelemetryBar && (
+          <div className="mb-gutter-sm grid grid-cols-3 gap-gutter-xs">
+            <button
+              type="button"
+              onClick={() => setActiveCard('checklist')}
+              className="smoked-glass-subcard flex flex-col rounded-sm px-2.5 py-1.5 text-left"
+            >
+              <span className="font-mono text-[9px] uppercase tracking-widest text-dark-on-surface-variant">
+                TASKS
+              </span>
+              <span className="font-mono text-title-sm font-bold text-dark-primary">
+                {String(activeTasks).padStart(2, '0')}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveCard('agenda')}
+              className="smoked-glass-subcard flex flex-col rounded-sm px-2.5 py-1.5 text-left"
+            >
+              <span className="font-mono text-[9px] uppercase tracking-widest text-dark-on-surface-variant">
+                AGENDA
+              </span>
+              <span className="font-mono text-title-sm font-bold text-dark-secondary">
+                {String(upcomingEvents).padStart(2, '0')}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveCard('logs')}
+              className="smoked-glass-subcard flex flex-col rounded-sm px-2.5 py-1.5 text-left"
+            >
+              <span className="font-mono text-[9px] uppercase tracking-widest text-dark-on-surface-variant">
+                LOGS
+              </span>
+              <span className="font-mono text-title-sm font-bold text-dark-tertiary">
+                {String(data.notes.length).padStart(2, '0')}
+              </span>
+            </button>
+          </div>
+        )}
         {!hasApiKey && (
           <button
             type="button"
@@ -156,7 +321,9 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig, voiceMinimized = fa
           </div>
         )}
 
-        {activeCard === null ? (
+        <div className={isNiagara ? 'flex min-h-0 flex-1 gap-gutter-sm' : 'flex min-h-0 flex-1 flex-col'}>
+          <div className="flex min-h-0 flex-1 flex-col">
+            {activeCard === null ? (
           <section className="card-expand-anim flex flex-col items-center justify-center gap-gutter-lg py-gutter-xl text-center">
             <div className="relative flex h-36 w-36 items-center justify-center">
               <div className="absolute inset-0 rounded-full bg-dark-primary-container/15 blur-2xl" />
@@ -237,45 +404,202 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig, voiceMinimized = fa
               />
             )}
           </div>
-        )}
+            )}
+          </div>
+          {isNiagara && (
+            <aside aria-label="Module tray" className="flex shrink-0 flex-col items-center justify-center gap-3 pr-0.5">
+              {TRAY.map((item) => {
+                const isActive = activeCard === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-label={item.label}
+                    aria-expanded={isActive}
+                    onClick={() => setActiveCard(item.id)}
+                    className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
+                      isActive
+                        ? 'bg-[#86EFAC]/15 text-[#86EFAC]'
+                        : 'text-[#64748B] hover:text-[#F8FAFC]'
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                      {item.icon}
+                    </span>
+                  </button>
+                );
+              })}
+            </aside>
+          )}
+        </div>
       </main>
 
-      <nav
-        aria-label="Module tray"
-        className="fixed bottom-4 left-1/2 z-40 w-[calc(100%-20px)] max-w-[410px] -translate-x-1/2"
-      >
-        <div className="smoked-glass-panel rounded-full px-gutter-md py-gutter-xs">
-          <div className="no-scrollbar flex items-center justify-between overflow-x-auto px-2 py-1.5">
-            {TRAY.map((item) => {
-              const isActive = activeCard === item.id;
+      {isNiagara ? (
+        <button
+          type="button"
+          onClick={onOpenVoice}
+          aria-label="Open Voice Mode"
+          style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 1.5rem)' }}
+          className="fixed right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#86EFAC] text-[#052E16] shadow-[0_8px_24px_rgba(134,239,172,0.3)] transition-transform active:scale-95"
+        >
+          <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
+            graphic_eq
+          </span>
+        </button>
+      ) : (
+      <nav aria-label="Module tray" className={navWrapperClass} style={navWrapperStyle}>
+        <div className={navInnerClass} style={navInnerStyle}>
+          {TRAY.map((item) => {
+            const isActive = activeCard === item.id;
+
+            if (theme.navItemStyle === 'block-fill') {
               return (
                 <button
                   key={item.id}
                   type="button"
                   aria-label={item.label}
                   aria-expanded={isActive}
-                  onClick={() =>
-                    setActiveCard((current) => (current === item.id ? null : item.id))
-                  }
-                  className="flex shrink-0 items-center justify-center"
+                  onClick={() => setActiveCard(item.id)}
+                  className={`flex flex-col items-center justify-center gap-0.5 py-2.5 transition-colors ${
+                    isActive
+                      ? 'bg-dark-primary text-dark-on-primary'
+                      : 'text-dark-on-surface-variant hover:text-dark-on-surface'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                    {item.icon}
+                  </span>
+                  {theme.showNavLabels && (
+                    <span className="font-mono text-[10px] uppercase tracking-wider">
+                      {item.shortLabel}
+                    </span>
+                  )}
+                </button>
+              );
+            }
+
+            if (theme.navItemStyle === 'top-bar') {
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-label={item.label}
+                  aria-expanded={isActive}
+                  onClick={() => setActiveCard(item.id)}
+                  className={`flex flex-col items-center justify-center gap-0.5 border-t-2 py-2 transition-colors ${
+                    isActive
+                      ? 'border-dark-primary text-dark-primary'
+                      : 'border-transparent text-dark-on-surface-variant hover:text-dark-on-surface'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                    {item.icon}
+                  </span>
+                  {theme.showNavLabels && (
+                    <span className="font-mono text-[10px] uppercase tracking-wider">
+                      {item.shortLabel}
+                    </span>
+                  )}
+                </button>
+              );
+            }
+
+            if (theme.navItemStyle === 'm3-pill') {
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-label={item.label}
+                  aria-expanded={isActive}
+                  onClick={() => setActiveCard(item.id)}
+                  className="flex flex-col items-center justify-center gap-1 py-2"
                 >
                   <span
-                    className={`flex h-12 w-12 items-center justify-center rounded-full transition-transform duration-state-change ${
+                    className={`flex items-center justify-center rounded-full px-4 py-1 transition-colors ${
                       isActive
-                        ? 'tray-glass-active -translate-y-0.5 text-dark-primary'
-                        : 'tray-glass-idle text-dark-on-surface-variant hover:text-dark-on-surface'
+                        ? 'bg-dark-primary-container text-dark-on-primary-container'
+                        : 'text-dark-on-surface-variant hover:text-dark-on-surface'
                     }`}
                   >
-                    <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
+                    <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
                       {item.icon}
                     </span>
                   </span>
+                  {theme.showNavLabels && (
+                    <span
+                      className={`font-label text-[10px] ${
+                        isActive ? 'font-semibold text-dark-primary' : 'text-dark-on-surface-variant'
+                      }`}
+                    >
+                      {item.shortLabel}
+                    </span>
+                  )}
                 </button>
               );
-            })}
-          </div>
+            }
+
+            if (theme.navItemStyle === 'text-accent') {
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-label={item.label}
+                  aria-expanded={isActive}
+                  onClick={() => setActiveCard(item.id)}
+                  className={`flex flex-col items-center justify-center gap-0.5 rounded-sm py-1.5 transition-colors ${
+                    isActive
+                      ? 'text-dark-primary'
+                      : 'text-dark-on-surface-variant hover:text-dark-on-surface'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                    {item.icon}
+                  </span>
+                  {theme.showNavLabels && (
+                    <span className="font-mono text-[10px] tracking-wide">{item.shortLabel}</span>
+                  )}
+                  <span
+                    className={`h-1 w-1 rounded-full transition-opacity ${
+                      isActive ? 'bg-dark-primary opacity-100' : 'opacity-0'
+                    }`}
+                  />
+                </button>
+              );
+            }
+
+            const isTactile = theme.navItemStyle === 'tactile-key';
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-label={item.label}
+                aria-expanded={isActive}
+                onClick={() =>
+                  setActiveCard((current) => (current === item.id ? null : item.id))
+                }
+                className="flex shrink-0 items-center justify-center"
+              >
+                <span
+                  className={`flex items-center justify-center transition-transform duration-state-change ${
+                    isTactile ? 'h-10 w-10 rounded-sm' : 'h-11 w-11 rounded-full'
+                  } ${
+                    isActive
+                      ? theme.id === 'orbital' || theme.id === 'spatial' || isTactile
+                        ? 'tray-glass-active -translate-y-0.5 text-dark-primary'
+                        : 'bg-dark-primary text-dark-on-primary -translate-y-0.5'
+                      : 'tray-glass-idle text-dark-on-surface-variant hover:text-dark-on-surface'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
+                    {item.icon}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
         </div>
       </nav>
+      )}
     </div>
   );
 }

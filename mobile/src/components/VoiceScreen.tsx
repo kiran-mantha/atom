@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { AtomApp } from '../hooks/useAtomApp';
+import { getTheme } from '../lib/themes';
 import { RibbonCanvas } from './RibbonCanvas';
 
 const VOICE_STATE: Record<string, { label: string; dot: string; text: string; energy: number }> = {
@@ -40,6 +41,8 @@ interface VoiceScreenProps {
 
 export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScreenProps) {
   const [seconds, setSeconds] = useState(0);
+  const themeId = app.store.data.settings.themeId;
+  const theme = getTheme(themeId);
   const state = VOICE_STATE[app.status] ?? VOICE_STATE.idle;
   const active = app.audio.micActive;
   const hasApiKey = app.hasApiKey;
@@ -52,11 +55,11 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
   // Keep the screen awake and unlocked while voice mode is active.
   useEffect(() => {
     let sentinel: WakeLockSentinel | null = null;
-    let active = true;
+    let isMounted = true;
 
     const acquire = async () => {
       try {
-        if (active && 'wakeLock' in navigator && document.visibilityState === 'visible') {
+        if (isMounted && 'wakeLock' in navigator && document.visibilityState === 'visible') {
           sentinel = await navigator.wakeLock.request('screen');
         }
       } catch {
@@ -74,7 +77,7 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
     document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
-      active = false;
+      isMounted = false;
       document.removeEventListener('visibilitychange', onVisibility);
       if (sentinel) {
         void sentinel.release().catch(() => {});
@@ -97,146 +100,659 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
     onEnd();
   };
 
-  return (
-    <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col justify-between bg-black py-gutter-lg">
-      {/* Faint bloom behind the controls so the frosted glass has something to refract. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(120%_90%_at_50%_-20%,rgba(56,189,248,0.22),rgba(99,102,241,0.12)_38%,transparent_72%)]"
-      />
-      <header className="relative flex items-start justify-between px-gutter-lg safe-top">
-        <div className="pt-1.5">
-          <span className="font-mono text-label-sm tabular-nums tracking-widest text-dark-primary">
-            {mm}:{ss}
-          </span>
-        </div>
-
+  const startOrKeyCta = !active && (
+    <div className="mt-gutter-sm flex max-w-[320px] flex-col items-center gap-gutter-sm px-gutter-md text-center">
+      {hasApiKey ? (
         <button
           type="button"
-          onClick={app.triggerBargeIn}
-          className="amoled-status-pill flex items-center gap-gutter-xs rounded-full px-gutter-md py-1.5 transition-colors hover:border-dark-primary"
+          onClick={() => void app.startLiveVoice()}
+          className="flex items-center gap-gutter-sm rounded-full bg-dark-primary-container px-gutter-lg py-2.5 font-label text-label-lg font-semibold text-dark-on-primary-container"
         >
-          <span className={`h-1.5 w-1.5 rounded-full ${state.dot}`} />
-          <span className={`font-mono text-label-sm uppercase ${state.text}`}>{state.label}</span>
+          <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+            mic
+          </span>
+          Start Voice Session
         </button>
+      ) : (
+        <button
+          type="button"
+          onClick={onOpenConfig}
+          className="flex items-center gap-gutter-sm rounded-full bg-warning/20 px-gutter-lg py-2.5 font-label text-label-lg font-semibold text-warning"
+        >
+          <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+            key
+          </span>
+          Add API key to talk
+        </button>
+      )}
+    </div>
+  );
 
-        <div className="flex flex-col items-center gap-gutter-sm">
+  const errorBlock = (
+    <>
+      {app.audio.micError && (
+        <p className="mt-gutter-sm max-w-[300px] text-center font-body text-body-sm text-dark-error">
+          {app.audio.micError}
+        </p>
+      )}
+      {app.error && (
+        <p className="mt-gutter-sm max-w-[300px] text-center font-body text-body-sm text-dark-error">
+          {app.error}
+        </p>
+      )}
+    </>
+  );
+
+  const transcriptList = (
+    <div className="transcript-fade no-scrollbar flex flex-col gap-gutter-md overflow-y-auto pr-1">
+      {!active && !app.liveUserText && !app.liveModelText && (
+        <p className="font-body text-body-md leading-relaxed text-dark-on-surface-variant">
+          Tap Start Voice Session for a live, hands-free conversation. ATOM can add tasks and
+          schedule events just by talking.
+        </p>
+      )}
+      {app.liveModelText && (
+        <div className="max-w-[86%] self-start">
+          <p className="font-body text-body-md leading-relaxed text-dark-on-surface">
+            {app.liveModelText}
+          </p>
+        </div>
+      )}
+      {app.liveUserText && (
+        <div className="max-w-[86%] self-end text-right">
+          <p className="font-body text-body-md italic leading-relaxed text-dark-primary/90">
+            {app.liveUserText}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+
+  // 1. Orbital & Liquid Spatial Glass: Classic floating AMOLED/Spatial layout
+  if (theme.id === 'orbital' || theme.id === 'spatial') {
+    return (
+      <div
+        className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col justify-between bg-transparent pt-gutter-lg"
+        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 1.5rem)' }}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(120%_90%_at_50%_-20%,rgb(var(--c-primary)/0.22),rgb(var(--c-secondary)/0.12)_38%,transparent_72%)]"
+        />
+        <header className="relative flex items-start justify-between px-gutter-lg safe-top">
+          <div className="pt-1.5">
+            <span className="font-mono text-label-sm tabular-nums tracking-widest text-dark-primary">
+              {mm}:{ss}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={app.triggerBargeIn}
+            className="amoled-status-pill flex items-center gap-gutter-xs rounded-full px-gutter-md py-1.5 transition-colors hover:border-dark-primary"
+          >
+            <span className={`h-1.5 w-1.5 rounded-full ${state.dot}`} />
+            <span className={`font-mono text-label-sm uppercase ${state.text}`}>{state.label}</span>
+          </button>
+
+          <div className="flex flex-col items-center gap-gutter-sm">
+            <button
+              type="button"
+              onClick={app.audio.toggleMicMute}
+              aria-label={app.audio.micMuted ? 'Unmute microphone' : 'Mute microphone'}
+              className={`amoled-control-pill flex h-10 w-10 items-center justify-center rounded-full ${
+                app.audio.micMuted ? 'text-dark-error' : 'text-dark-primary'
+              }`}
+            >
+              <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                {app.audio.micMuted ? 'mic_off' : 'mic'}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={app.audio.toggleSpeakerMute}
+              aria-label={app.audio.speakerMuted ? 'Unmute speaker' : 'Mute speaker'}
+              className={`amoled-control-pill flex h-10 w-10 items-center justify-center rounded-full ${
+                app.audio.speakerMuted ? 'text-dark-on-surface-variant' : 'text-dark-on-surface'
+              }`}
+            >
+              <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                {app.audio.speakerMuted ? 'volume_off' : 'volume_up'}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={onMinimize}
+              aria-label="Minimize voice session"
+              className="amoled-control-pill flex h-10 w-10 items-center justify-center rounded-full text-dark-on-surface-variant hover:text-dark-on-surface"
+            >
+              <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                picture_in_picture_alt
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={end}
+              aria-label="End voice session"
+              className="amoled-danger-pill flex h-10 w-10 items-center justify-center rounded-full text-dark-error"
+            >
+              <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                call_end
+              </span>
+            </button>
+          </div>
+        </header>
+
+        <div className="flex w-full flex-1 flex-col items-center justify-center">
+          <RibbonCanvas energy={energy} active={active} themeId={themeId} />
+          {startOrKeyCta}
+          {errorBlock}
+        </div>
+
+        <section
+          aria-label="Voice transcript"
+          className="mx-auto flex h-[34vh] w-full max-w-[330px] flex-col justify-end px-gutter-lg pb-gutter-sm"
+        >
+          {transcriptList}
+        </section>
+      </div>
+    );
+  }
+
+  // 1b. Niagara Mint-Sage: Minimal header, centered mint line, borderless bottom transcript, bottom-right controls
+  if (theme.id === 'niagara') {
+    return (
+      <div
+        className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col justify-between bg-transparent px-gutter-lg pt-gutter-lg"
+        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 1.5rem)' }}
+      >
+        <header className="flex items-center justify-between safe-top">
+          <button
+            type="button"
+            onClick={app.triggerBargeIn}
+            className="flex items-center gap-2 font-mono text-label-sm uppercase tracking-wider text-[#86EFAC]"
+          >
+            <span className="h-2 w-2 rounded-full bg-[#86EFAC]" />
+            <span>
+              {state.label} · {mm}:{ss}
+            </span>
+          </button>
+        </header>
+
+        <div className="flex w-full flex-1 flex-col items-center justify-center">
+          <RibbonCanvas energy={energy} active={active} themeId={themeId} />
+          {startOrKeyCta}
+          {errorBlock}
+        </div>
+
+        <div className="relative flex items-end justify-between gap-gutter-md">
+          <section
+            aria-label="Voice transcript"
+            className="flex max-h-[28vh] min-w-0 flex-1 flex-col justify-end"
+          >
+            {transcriptList}
+          </section>
+
+          <div className="flex shrink-0 flex-col items-center gap-gutter-sm">
+            <button
+              type="button"
+              onClick={onMinimize}
+              aria-label="Minimize voice session"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-[#161B26] text-[#94A3B8] transition-colors hover:text-[#ECEFF4]"
+            >
+              <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                picture_in_picture_alt
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={app.audio.toggleSpeakerMute}
+              aria-label={app.audio.speakerMuted ? 'Unmute speaker' : 'Mute speaker'}
+              className={`flex h-11 w-11 items-center justify-center rounded-full bg-[#161B26] transition-colors ${
+                app.audio.speakerMuted ? 'text-[#94A3B8]' : 'text-[#ECEFF4]'
+              }`}
+            >
+              <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                {app.audio.speakerMuted ? 'volume_off' : 'volume_up'}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={app.audio.toggleMicMute}
+              aria-label={app.audio.micMuted ? 'Unmute microphone' : 'Mute microphone'}
+              className={`flex h-11 w-11 items-center justify-center rounded-full bg-[#161B26] transition-colors ${
+                app.audio.micMuted ? 'text-dark-error' : 'text-[#86EFAC]'
+              }`}
+            >
+              <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                {app.audio.micMuted ? 'mic_off' : 'mic'}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={end}
+              aria-label="End voice session"
+              className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FB923C] text-[#052E16] shadow-[0_6px_20px_rgba(251,146,60,0.3)] transition-transform active:scale-95"
+            >
+              <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                call_end
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 1c. Classic Utility (Theme 02): Oscilloscope grid box + flat olive-slate header & divide-x footer
+  if (theme.id === 'utility') {
+    return (
+      <div
+        className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col border-x border-[#2B3129] bg-[#121512]"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+      >
+        <header className="flex items-center justify-between border-b border-[#333A31] bg-[#1E221D] px-gutter-md py-3 safe-top">
+          <div className="flex items-center gap-2">
+            <span className="material-symbols-outlined text-title-sm text-[#84CC16]" aria-hidden="true">
+              graphic_eq
+            </span>
+            <span className="font-mono text-title-sm font-bold text-white">VOICE_REC</span>
+          </div>
+          <button
+            type="button"
+            onClick={app.triggerBargeIn}
+            className="border border-[#384036] bg-[#0D0F0C] px-2 py-0.5 font-mono text-mono-xs text-[#EAB308]"
+          >
+            {mm}:{ss} · {state.label}
+          </button>
+        </header>
+
+        <main className="flex flex-1 flex-col justify-center gap-gutter-md p-gutter-md">
+          <div className="border border-[#384036] bg-[#0B0D0A] p-3">
+            <div className="mb-2 flex items-center justify-between font-mono text-[10px] text-[#A3B19B]">
+              <span>CH1: MIC_IN</span>
+              <span>16KHZ / PCM</span>
+            </div>
+            <div className="border border-[#252A23] bg-[#070907]">
+              <RibbonCanvas energy={energy} active={active} themeId={themeId} />
+            </div>
+            {startOrKeyCta}
+            {errorBlock}
+          </div>
+
+          <section
+            aria-label="Voice transcript"
+            className="flex max-h-[28vh] min-h-[84px] flex-col justify-end border border-[#2B3129] bg-[#181B17] p-3 font-mono text-body-sm text-[#E5E9E3]"
+          >
+            {transcriptList}
+          </section>
+        </main>
+
+        <footer className="grid grid-cols-4 divide-x divide-[#333A31] border-t border-[#333A31] bg-[#1E221D]">
           <button
             type="button"
             onClick={app.audio.toggleMicMute}
             aria-label={app.audio.micMuted ? 'Unmute microphone' : 'Mute microphone'}
-            className={`amoled-control-pill flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:border-dark-primary ${
-              app.audio.micMuted ? 'text-dark-error' : 'text-dark-primary'
+            className={`flex flex-col items-center gap-1 py-3.5 ${
+              app.audio.micMuted ? 'text-dark-error' : 'text-[#84CC16]'
             }`}
           >
             <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
               {app.audio.micMuted ? 'mic_off' : 'mic'}
             </span>
+            <span className="font-mono text-[10px]">{app.audio.micMuted ? 'MUTED' : 'MUTE'}</span>
           </button>
           <button
             type="button"
             onClick={app.audio.toggleSpeakerMute}
             aria-label={app.audio.speakerMuted ? 'Unmute speaker' : 'Mute speaker'}
-            className={`amoled-control-pill flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:border-dark-primary ${
-              app.audio.speakerMuted ? 'text-dark-on-surface-variant' : 'text-dark-on-surface'
+            className={`flex flex-col items-center gap-1 py-3.5 ${
+              app.audio.speakerMuted ? 'text-[#9CA3AF]' : 'text-[#E5E9E3]'
             }`}
           >
             <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
               {app.audio.speakerMuted ? 'volume_off' : 'volume_up'}
             </span>
+            <span className="font-mono text-[10px]">SPEAKER</span>
           </button>
           <button
             type="button"
             onClick={onMinimize}
             aria-label="Minimize voice session"
-            className="amoled-control-pill flex h-10 w-10 items-center justify-center rounded-full text-dark-on-surface-variant transition-colors hover:text-dark-on-surface"
+            className="flex flex-col items-center gap-1 py-3.5 text-[#E5E9E3]"
           >
             <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
               picture_in_picture_alt
             </span>
+            <span className="font-mono text-[10px]">HIDE</span>
           </button>
           <button
             type="button"
             onClick={end}
             aria-label="End voice session"
-            className="amoled-danger-pill flex h-10 w-10 items-center justify-center rounded-full text-dark-error"
+            className="flex flex-col items-center gap-1 bg-[#7F1D1D] py-3.5 text-white"
           >
             <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
               call_end
             </span>
+            <span className="font-mono text-[10px]">END</span>
+          </button>
+        </footer>
+      </div>
+    );
+  }
+
+  // 2. Swiss Grid: Strict 2:1 typographic grid + divide-x 4-button dock
+  if (theme.id === 'swiss') {
+    return (
+      <div
+        className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col border-x border-[#0A0A0A] bg-white"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+      >
+        <header className="grid grid-cols-3 border-b-2 border-[#0A0A0A] safe-top">
+          <div className="col-span-2 border-r border-[#0A0A0A] p-gutter-md">
+            <span className="block font-mono text-[10px] uppercase tracking-widest text-[#DC2626]">
+              VOICE / {state.label}
+            </span>
+            <h1 className="font-headline text-headline-lg font-bold uppercase tracking-tight text-[#0A0A0A]">
+              Live Audio
+            </h1>
+          </div>
+          <button
+            type="button"
+            onClick={app.triggerBargeIn}
+            className="flex flex-col justify-between bg-[#F5F5F5] p-gutter-md text-left"
+          >
+            <span className="font-mono text-[10px] uppercase text-[#525252]">TIMER</span>
+            <span className="font-mono text-headline-md font-bold tabular-nums text-[#0A0A0A]">
+              {mm}:{ss}
+            </span>
+          </button>
+        </header>
+
+        <div className="flex flex-col items-center justify-center border-b border-[#0A0A0A] py-2">
+          <RibbonCanvas energy={energy} active={active} themeId={themeId} />
+          {startOrKeyCta}
+          {errorBlock}
+        </div>
+
+        <section
+          aria-label="Voice transcript"
+          className="flex flex-1 flex-col justify-end p-gutter-md"
+        >
+          {transcriptList}
+        </section>
+
+        <div className="grid grid-cols-4 divide-x divide-[#0A0A0A] border-t-2 border-[#0A0A0A] bg-white">
+          <button
+            type="button"
+            onClick={app.audio.toggleMicMute}
+            aria-label={app.audio.micMuted ? 'Unmute microphone' : 'Mute microphone'}
+            className={`flex flex-col items-center justify-center gap-1 py-3 font-mono text-[10px] uppercase ${
+              app.audio.micMuted ? 'bg-[#0A0A0A] text-white' : 'text-[#0A0A0A]'
+            }`}
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              {app.audio.micMuted ? 'mic_off' : 'mic'}
+            </span>
+            MIC
+          </button>
+          <button
+            type="button"
+            onClick={app.audio.toggleSpeakerMute}
+            aria-label={app.audio.speakerMuted ? 'Unmute speaker' : 'Mute speaker'}
+            className={`flex flex-col items-center justify-center gap-1 py-3 font-mono text-[10px] uppercase ${
+              app.audio.speakerMuted ? 'bg-[#0A0A0A] text-white' : 'text-[#0A0A0A]'
+            }`}
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              {app.audio.speakerMuted ? 'volume_off' : 'volume_up'}
+            </span>
+            SPK
+          </button>
+          <button
+            type="button"
+            onClick={onMinimize}
+            aria-label="Minimize voice session"
+            className="flex flex-col items-center justify-center gap-1 py-3 font-mono text-[10px] uppercase text-[#0A0A0A]"
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              picture_in_picture_alt
+            </span>
+            MIN
+          </button>
+          <button
+            type="button"
+            onClick={end}
+            aria-label="End voice session"
+            className="flex flex-col items-center justify-center gap-1 bg-[#DC2626] py-3 font-mono text-[10px] font-bold uppercase text-white"
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              call_end
+            </span>
+            END
           </button>
         </div>
-      </header>
+      </div>
+    );
+  }
 
-      <div className="flex w-full flex-1 flex-col items-center justify-center">
-        <RibbonCanvas energy={energy} active={active} />
-        {!active && (
-          <div className="mt-gutter-md flex max-w-[320px] flex-col items-center gap-gutter-sm px-gutter-lg text-center">
-            {hasApiKey ? (
+  // 3. Nothing OS & TE Synth: Hardware hero display + tactile bottom deck
+  const isHardware = theme.id === 'nothing' || theme.id === 'synth';
+  // 4. Utility, Terminal, Cockpit, Cyberpunk: Telemetry HUD + docked bottom deck
+  const isTelemetry =
+    theme.id === 'terminal' ||
+    theme.id === 'cockpit' ||
+    theme.id === 'cyberpunk';
+  // 5. Brutalist
+  const isBrutal = theme.id === 'brutalist';
+
+  return (
+    <div
+      className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col justify-between gap-gutter-sm px-2.5 pt-gutter-md"
+      style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 1rem)' }}
+    >
+      {/* Theme-matched Top Header */}
+      <header className="safe-top">
+        {theme.id === 'nothing' ? (
+          <div className="flex items-center justify-between rounded-lg bg-[#F4F4F0] p-gutter-md text-[#0D0D0F]">
+            <div>
+              <span className="block font-mono text-[11px] uppercase tracking-widest text-[#52525B]">
+                ATOM // VOICE
+              </span>
+              <h1 className="font-headline text-headline-lg uppercase tracking-wide text-[#0D0D0F]">
+                {state.label}
+              </h1>
+            </div>
+            <button
+              type="button"
+              onClick={app.triggerBargeIn}
+              className="flex h-12 w-12 items-center justify-center rounded-full bg-[#0D0D0F] font-mono text-body-sm font-bold tabular-nums text-[#F4F4F0]"
+            >
+              {mm}:{ss}
+            </button>
+          </div>
+        ) : theme.id === 'synth' ? (
+          <div className="flex items-center justify-between rounded-md border border-[#383834] bg-[#1D1D1B] p-gutter-md">
+            <div className="flex items-center gap-gutter-sm">
+              <span className="h-3 w-3 rounded-full bg-[#FF5500]" />
+              <div>
+                <span className="block font-mono text-[10px] uppercase tracking-wider text-[#9A9A92]">
+                  ATOM-01 // CH-02
+                </span>
+                <h1 className="font-mono text-headline-md uppercase text-[#F4F3EE]">
+                  VOICE_{state.label}
+                </h1>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={app.triggerBargeIn}
+              className="rounded-sm border border-[#44443E] bg-[#2C2C28] px-2.5 py-1 font-mono text-title-sm font-bold tabular-nums text-[#FF5500]"
+            >
+              {mm}:{ss}
+            </button>
+          </div>
+        ) : (
+          <div
+            className={`smoked-glass-panel flex items-center justify-between gap-gutter-sm rounded-lg px-gutter-md py-gutter-sm ${
+              isBrutal ? '!bg-[#D9F99D] !text-[#111111]' : ''
+            }`}
+          >
+            <div className="flex items-center gap-gutter-sm">
+              <span className={`h-2 w-2 rounded-full ${state.dot}`} />
+              <span className="font-headline text-headline-md text-dark-on-surface">
+                {theme.id === 'terminal' ? `> VOICE_LINK` : 'Voice Mode'}
+              </span>
+            </div>
+            <div className="flex items-center gap-gutter-xs">
               <button
                 type="button"
-                onClick={() => void app.startLiveVoice()}
-                className="flex items-center gap-gutter-sm rounded-full bg-dark-primary-container px-gutter-lg py-3 font-label text-label-lg font-semibold text-dark-on-primary-container"
+                onClick={app.triggerBargeIn}
+                className="rounded-full border border-dark-outline-variant px-2.5 py-0.5 font-mono text-label-sm uppercase text-dark-primary"
               >
-                <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
-                  mic
-                </span>
-                Start Voice Session
+                {state.label}
               </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onOpenConfig}
-                className="flex items-center gap-gutter-sm rounded-full bg-warning/20 px-gutter-lg py-3 font-label text-label-lg font-semibold text-warning"
-              >
-                <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
-                  key
-                </span>
-                Add API key to talk
-              </button>
-            )}
+              <span className="font-mono text-label-sm tabular-nums text-dark-on-surface-variant">
+                {mm}:{ss}
+              </span>
+            </div>
           </div>
         )}
-        {app.audio.micError && (
-          <p className="mt-gutter-sm max-w-[300px] text-center font-body text-body-sm text-dark-error">
-            {app.audio.micError}
-          </p>
-        )}
-        {app.error && (
-          <p className="mt-gutter-sm max-w-[300px] text-center font-body text-body-sm text-dark-error">
-            {app.error}
-          </p>
-        )}
+      </header>
+
+      {/* Optional Telemetry Strip for HUD / Terminal / Cockpit / Cyberpunk */}
+      {isTelemetry && (
+        <div className="grid grid-cols-3 gap-gutter-xs">
+          <div className="smoked-glass-subcard rounded-sm px-2.5 py-1.5">
+            <span className="block font-mono text-[9px] uppercase text-dark-on-surface-variant">
+              LINK
+            </span>
+            <span className="font-mono text-body-sm font-bold text-dark-primary">
+              {active ? 'ONLINE' : 'IDLE'}
+            </span>
+          </div>
+          <div className="smoked-glass-subcard rounded-sm px-2.5 py-1.5">
+            <span className="block font-mono text-[9px] uppercase text-dark-on-surface-variant">
+              MIC
+            </span>
+            <span className="font-mono text-body-sm font-bold text-dark-secondary">
+              {app.audio.micMuted ? 'MUTED' : 'OPEN'}
+            </span>
+          </div>
+          <div className="smoked-glass-subcard rounded-sm px-2.5 py-1.5">
+            <span className="block font-mono text-[9px] uppercase text-dark-on-surface-variant">
+              AUDIO
+            </span>
+            <span className="font-mono text-body-sm font-bold text-dark-tertiary">
+              {app.audio.speakerMuted ? 'OFF' : 'ON'}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Visualizer Container */}
+      <div
+        className={`flex flex-col items-center justify-center overflow-hidden ${
+          theme.id === 'synth'
+            ? 'rounded-md border border-[#383834] bg-[#1D1D1B] py-2'
+            : theme.id === 'nothing'
+              ? 'rounded-lg border border-dashed border-white/20 bg-[#161618] py-2'
+              : theme.id === 'eink'
+                ? 'py-2'
+                : 'smoked-glass-panel rounded-lg py-2'
+        }`}
+      >
+        <RibbonCanvas energy={energy} active={active} themeId={themeId} />
+        {startOrKeyCta}
+        {errorBlock}
       </div>
 
+      {/* Transcript Area */}
       <section
         aria-label="Voice transcript"
-        className="mx-auto flex h-[36vh] w-full max-w-[330px] flex-col justify-end px-gutter-lg pb-gutter-sm"
+        className={`flex min-h-0 flex-1 flex-col justify-end p-gutter-md ${
+          theme.id === 'eink'
+            ? 'border-t border-dark-outline-variant/60'
+            : 'smoked-glass-panel rounded-lg'
+        }`}
       >
-        <div className="transcript-fade no-scrollbar flex flex-col gap-gutter-md overflow-y-auto pr-1">
-          {!active && !app.liveUserText && !app.liveModelText && (
-            <p className="font-body text-body-md leading-relaxed text-dark-on-surface-variant">
-              Tap Start Voice Session for a live, hands-free conversation. ATOM can add tasks and
-              schedule events just by talking.
-            </p>
-          )}
-
-          {app.liveModelText && (
-            <div className="max-w-[86%] self-start">
-              <p className="font-body text-body-md leading-relaxed text-dark-on-surface">
-                {app.liveModelText}
-              </p>
-            </div>
-          )}
-          {app.liveUserText && (
-            <div className="max-w-[86%] self-end text-right">
-              <p className="font-body text-body-md italic leading-relaxed text-dark-primary/80">
-                {app.liveUserText}
-              </p>
-            </div>
-          )}
-        </div>
+        {transcriptList}
       </section>
+
+      {/* Thumb-reachable Bottom Control Dock */}
+      <div
+        className={`atom-nav-dock grid grid-cols-4 gap-2 p-2 ${
+          theme.navStyle === 'floating-pill' ? 'rounded-full' : 'rounded-md'
+        }`}
+      >
+        <button
+          type="button"
+          onClick={app.audio.toggleMicMute}
+          aria-label={app.audio.micMuted ? 'Unmute microphone' : 'Mute microphone'}
+          className={`flex flex-col items-center justify-center gap-0.5 rounded-sm py-2 font-mono text-[10px] uppercase transition-colors ${
+            app.audio.micMuted
+              ? 'bg-dark-error-container/60 text-dark-error'
+              : isHardware || isBrutal
+                ? 'tray-glass-idle text-dark-on-surface'
+                : 'text-dark-on-surface-variant hover:text-dark-on-surface'
+          }`}
+        >
+          <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+            {app.audio.micMuted ? 'mic_off' : 'mic'}
+          </span>
+          {app.audio.micMuted ? 'Muted' : 'Mic'}
+        </button>
+        <button
+          type="button"
+          onClick={app.audio.toggleSpeakerMute}
+          aria-label={app.audio.speakerMuted ? 'Unmute speaker' : 'Mute speaker'}
+          className={`flex flex-col items-center justify-center gap-0.5 rounded-sm py-2 font-mono text-[10px] uppercase transition-colors ${
+            app.audio.speakerMuted
+              ? 'bg-dark-surface-container-highest text-dark-on-surface-variant'
+              : isHardware || isBrutal
+                ? 'tray-glass-idle text-dark-on-surface'
+                : 'text-dark-on-surface-variant hover:text-dark-on-surface'
+          }`}
+        >
+          <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+            {app.audio.speakerMuted ? 'volume_off' : 'volume_up'}
+          </span>
+          Audio
+        </button>
+        <button
+          type="button"
+          onClick={onMinimize}
+          aria-label="Minimize voice session"
+          className={`flex flex-col items-center justify-center gap-0.5 rounded-sm py-2 font-mono text-[10px] uppercase transition-colors ${
+            isHardware || isBrutal
+              ? 'tray-glass-idle text-dark-on-surface'
+              : 'text-dark-on-surface-variant hover:text-dark-on-surface'
+          }`}
+        >
+          <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+            picture_in_picture_alt
+          </span>
+          Hide
+        </button>
+        <button
+          type="button"
+          onClick={end}
+          aria-label="End voice session"
+          className={`flex flex-col items-center justify-center gap-0.5 rounded-sm py-2 font-mono text-[10px] font-bold uppercase ${
+            theme.id === 'synth'
+              ? 'bg-[#FF5500] text-white'
+              : theme.id === 'nothing'
+                ? 'bg-[#D71921] text-white'
+                : 'bg-dark-error text-dark-on-error'
+          }`}
+        >
+          <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+            call_end
+          </span>
+          End
+        </button>
+      </div>
     </div>
   );
 }
