@@ -109,6 +109,8 @@ export function NotesCardView({
 
   const isUtility =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'utility';
+  const isNiagara =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'niagara';
 
   const openNew = () => {
     const id = onAdd('', '');
@@ -126,11 +128,25 @@ export function NotesCardView({
         onClose={onClose}
       >
         {/* Top bar: Back, Edit/Preview toggle, and Delete at top-right */}
-        <div className="flex items-center justify-between gap-gutter-sm border-b border-dark-outline-variant/60 pb-gutter-sm">
+        <div
+          className={`flex items-center justify-between gap-gutter-sm pb-gutter-sm ${
+            isUtility
+              ? '-mx-gutter-md -mt-gutter-md border-b border-[#2B3129] bg-[#141713] p-gutter-md'
+              : isNiagara
+                ? 'border-b border-white/10'
+                : 'border-b border-dark-outline-variant/60'
+          }`}
+        >
           <button
             type="button"
             onClick={() => setActiveId(null)}
-            className="glass-btn flex items-center gap-1 rounded-sm px-gutter-sm py-1.5 font-label text-label-sm text-dark-on-surface"
+            className={
+              isUtility
+                ? 'flex items-center gap-1 rounded-none border border-[#444D40] bg-[#2A3028] px-2.5 py-1.5 font-mono text-label-sm text-white'
+                : isNiagara
+                  ? 'flex items-center gap-1 rounded-lg border border-white/15 bg-[#0E1318] px-3 py-1.5 font-body text-body-sm text-[#CBD5E1]'
+                  : 'glass-btn flex items-center gap-1 rounded-sm px-gutter-sm py-1.5 font-label text-label-sm text-dark-on-surface'
+            }
           >
             <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
               arrow_back
@@ -142,7 +158,13 @@ export function NotesCardView({
             <button
               type="button"
               onClick={() => setPreview((p) => !p)}
-              className="glass-btn rounded-sm px-gutter-sm py-1.5 font-label text-label-sm text-dark-primary"
+              className={
+                isUtility
+                  ? 'rounded-none border border-[#84CC16] bg-[#252D20] px-3 py-1.5 font-mono text-label-sm font-bold text-[#A3E635]'
+                  : isNiagara
+                    ? 'rounded-lg border border-[#86EFAC]/40 bg-[#0F1E16] px-3 py-1.5 font-body text-body-sm font-medium text-[#86EFAC]'
+                    : 'glass-btn rounded-sm px-gutter-sm py-1.5 font-label text-label-sm text-dark-primary'
+              }
             >
               {preview ? 'Edit' : 'Preview'}
             </button>
@@ -153,7 +175,13 @@ export function NotesCardView({
                 setActiveId(null);
               }}
               aria-label="Delete note"
-              className="smoked-glass-subcard flex h-8 w-8 items-center justify-center rounded-sm text-dark-error transition-colors hover:bg-dark-error-container/40"
+              className={
+                isUtility
+                  ? 'flex h-8 w-8 items-center justify-center rounded-none border border-[#333A31] bg-[#181B17] text-dark-error'
+                  : isNiagara
+                    ? 'flex h-8 w-8 items-center justify-center rounded-full text-[#94A3B8] hover:text-dark-error'
+                    : 'smoked-glass-subcard flex h-8 w-8 items-center justify-center rounded-sm text-dark-error transition-colors hover:bg-dark-error-container/40'
+              }
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 delete
@@ -167,11 +195,25 @@ export function NotesCardView({
           value={activeNote.title}
           onChange={(e) => onUpdate(activeNote.id, e.target.value, activeNote.content)}
           placeholder="Title..."
-          className="recessed-glass-input rounded-sm px-gutter-md py-gutter-sm font-title text-title-sm text-dark-on-surface focus:border-dark-primary focus:outline-none"
+          className={
+            isUtility
+              ? 'rounded-none border border-[#384036] bg-[#0D0F0C] px-3 py-2 font-title text-title-sm text-white placeholder:text-[#6B7266] focus:border-[#84CC16] focus:outline-none'
+              : isNiagara
+                ? 'border-0 border-b border-white/15 bg-transparent px-0 py-2 font-title text-title-sm text-[#F8FAFC] placeholder:text-[#64748B] focus:border-[#86EFAC] focus:outline-none'
+                : 'recessed-glass-input rounded-sm px-gutter-md py-gutter-sm font-title text-title-sm text-dark-on-surface focus:border-dark-primary focus:outline-none'
+          }
         />
 
         {preview ? (
-          <div className="smoked-glass-subcard no-scrollbar flex-1 min-h-0 overflow-y-auto rounded-sm p-gutter-md">
+          <div
+            className={
+              isUtility
+                ? 'no-scrollbar flex-1 min-h-0 overflow-y-auto rounded-none border border-[#333A31] bg-[#0D0F0C] p-gutter-md'
+                : isNiagara
+                  ? 'no-scrollbar flex-1 min-h-0 overflow-y-auto py-2'
+                  : 'smoked-glass-subcard no-scrollbar flex-1 min-h-0 overflow-y-auto rounded-sm p-gutter-md'
+            }
+          >
             {activeNote.content.trim() ? (
               renderMarkdown(activeNote.content)
             ) : (
@@ -185,7 +227,13 @@ export function NotesCardView({
             value={activeNote.content}
             onChange={(e) => onUpdate(activeNote.id, activeNote.title, e.target.value)}
             placeholder="Write your note..."
-            className="recessed-glass-input no-scrollbar flex-1 min-h-0 w-full resize-none rounded-sm p-gutter-md font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none"
+            className={
+              isUtility
+                ? 'no-scrollbar flex-1 min-h-0 w-full resize-none rounded-none border border-[#384036] bg-[#0D0F0C] p-gutter-md font-body text-body-sm text-white placeholder:text-[#6B7266] focus:border-[#84CC16] focus:outline-none'
+                : isNiagara
+                  ? 'no-scrollbar flex-1 min-h-0 w-full resize-none border-0 bg-transparent px-0 py-2 font-body text-body-sm text-[#F8FAFC] placeholder:text-[#64748B] focus:outline-none'
+                  : 'recessed-glass-input no-scrollbar flex-1 min-h-0 w-full resize-none rounded-sm p-gutter-md font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none'
+            }
           />
         )}
       </CardShell>
@@ -204,7 +252,9 @@ export function NotesCardView({
         className={
           isUtility
             ? '-mx-gutter-md -mt-gutter-md flex items-center border-b border-[#2B3129] bg-[#141713] p-gutter-md'
-            : 'flex items-center justify-between border-b border-dark-outline-variant/60 pb-gutter-sm'
+            : isNiagara
+              ? 'border-b border-white/10 pb-gutter-sm'
+              : 'flex items-center justify-between border-b border-dark-outline-variant/60 pb-gutter-sm'
         }
       >
         <button
@@ -213,7 +263,9 @@ export function NotesCardView({
           className={
             isUtility
               ? 'rounded-none border border-[#84CC16] bg-[#252D20] px-4 py-2 font-mono text-label-sm font-bold text-[#A3E635]'
-              : 'glass-btn rounded-sm px-gutter-md py-2 font-label text-label-sm font-semibold text-dark-primary'
+              : isNiagara
+                ? 'rounded-lg border border-[#86EFAC]/40 bg-[#0F1E16] px-4 py-2 font-body text-body-sm font-medium text-[#86EFAC]'
+                : 'glass-btn rounded-sm px-gutter-md py-2 font-label text-label-sm font-semibold text-dark-primary'
           }
         >
           New note

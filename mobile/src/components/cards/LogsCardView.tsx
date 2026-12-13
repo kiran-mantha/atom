@@ -68,6 +68,8 @@ export function LogsCardView({ logs, onAdd, onClose }: LogsCardViewProps) {
 
   const isUtility =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'utility';
+  const isNiagara =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'niagara';
 
   const shiftMonth = (delta: number) => {
     setCalMonth(({ year, month }) => {
@@ -128,11 +130,17 @@ export function LogsCardView({ logs, onAdd, onClose }: LogsCardViewProps) {
                           ? 'bg-[#252D20] border-[#84CC16] text-[#A3E635]'
                           : 'bg-[#1B1F1A] border-[#333A31] text-[#94A390]'
                       }`
-                    : `rounded-full px-3 py-1 font-label text-label-sm transition-colors ${
-                        active
-                          ? 'bg-dark-secondary/25 text-dark-secondary border border-dark-secondary/40'
-                          : 'bg-dark-surface-container-low text-dark-on-surface-variant border border-dark-outline-variant/50'
-                      }`
+                    : isNiagara
+                      ? `rounded-full px-3.5 py-1 font-mono text-[11px] border transition-colors ${
+                          active
+                            ? 'bg-[#25160B] border-[#FB923C]/50 text-[#FB923C]'
+                            : 'bg-[#0E1318] border-white/10 text-[#94A3B8]'
+                        }`
+                      : `rounded-full px-3 py-1 font-label text-label-sm transition-colors ${
+                          active
+                            ? 'bg-dark-secondary/25 text-dark-secondary border border-dark-secondary/40'
+                            : 'bg-dark-surface-container-low text-dark-on-surface-variant border border-dark-outline-variant/50'
+                        }`
                 }
               >
                 {item.label}
@@ -238,7 +246,11 @@ export function LogsCardView({ logs, onAdd, onClose }: LogsCardViewProps) {
       {/* Direct log input (defaults to Today) */}
       <form
         className={`flex items-center gap-gutter-sm ${
-          isUtility ? '-mx-gutter-md border-b border-[#2B3129] bg-[#141713] p-gutter-md' : ''
+          isUtility
+            ? '-mx-gutter-md border-b border-[#2B3129] bg-[#141713] p-gutter-md'
+            : isNiagara
+              ? 'flex-row-reverse'
+              : ''
         }`}
         onSubmit={(event) => {
           event.preventDefault();
@@ -294,7 +306,11 @@ export function LogsCardView({ logs, onAdd, onClose }: LogsCardViewProps) {
           >
             <span
               className={`material-symbols-outlined mt-0.5 text-title-sm ${
-                isUtility ? 'text-[#84CC16]' : 'text-dark-secondary'
+                isUtility
+                  ? 'text-[#84CC16]'
+                  : isNiagara
+                    ? 'text-[#FB923C]'
+                    : 'text-dark-secondary'
               }`}
               aria-hidden="true"
             >

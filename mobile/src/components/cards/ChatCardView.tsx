@@ -57,6 +57,11 @@ export function ChatCardView({
     return () => cancelAnimationFrame(raf);
   }, [messages.length, busy, activeSessionId]);
 
+  const isUtility =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'utility';
+  const isNiagara =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'niagara';
+
   const submit = () => {
     const value = draft.trim();
     if (!value || busy) return;
@@ -89,11 +94,25 @@ export function ChatCardView({
           </div>
         ) : (
           <>
-            <div className="flex items-center gap-gutter-sm border-b border-dark-outline-variant/60 pb-gutter-sm">
+            <div
+              className={
+                isUtility
+                  ? '-mx-gutter-md -mt-gutter-md flex items-center gap-gutter-sm border-b border-[#2B3129] bg-[#141713] p-gutter-md'
+                  : isNiagara
+                    ? 'flex items-center gap-gutter-sm border-b border-white/10 pb-gutter-sm'
+                    : 'flex items-center gap-gutter-sm border-b border-dark-outline-variant/60 pb-gutter-sm'
+              }
+            >
               <button
                 type="button"
                 onClick={onNewChat}
-                className="glass-btn rounded-sm px-gutter-md py-2 font-label text-label-sm font-semibold text-dark-primary"
+                className={
+                  isUtility
+                    ? 'rounded-none border border-[#84CC16] bg-[#252D20] px-4 py-2 font-mono text-label-sm font-bold text-[#A3E635]'
+                    : isNiagara
+                      ? 'rounded-lg border border-[#86EFAC]/40 bg-[#0F1E16] px-4 py-2 font-body text-body-sm font-medium text-[#86EFAC]'
+                      : 'glass-btn rounded-sm px-gutter-md py-2 font-label text-label-sm font-semibold text-dark-primary'
+                }
               >
                 New chat
               </button>

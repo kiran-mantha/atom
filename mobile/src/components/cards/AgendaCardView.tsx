@@ -49,6 +49,8 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
 
   const isUtility =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'utility';
+  const isNiagara =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'niagara';
 
   const submit = () => {
     const value = title.trim();
@@ -138,6 +140,15 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
             <span>Schedule a block</span>
           </button>
         </div>
+      ) : isNiagara ? (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-white/20 px-4 py-3 text-body-sm font-medium text-[#CBD5E1] transition-colors hover:border-[#86EFAC]/50"
+        >
+          <span className="font-mono text-[#86EFAC]">+</span>
+          <span>Schedule a block</span>
+        </button>
       ) : (
         <button
           type="button"
@@ -169,12 +180,18 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
               className={`flex items-start gap-gutter-sm ${
                 isUtility
                   ? 'px-gutter-md py-3.5'
-                  : 'smoked-glass-subcard rounded-sm p-gutter-md'
+                  : isNiagara
+                    ? 'py-4'
+                    : 'smoked-glass-subcard rounded-sm p-gutter-md'
               } ${isPast ? 'opacity-55' : ''}`}
             >
               <div
-                className={`flex w-14 shrink-0 flex-col ${
-                  isUtility ? 'border-r border-[#2B3129] pr-3 text-right' : 'items-center'
+                className={`flex shrink-0 flex-col ${
+                  isUtility
+                    ? 'w-14 border-r border-[#2B3129] pr-3 text-right'
+                    : isNiagara
+                      ? 'w-12 text-right'
+                      : 'w-14 items-center'
                 }`}
               >
                 <span className="font-mono text-mono-xs uppercase text-dark-on-surface-variant">
@@ -182,7 +199,11 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                 </span>
                 <span
                   className={`font-mono text-title-sm font-bold ${
-                    isUtility ? 'text-[#A3E635]' : 'text-dark-secondary'
+                    isUtility
+                      ? 'text-[#A3E635]'
+                      : isNiagara
+                        ? 'text-[#FB923C]'
+                        : 'text-dark-secondary'
                   }`}
                 >
                   {formatTime(event.startIso)}

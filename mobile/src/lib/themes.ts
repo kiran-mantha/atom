@@ -225,23 +225,23 @@ export const THEMES: ThemeDefinition[] = [
       body: '"Geist", sans-serif',
       mono: '"Geist Mono", monospace'
     },
-    radii: { sm: '6px', default: '10px', md: '14px', lg: '18px' },
+    radii: { sm: '12px', default: '12px', md: '16px', lg: '16px' },
     surfaces: {
-      panelBg: '#06080B',
-      panelBorder: '1px solid rgba(255, 255, 255, 0.08)',
+      panelBg: '#0B0F13',
+      panelBorder: '1px solid rgba(134, 239, 172, 0.16)',
       panelShadow: 'none',
       panelBlur: '0px',
-      subcardBg: '#0B0E14',
-      subcardBorder: '1px solid rgba(255, 255, 255, 0.08)',
-      inputBg: '#0B0E14',
-      inputBorder: '1px solid rgba(255, 255, 255, 0.1)',
+      subcardBg: '#070A0D',
+      subcardBorder: '1px solid rgba(134, 239, 172, 0.16)',
+      inputBg: '#070A0D',
+      inputBorder: '1px solid rgba(134, 239, 172, 0.16)',
       inputShadow: 'none',
       navBg: '#000000',
       navBorder: '1px solid rgba(255, 255, 255, 0.08)',
       navShadow: 'none',
-      btnBg: 'rgba(134, 239, 172, 0.1)',
-      btnBorder: '1px solid rgba(134, 239, 172, 0.25)',
-      btnHoverBg: 'rgba(134, 239, 172, 0.18)'
+      btnBg: '#070A0D',
+      btnBorder: '1px solid rgba(134, 239, 172, 0.16)',
+      btnHoverBg: '#0F1E16'
     },
     colors: {
       primary: '#86EFAC',

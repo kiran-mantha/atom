@@ -86,7 +86,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
   const isUtility = settings.themeId === 'utility';
   const sectionTone = (fallback: string, alt = false) =>
     isNiagara
-      ? 'border-[#86EFAC]/40 bg-[#86EFAC]/15 text-[#86EFAC]'
+      ? alt
+        ? 'border-[#FB923C]/42 bg-[#FB923C]/16 text-[#FB923C]'
+        : 'border-[#86EFAC]/42 bg-[#86EFAC]/16 text-[#86EFAC]'
       : isUtility
         ? alt
           ? 'border-[#EAB308] bg-[#242012] text-[#EAB308]'

@@ -298,7 +298,7 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
               type="button"
               onClick={onMinimize}
               aria-label="Minimize voice session"
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-[#161B26] text-[#94A3B8] transition-colors hover:text-[#ECEFF4]"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-[#11161D] text-[#94A3B8] transition-colors hover:text-[#F8FAFC]"
             >
               <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
                 picture_in_picture_alt
@@ -308,8 +308,8 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
               type="button"
               onClick={app.audio.toggleSpeakerMute}
               aria-label={app.audio.speakerMuted ? 'Unmute speaker' : 'Mute speaker'}
-              className={`flex h-11 w-11 items-center justify-center rounded-full bg-[#161B26] transition-colors ${
-                app.audio.speakerMuted ? 'text-[#94A3B8]' : 'text-[#ECEFF4]'
+              className={`flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-[#11161D] transition-colors ${
+                app.audio.speakerMuted ? 'text-[#94A3B8]' : 'text-[#F8FAFC]'
               }`}
             >
               <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
@@ -320,7 +320,7 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
               type="button"
               onClick={app.audio.toggleMicMute}
               aria-label={app.audio.micMuted ? 'Unmute microphone' : 'Mute microphone'}
-              className={`flex h-11 w-11 items-center justify-center rounded-full bg-[#161B26] transition-colors ${
+              className={`flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-[#11161D] transition-colors ${
                 app.audio.micMuted ? 'text-dark-error' : 'text-[#86EFAC]'
               }`}
             >
@@ -332,7 +332,7 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
               type="button"
               onClick={end}
               aria-label="End voice session"
-              className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FB923C] text-[#052E16] shadow-[0_6px_20px_rgba(251,146,60,0.3)] transition-transform active:scale-95"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FB923C] text-[#1C0A00] transition-transform active:scale-95"
             >
               <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
                 call_end

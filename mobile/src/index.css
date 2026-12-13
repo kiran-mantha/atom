@@ -156,8 +156,8 @@ textarea,
   transition: background-color 160ms ease, border-color 160ms ease;
 }
 
-[data-theme='niagara'] .smoked-glass-subcard,
-[data-theme='eink'] .smoked-glass-subcard {
+[data-theme='niagara'] section.card-expand-anim .smoked-glass-subcard,
+[data-theme='eink'] section.card-expand-anim .smoked-glass-subcard {
   background: transparent;
   border-top: 0;
   border-left: 0;
@@ -201,7 +201,7 @@ textarea,
   color: rgb(var(--c-on-surface));
 }
 
-[data-theme='niagara'] .recessed-glass-input {
+[data-theme='niagara'] section.card-expand-anim .recessed-glass-input {
   background-color: transparent !important;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
