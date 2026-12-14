@@ -645,7 +645,7 @@ export const THEMES: ThemeDefinition[] = [
       body: '"Space Grotesk", sans-serif',
       mono: '"Space Mono", monospace'
     },
-    radii: { sm: '2px', default: '2px', md: '4px', lg: '4px' },
+    radii: { sm: '6px', default: '6px', md: '6px', lg: '6px' },
     surfaces: {
       panelBg: '#FFFFFF',
       panelBorder: '2px solid #111111',

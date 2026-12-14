@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { getTheme, type ThemeId } from '../lib/themes';
 
-type VizMode = 'ribbon' | 'bars' | 'ink-wave' | 'ink-ripples' | 'm3-blob' | 'oscilloscope' | 'dot-matrix';
+type VizMode = 'ribbon' | 'bars' | 'brutalist-bars' | 'ink-wave' | 'ink-ripples' | 'm3-blob' | 'oscilloscope' | 'dot-matrix';
 
 function getVizMode(themeId: ThemeId): VizMode {
   switch (themeId) {
@@ -15,8 +15,9 @@ function getVizMode(themeId: ThemeId): VizMode {
     case 'cockpit':
     case 'cyberpunk':
       return 'bars';
-    case 'terminal':
     case 'brutalist':
+      return 'brutalist-bars';
+    case 'terminal':
     case 'swiss':
       return 'oscilloscope';
     case 'eink':
@@ -131,7 +132,7 @@ export function RibbonCanvas({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalCompositeOperation = 'source-over';
       ctx.filter = 'none';
-      if (viz === 'dot-matrix' || viz === 'm3-blob') {
+      if (viz === 'dot-matrix' || viz === 'm3-blob' || viz === 'brutalist-bars') {
         ctx.clearRect(0, 0, width, height);
       } else {
         ctx.fillStyle = bgColor;
@@ -316,6 +317,27 @@ export function RibbonCanvas({
         ctx.beginPath();
         ctx.arc(cx, cy, 14, 0, Math.PI * 2);
         ctx.fill();
+      } else if (viz === 'brutalist-bars') {
+        // 11 chunky neo-brutalist bars with hard #111111 shadow & border (themes/06/voice.html)
+        const palette = ['#D9F99D', '#FDE047', '#FF4D29', '#FDBA74'];
+        const n = 11;
+        const gap = 7;
+        const barW = Math.max(12, Math.floor((width - 20 - (n - 1) * gap) / n));
+        const totalW = n * barW + (n - 1) * gap;
+        const startX = (width - totalW) / 2;
+        const amp = 0.35 + level * 0.65;
+        for (let i = 0; i < n; i++) {
+          const h = 28 + Math.abs(Math.sin(time * 2.2 + i * 0.55)) * (height * 0.56) * amp;
+          const x = startX + i * (barW + gap);
+          const y = (height - h) / 2;
+          ctx.fillStyle = '#111111';
+          ctx.fillRect(x + 3, y + 3, barW, h);
+          ctx.fillStyle = palette[i % palette.length];
+          ctx.fillRect(x, y, barW, h);
+          ctx.strokeStyle = '#111111';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x, y, barW, h);
+        }
       } else if (viz === 'm3-blob') {
         // Organic morphing lavender-plum blob for Material You (themes/05/voice.html)
         const cx = width / 2;

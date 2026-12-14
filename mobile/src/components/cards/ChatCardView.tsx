@@ -63,6 +63,8 @@ export function ChatCardView({
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'niagara';
   const isNothing =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'nothing';
+  const isBrutalist =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'brutalist';
 
   const submit = () => {
     const value = draft.trim();
@@ -132,22 +134,37 @@ export function ChatCardView({
                   }
                   aria-hidden="true"
                 >
-                  add_comment
+                  {isBrutalist ? 'add' : 'add_comment'}
                 </span>
                 <span>New chat</span>
               </button>
             </div>
 
             <div className="no-scrollbar flex flex-1 min-h-0 flex-col gap-gutter-xs overflow-y-auto">
-              {sessions.length === 0 && (
-                <p className={
-                  isNothing
-                    ? 'py-gutter-lg text-center font-hw text-[11px] text-[#A1A1AA] max-w-[240px] leading-relaxed'
-                    : 'py-gutter-lg text-center font-body text-body-sm text-dark-on-surface-variant'
-                }>
-                  No chats yet. Tap "New chat" to start a conversation.
-                </p>
-              )}
+              {sessions.length === 0 &&
+                (isBrutalist ? (
+                  <div className="flex flex-1 flex-col items-center justify-center gap-3 px-4 text-center">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#111111] bg-[#ECFCCB]">
+                      <span
+                        className="material-symbols-outlined text-title-md text-[#111111]"
+                        aria-hidden="true"
+                      >
+                        chat_bubble_outline
+                      </span>
+                    </div>
+                    <p className="max-w-[240px] font-body text-body-sm text-[#52525B]">
+                      No chats yet. Tap "New chat" to start a conversation.
+                    </p>
+                  </div>
+                ) : (
+                  <p className={
+                    isNothing
+                      ? 'py-gutter-lg text-center font-hw text-[11px] text-[#A1A1AA] max-w-[240px] leading-relaxed'
+                      : 'py-gutter-lg text-center font-body text-body-sm text-dark-on-surface-variant'
+                  }>
+                    No chats yet. Tap "New chat" to start a conversation.
+                  </p>
+                ))}
               {sessions.map((session) => (
                 <button
                   key={session.id}

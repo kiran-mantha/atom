@@ -58,6 +58,8 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
 
   const isUtility =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'utility';
+  const isBrutalist =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'brutalist';
   const isNiagara =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'niagara';
   const isNothing =
@@ -302,17 +304,30 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                     <span className="font-mono text-mono-xs uppercase text-dark-on-surface-variant">
                       {formatDay(event.startIso).split(',')[0]}
                     </span>
-                    <span
-                      className={`font-mono text-title-sm font-bold ${
-                        isUtility
-                          ? 'text-[#A3E635]'
-                          : isNiagara
-                            ? 'text-[#FB923C]'
-                            : 'text-dark-secondary'
-                      }`}
-                    >
-                      {formatTime(event.startIso)}
-                    </span>
+                    {isBrutalist ? (
+                      <>
+                        <span className="font-mono text-[13px] font-bold text-[#EC4899]">
+                          {formatTime(event.startIso).split(' ')[0]}
+                        </span>
+                        {formatTime(event.startIso).split(' ')[1] && (
+                          <span className="font-mono text-[9px] uppercase text-[#111111]">
+                            {formatTime(event.startIso).split(' ')[1]}
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      <span
+                        className={`font-mono text-title-sm font-bold ${
+                          isUtility
+                            ? 'text-[#A3E635]'
+                            : isNiagara
+                              ? 'text-[#FB923C]'
+                              : 'text-dark-secondary'
+                        }`}
+                      >
+                        {formatTime(event.startIso)}
+                      </span>
+                    )}
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col gap-gutter-xs">
                     <span className="font-body text-body-md text-dark-on-surface">{event.title}</span>

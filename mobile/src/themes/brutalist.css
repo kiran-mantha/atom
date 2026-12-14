@@ -2,13 +2,272 @@
   box-shadow: 2px 2px 0 #111111;
 }
 
-[data-theme='brutalist'] .tray-glass-idle,
-[data-theme='brutalist'] .tray-glass-active {
-  border: 2px solid #111111;
+/* Header IDLE pill, Config button, and Voice button (HomeScreen, themes/06) */
+[data-theme='brutalist'] header:not(:has(button[aria-label='Back to Home'])) span.rounded-full.border {
+  border-radius: 6px !important;
+  background: #FFFFFF !important;
+  border: 2px solid #111111 !important;
+  color: #111111 !important;
+}
+
+[data-theme='brutalist'] header:not(:has(button[aria-label='Back to Home'])) span.rounded-full.border > span.rounded-full {
+  display: none;
+}
+
+[data-theme='brutalist'] header button[aria-label='Open Configuration'] {
+  background: #FFFFFF !important;
+  border: 2px solid #111111 !important;
+  box-shadow: 2px 2px 0 #111111;
+  color: #111111 !important;
+}
+
+[data-theme='brutalist'] header button[aria-label='Open Voice Mode'] {
+  border-radius: 6px !important;
+  background: #ECFCCB !important;
+  border: 2px solid #111111 !important;
+  box-shadow: 2px 2px 0 #111111;
+  color: #111111 !important;
+}
+
+/* Bottom dock: only active item has box/border/shadow */
+[data-theme='brutalist'] nav .tray-glass-idle {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: #111111 !important;
+}
+
+[data-theme='brutalist'] nav .tray-glass-active {
+  border-radius: 6px !important;
+  border: 2px solid #111111 !important;
+  box-shadow: 2px 2px 0 #111111;
+  background: #D9F99D !important;
+  color: #111111 !important;
+}
+
+/* CardShell header divider and icon badge */
+[data-theme='brutalist'] section.card-expand-anim > header {
+  border-bottom: 2px solid #111111 !important;
+}
+
+[data-theme='brutalist'] section.card-expand-anim > header > div:first-child > div:first-child {
+  background: #ECFCCB !important;
+  border: 2px solid #111111 !important;
+  color: #111111 !important;
+}
+
+/* Card rows, inputs, checkboxes, add button, and filter pills */
+[data-theme='brutalist'] section.card-expand-anim .smoked-glass-subcard {
+  background: #FFFDF9;
+}
+
+[data-theme='brutalist'] section.card-expand-anim .smoked-glass-subcard p,
+[data-theme='brutalist'] section.card-expand-anim .smoked-glass-subcard div.flex-1 > span:first-child {
+  font-weight: 700;
+}
+
+[data-theme='brutalist'] section.card-expand-anim .recessed-glass-input {
+  background: #FFF8EE !important;
+  box-shadow: 2px 2px 0 #111111;
+  font-weight: 400;
+}
+
+[data-theme='brutalist'] section.card-expand-anim .recessed-glass-input::placeholder {
+  font-weight: 400;
+  color: #52525B !important;
+  opacity: 1;
+}
+
+[data-theme='brutalist'] section.card-expand-anim [role='checkbox'] {
+  border-radius: 0 !important;
+  border-width: 2px;
+  border-color: #111111;
+}
+
+[data-theme='brutalist'] section.card-expand-anim form button[type='submit'] {
+  width: 40px !important;
+  height: 40px !important;
+  padding: 0 !important;
+  opacity: 1 !important;
+  border-radius: 6px !important;
+  border: 2px solid #111111 !important;
+  box-shadow: 2px 2px 0 #111111;
+  background: #ECFCCB !important;
+  color: #111111 !important;
+}
+
+[data-theme='brutalist'] section.card-expand-anim form > div:last-child button {
+  border-radius: 6px !important;
+  border: 2px solid #111111 !important;
+  padding: 4px 12px !important;
+  background: #FFFFFF;
+  color: #111111;
+}
+
+[data-theme='brutalist'] section.card-expand-anim form > div:last-child button[class*='bg-dark-primary-container'] {
+  background: #D9F99D !important;
   box-shadow: 2px 2px 0 #111111;
 }
 
-[data-theme='brutalist'] .tray-glass-active {
-  background: #d9f99d;
-  color: #111111;
+[data-theme='brutalist'] section.card-expand-anim .smoked-glass-subcard:not(.eink-agenda-card) span.uppercase:not(.text-mono-xs) {
+  display: inline-block;
+  width: fit-content;
+  margin-top: 4px;
+  padding: 2px 8px;
+  background: #ECFCCB;
+  border: 1px solid #111111;
+  color: #111111 !important;
+}
+
+/* Logs screen accents (#FCE7F3 pink) */
+[data-theme='brutalist'] section.card-expand-anim:has(input[placeholder*='log']) > header > div:first-child > div:first-child {
+  background: #FCE7F3 !important;
+  color: #EC4899 !important;
+}
+
+[data-theme='brutalist'] section.card-expand-anim:has(input[placeholder*='log']) form button[type='submit'] {
+  background: #FCE7F3 !important;
+}
+
+[data-theme='brutalist'] section.card-expand-anim:has(input[placeholder*='log']) > div:first-of-type button {
+  border-radius: 6px !important;
+  border: 2px solid #111111 !important;
+  color: #111111 !important;
+}
+
+[data-theme='brutalist'] section.card-expand-anim:has(input[placeholder*='log']) > div:first-of-type > div:first-child button[class*='bg-dark-secondary'] {
+  background: #FCE7F3 !important;
+  box-shadow: 2px 2px 0 #111111;
+}
+
+[data-theme='brutalist'] section.card-expand-anim:has(input[placeholder*='log']) > div:first-of-type > button:last-child {
+  background: #FFF8EE !important;
+}
+
+/* Agenda screen accents (#FCE7F3 header badge, dashed Schedule a block, bordered time box) */
+[data-theme='brutalist'] section.card-expand-anim:has(.eink-agenda-card) > header > div:first-child > div:first-child,
+[data-theme='brutalist'] section.card-expand-anim:has(button:not([type='submit'])) > header > div:first-child > div:first-child:has(> span) {
+  /* fallback covered below */
+}
+
+[data-theme='brutalist'] section.card-expand-anim:has(button.border-dashed) > header > div:first-child > div:first-child,
+[data-theme='brutalist'] section.card-expand-anim:has(.eink-agenda-card) > header > div:first-child > div:first-child {
+  background: #FCE7F3 !important;
+  color: #EC4899 !important;
+}
+
+[data-theme='brutalist'] section.card-expand-anim > button.w-full {
+  border: 2px dashed #111111 !important;
+  background: #FFFDF9 !important;
+  border-radius: 6px !important;
+  font-weight: 700;
+  color: #111111 !important;
+}
+
+[data-theme='brutalist'] section.card-expand-anim .eink-agenda-card {
+  align-items: center !important;
+  padding: 12px !important;
+  gap: 12px !important;
+}
+
+[data-theme='brutalist'] section.card-expand-anim .eink-agenda-card > div:first-child {
+  border: 2px solid #111111 !important;
+  border-radius: 6px !important;
+  background: #FFFFFF !important;
+  padding: 6px 4px !important;
+  text-align: center;
+  line-height: 1.15;
+}
+
+/* Notes & Chat primary action buttons (.glass-btn) and Chat prompt bar */
+[data-theme='brutalist'] section.card-expand-anim .glass-btn {
+  border-radius: 6px !important;
+  border: 2px solid #111111 !important;
+  box-shadow: 2px 2px 0 #111111;
+  background: #D9F99D !important;
+  color: #111111 !important;
+  font-weight: 700;
+}
+
+[data-theme='brutalist'] section.card-expand-anim form.border-t {
+  border-top: 2px solid #111111 !important;
+}
+
+[data-theme='brutalist'] section.card-expand-anim form.border-t button[type='submit'] {
+  background: #D9F99D !important;
+}
+
+/* Config screen (themes/06/config_06_neo_brutalist) */
+[data-theme='brutalist'] header .smoked-glass-panel {
+  border-radius: 12px !important;
+  border: 2px solid #111111 !important;
+  box-shadow: 4px 4px 0 #111111;
+}
+
+[data-theme='brutalist'] header button[aria-label='Back to Home'] {
+  background: #FFE566 !important;
+  border: 2px solid #111111 !important;
+  color: #111111 !important;
+}
+
+[data-theme='brutalist'] header:has(button[aria-label='Back to Home']) span.rounded-full {
+  border-radius: 9999px !important;
+  border: 1px solid #FF5C35 !important;
+  background: rgba(255, 92, 53, 0.12) !important;
+  color: #FF5C35 !important;
+}
+
+[data-theme='brutalist'] .config-screen button[role='switch'] > span:last-child {
+  width: 46px !important;
+  height: 26px !important;
+  border-radius: 9999px !important;
+}
+
+[data-theme='brutalist'] .config-screen button[role='switch'][aria-checked='true'] > span:last-child {
+  background: #FF5C35 !important;
+  border: 1px solid #FF5C35 !important;
+}
+
+[data-theme='brutalist'] .config-screen button[role='switch'][aria-checked='false'] > span:last-child {
+  background: #FFE566 !important;
+  border: 1px solid #111111 !important;
+}
+
+[data-theme='brutalist'] .config-screen button[role='switch'] > span:last-child > span {
+  width: 18px !important;
+  height: 18px !important;
+  top: 3px !important;
+  left: 3px !important;
+  background: #111111 !important;
+}
+
+[data-theme='brutalist'] .config-screen button[role='switch'][aria-checked='true'] > span:last-child > span {
+  transform: translateX(20px) !important;
+}
+
+[data-theme='brutalist'] .config-screen button[role='switch'][aria-checked='false'] > span:last-child > span {
+  transform: translateX(0) !important;
+}
+
+[data-theme='brutalist'] .config-screen .smoked-glass-panel {
+  border-radius: 12px !important;
+  border: 2px solid #111111 !important;
+  box-shadow: 4px 4px 0 #111111;
+}
+
+[data-theme='brutalist'] .config-screen .recessed-glass-input,
+[data-theme='brutalist'] .config-screen .smoked-glass-panel .smoked-glass-subcard {
+  background: #FFE566 !important;
+  border: 1.5px solid #111111 !important;
+  border-radius: 8px !important;
+  color: #111111 !important;
+}
+
+[data-theme='brutalist'] .config-screen .glass-btn {
+  background: #FFE566 !important;
+  border: 2px solid #111111 !important;
+  box-shadow: 2px 2px 0 #111111;
+  border-radius: 8px !important;
+  color: #111111 !important;
+  font-weight: 700;
 }

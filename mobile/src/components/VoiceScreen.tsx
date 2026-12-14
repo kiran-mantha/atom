@@ -579,7 +579,21 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
     >
       {/* Theme-matched Top Header */}
       <header className="safe-top">
-        {theme.id === 'material' ? (
+        {theme.id === 'brutalist' ? (
+          <div className="flex items-center justify-between rounded-sm border-2 border-[#111111] bg-[#D9F99D] px-gutter-md py-2.5 shadow-[4px_4px_0_#111111]">
+            <div className="flex items-center gap-2">
+              <span className="font-headline text-headline-md font-bold text-[#111111]">
+                Voice Mode
+              </span>
+              <span className="border-2 border-[#111111] bg-[#FDE047] px-2 py-0.5 font-mono text-[10px] uppercase text-[#111111]">
+                {state.label}
+              </span>
+            </div>
+            <span className="font-mono text-body-sm tabular-nums text-[#111111]">
+              {mm}:{ss}
+            </span>
+          </div>
+        ) : theme.id === 'material' ? (
           <div className="flex items-center justify-between rounded-full border border-white/10 bg-[#1E1C22] px-4 py-2.5">
             <div className="flex items-center gap-2.5">
               <span className="h-2.5 w-2.5 rounded-full bg-[#D0BCFF]" />
@@ -719,7 +733,9 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
                 ? 'flex-1 rounded-[28px] border border-white/10 bg-[#1E1C22] p-5'
                 : theme.id === 'eink'
                   ? 'flex-1 gap-gutter-lg'
-                  : 'smoked-glass-panel rounded-lg py-2'
+                  : isBrutal
+                    ? 'my-auto rounded-sm border-2 border-[#111111] bg-white p-gutter-md shadow-[4px_4px_0_#111111]'
+                    : 'smoked-glass-panel rounded-lg py-2'
         }`}
       >
         <RibbonCanvas energy={energy} active={active} themeId={themeId} />
@@ -741,9 +757,16 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
               ? 'flex max-h-[22vh] min-h-0 flex-col justify-center overflow-y-auto rounded-2xl border border-dashed border-white/[0.15] bg-[#161618] px-gutter-md py-4 text-center'
               : theme.id === 'eink'
                 ? 'flex max-h-[22vh] min-h-0 flex-col justify-center overflow-y-auto px-gutter-md py-2 text-center'
-                : 'smoked-glass-panel flex min-h-0 flex-1 flex-col justify-end rounded-lg p-gutter-md'
+                : isBrutal
+                  ? 'mb-auto flex max-h-[24vh] min-h-[110px] flex-col justify-between gap-2 overflow-y-auto rounded-sm border-2 border-[#111111] bg-[#FFFDF9] p-gutter-md shadow-[4px_4px_0_#111111]'
+                  : 'smoked-glass-panel flex min-h-0 flex-1 flex-col justify-end rounded-lg p-gutter-md'
           }
         >
+          {isBrutal && (
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#52525B]">
+              LIVE TRANSCRIPT
+            </span>
+          )}
           {transcriptList}
         </section>
       )}
@@ -753,9 +776,11 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
         className={
           isNothing
             ? 'grid grid-cols-4 gap-2 rounded-2xl border border-white/[0.15] bg-[#161618] p-2'
-            : `atom-nav-dock grid grid-cols-4 gap-2 p-2 ${
-                theme.navStyle === 'floating-pill' ? 'rounded-full' : 'rounded-md'
-              }`
+            : isBrutal
+              ? 'grid grid-cols-4 gap-2 rounded-sm border-2 border-[#111111] bg-white p-3 shadow-[4px_4px_0_#111111]'
+              : `atom-nav-dock grid grid-cols-4 gap-2 p-2 ${
+                  theme.navStyle === 'floating-pill' ? 'rounded-full' : 'rounded-md'
+                }`
         }
       >
         <button
@@ -769,13 +794,17 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
                     ? 'border-[#D71921]/40 bg-[#2A1214] text-[#D71921]'
                     : 'border-white/[0.10] bg-[#1E1E22] text-[#F4F4F0]'
                 }`
-              : `flex flex-col items-center justify-center gap-0.5 rounded-sm py-2 font-mono text-[10px] uppercase transition-colors ${
-                  app.audio.micMuted
-                    ? 'bg-dark-error-container/60 text-dark-error'
-                    : isHardware || isBrutal
-                      ? 'tray-glass-idle text-dark-on-surface'
-                      : 'text-dark-on-surface-variant hover:text-dark-on-surface'
-                }`
+              : isBrutal
+                ? `flex flex-col items-center justify-center gap-1 rounded-sm border-2 border-[#111111] py-2.5 font-mono text-[10px] uppercase text-[#111111] shadow-[2px_2px_0_#111111] ${
+                    app.audio.micMuted ? 'bg-[#FEE2E2]' : 'bg-[#D9F99D]'
+                  }`
+                : `flex flex-col items-center justify-center gap-0.5 rounded-sm py-2 font-mono text-[10px] uppercase transition-colors ${
+                    app.audio.micMuted
+                      ? 'bg-dark-error-container/60 text-dark-error'
+                      : isHardware
+                        ? 'tray-glass-idle text-dark-on-surface'
+                        : 'text-dark-on-surface-variant hover:text-dark-on-surface'
+                  }`
           }
         >
           <span
@@ -795,13 +824,17 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
               ? `flex flex-col items-center justify-center gap-1 rounded-xl border border-white/[0.10] bg-[#1E1E22] py-2.5 font-mono text-[10px] uppercase transition-colors ${
                   app.audio.speakerMuted ? 'text-[#71717A]' : 'text-[#F4F4F0]'
                 }`
-              : `flex flex-col items-center justify-center gap-0.5 rounded-sm py-2 font-mono text-[10px] uppercase transition-colors ${
-                  app.audio.speakerMuted
-                    ? 'bg-dark-surface-container-highest text-dark-on-surface-variant'
-                    : isHardware || isBrutal
-                      ? 'tray-glass-idle text-dark-on-surface'
-                      : 'text-dark-on-surface-variant hover:text-dark-on-surface'
-                }`
+              : isBrutal
+                ? `flex flex-col items-center justify-center gap-1 rounded-sm border-2 border-[#111111] py-2.5 font-mono text-[10px] uppercase text-[#111111] shadow-[2px_2px_0_#111111] ${
+                    app.audio.speakerMuted ? 'bg-[#EAE1CE]' : 'bg-[#FDE047]'
+                  }`
+                : `flex flex-col items-center justify-center gap-0.5 rounded-sm py-2 font-mono text-[10px] uppercase transition-colors ${
+                    app.audio.speakerMuted
+                      ? 'bg-dark-surface-container-highest text-dark-on-surface-variant'
+                      : isHardware
+                        ? 'tray-glass-idle text-dark-on-surface'
+                        : 'text-dark-on-surface-variant hover:text-dark-on-surface'
+                  }`
           }
         >
           <span
@@ -819,11 +852,13 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
           className={
             isNothing
               ? 'flex flex-col items-center justify-center gap-1 rounded-xl border border-white/[0.10] bg-[#1E1E22] py-2.5 font-mono text-[10px] uppercase text-[#F4F4F0] transition-colors'
-              : `flex flex-col items-center justify-center gap-0.5 rounded-sm py-2 font-mono text-[10px] uppercase transition-colors ${
-                  isHardware || isBrutal
-                    ? 'tray-glass-idle text-dark-on-surface'
-                    : 'text-dark-on-surface-variant hover:text-dark-on-surface'
-                }`
+              : isBrutal
+                ? 'flex flex-col items-center justify-center gap-1 rounded-sm border-2 border-[#111111] bg-[#FFF8EE] py-2.5 font-mono text-[10px] uppercase text-[#111111] shadow-[2px_2px_0_#111111]'
+                : `flex flex-col items-center justify-center gap-0.5 rounded-sm py-2 font-mono text-[10px] uppercase transition-colors ${
+                    isHardware
+                      ? 'tray-glass-idle text-dark-on-surface'
+                      : 'text-dark-on-surface-variant hover:text-dark-on-surface'
+                  }`
           }
         >
           <span
@@ -841,7 +876,9 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
           className={
             isNothing
               ? 'flex flex-col items-center justify-center gap-1 rounded-xl bg-[#D71921] py-2.5 font-mono text-[10px] font-bold uppercase text-white'
-              : `flex flex-col items-center justify-center gap-0.5 rounded-sm py-2 font-mono text-[10px] font-bold uppercase ${
+              : isBrutal
+                ? 'flex flex-col items-center justify-center gap-1 rounded-sm border-2 border-[#111111] bg-[#FF4D29] py-2.5 font-mono text-[10px] font-bold uppercase text-white shadow-[2px_2px_0_#111111]'
+                : `flex flex-col items-center justify-center gap-0.5 rounded-sm py-2 font-mono text-[10px] font-bold uppercase ${
                   theme.id === 'synth'
                     ? 'bg-[#FF5500] text-white'
                     : 'bg-dark-error text-dark-on-error'

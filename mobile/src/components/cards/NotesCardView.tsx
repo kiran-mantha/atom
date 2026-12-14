@@ -141,6 +141,8 @@ export function NotesCardView({
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'niagara';
   const isNothing =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'nothing';
+  const isBrutalist =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'brutalist';
 
   const openNew = () => {
     const id = onAdd('', '');
@@ -317,10 +319,15 @@ export function NotesCardView({
               ? 'rounded-none border border-[#84CC16] bg-[#252D20] px-4 py-2 font-mono text-label-sm font-bold text-[#A3E635]'
               : isNiagara
                 ? 'rounded-lg border border-[#86EFAC]/40 bg-[#0F1E16] px-4 py-2 font-body text-body-sm font-medium text-[#86EFAC]'
-                : 'glass-btn rounded-sm px-gutter-md py-2 font-label text-label-sm font-semibold text-dark-primary'
+                : 'glass-btn inline-flex items-center gap-1.5 rounded-sm px-gutter-md py-2 font-label text-label-sm font-semibold text-dark-primary'
           }
         >
-          New note
+          {isBrutalist && (
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+              add
+            </span>
+          )}
+          <span>New note</span>
         </button>
       </div>
 
@@ -329,11 +336,23 @@ export function NotesCardView({
           isUtility ? '-mx-gutter-md divide-y divide-[#252A23]' : 'gap-gutter-sm'
         }`}
       >
-        {notes.length === 0 && (
-          <p className="py-gutter-lg text-center font-body text-body-sm text-dark-on-surface-variant">
-            No notes yet. Tap New note to create a markdown document.
-          </p>
-        )}
+        {notes.length === 0 &&
+          (isBrutalist ? (
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 px-4 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#111111] bg-[#ECFCCB]">
+                <span className="material-symbols-outlined text-title-md text-[#111111]" aria-hidden="true">
+                  description
+                </span>
+              </div>
+              <p className="max-w-[240px] font-body text-body-sm text-[#52525B]">
+                No notes yet. Tap New note to create a markdown document.
+              </p>
+            </div>
+          ) : (
+            <p className="py-gutter-lg text-center font-body text-body-sm text-dark-on-surface-variant">
+              No notes yet. Tap New note to create a markdown document.
+            </p>
+          ))}
         {notes.map((note) => (
           <button
             key={note.id}
