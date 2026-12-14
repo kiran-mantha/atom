@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { AtomApp } from '../hooks/useAtomApp';
 import { getTheme } from '../lib/themes';
 import { AgendaCardView } from './cards/AgendaCardView';
@@ -51,9 +51,33 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig, voiceMinimized = fa
   const { data } = app.store;
   const [activeCard, setActiveCard] = useState<CardId | null>('checklist');
   const [activeChatSessionId, setActiveChatSessionId] = useState<string | null>(null);
+  const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    if (touch) swipeStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const start = swipeStartRef.current;
+    swipeStartRef.current = null;
+    const touch = e.changedTouches[0];
+    if (!start || !touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    const idx = TRAY.findIndex((item) => item.id === activeCard);
+    if (idx < 0) {
+      setActiveCard(TRAY[0].id);
+      return;
+    }
+    const nextIdx = dx < 0 ? Math.min(TRAY.length - 1, idx + 1) : Math.max(0, idx - 1);
+    if (nextIdx !== idx) setActiveCard(TRAY[nextIdx].id);
+  };
   const theme = getTheme(data.settings.themeId);
   const isNiagara = theme.id === 'niagara';
   const isUtility = theme.id === 'utility';
+  const isNothing = theme.id === 'nothing';
   const status = STATUS[app.status] ?? STATUS.idle;
   const hasApiKey = app.hasApiKey;
 
@@ -62,13 +86,15 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig, voiceMinimized = fa
     (event) => new Date(event.startIso).getTime() >= Date.now()
   ).length;
 
-  const headerOuterClass =
-    theme.headerStyle === 'flat-bordered'
+  const headerOuterClass = isNothing
+    ? `relative z-30 shrink-0 px-gutter-md pb-2 ${voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'}`
+    : theme.headerStyle === 'flat-bordered'
       ? `relative z-30 shrink-0 ${isUtility ? 'pb-0' : 'pb-1'} ${voiceMinimized ? 'pt-0' : 'safe-top'}`
       : `relative z-30 shrink-0 px-2.5 pb-1 ${voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'}`;
 
-  const headerInnerClass =
-    theme.headerStyle === 'floating-pill'
+  const headerInnerClass = isNothing
+    ? 'flex items-center justify-between gap-gutter-sm rounded-full border border-white/[0.15] bg-[#18181B] px-gutter-md py-2.5'
+    : theme.headerStyle === 'floating-pill'
       ? 'smoked-glass-panel flex items-center justify-between gap-gutter-sm rounded-full px-gutter-md py-2'
       : theme.headerStyle === 'flat-bordered'
         ? `flex items-center justify-between gap-gutter-sm bg-dark-surface-container px-gutter-md py-2.5 ${
@@ -83,9 +109,11 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig, voiceMinimized = fa
             : 'smoked-glass-panel flex items-center justify-between gap-gutter-sm rounded-lg px-gutter-md py-gutter-sm';
 
   const isDockedNav = theme.navStyle === 'docked-grid' || theme.navStyle === 'minimal-rail';
-  const navWrapperClass = isDockedNav
-    ? 'fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2'
-    : 'fixed left-1/2 z-40 w-[calc(100%-24px)] max-w-[404px] -translate-x-1/2';
+  const navWrapperClass = isNothing
+    ? 'fixed left-1/2 z-40 w-[calc(100%-32px)] max-w-[398px] -translate-x-1/2'
+    : isDockedNav
+      ? 'fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2'
+      : 'fixed left-1/2 z-40 w-[calc(100%-24px)] max-w-[404px] -translate-x-1/2';
 
   const navWrapperStyle = isDockedNav
     ? undefined
@@ -165,7 +193,13 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig, voiceMinimized = fa
               />
             )}
             <div className={isUtility ? 'flex flex-col' : 'flex items-center gap-gutter-xs'}>
-              <span className="font-headline text-headline-md tracking-tight text-dark-on-surface">
+              <span
+                className={
+                  isNothing
+                    ? 'font-headline text-headline-md uppercase tracking-wider text-[#F4F4F0]'
+                    : 'font-headline text-headline-md tracking-tight text-dark-on-surface'
+                }
+              >
                 {isUtility ? 'ATOM Mobile' : brandLabel}
               </span>
               {isNiagara ? (
@@ -175,6 +209,10 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig, voiceMinimized = fa
               ) : isUtility ? (
                 <span className="font-mono text-[10px] uppercase text-[#9CA3AF]">
                   STATUS: {status.label}
+                </span>
+              ) : isNothing ? (
+                <span className="rounded-full border border-white/[0.20] px-2 py-0.5 font-mono text-[11px] text-[#A1A1AA]">
+                  {status.label}
                 </span>
               ) : (
                 <span
@@ -212,8 +250,18 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig, voiceMinimized = fa
                   onClick={onOpenConfig}
                   aria-label="Open Configuration"
                   className={`relative inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:text-dark-on-surface ${
-                    isNiagara ? '' : 'tray-glass-idle'
-                  } ${hasApiKey ? 'text-dark-on-surface-variant' : 'text-warning'}`}
+                    isNothing
+                      ? 'border border-white/[0.15]'
+                      : isNiagara
+                        ? ''
+                        : 'tray-glass-idle'
+                  } ${
+                    hasApiKey
+                      ? isNothing
+                        ? 'text-[#F4F4F0]'
+                        : 'text-dark-on-surface-variant'
+                      : 'text-warning'
+                  }`}
                 >
                   <span className="material-symbols-outlined text-[19px]" aria-hidden="true">
                     tune
@@ -227,7 +275,11 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig, voiceMinimized = fa
                     type="button"
                     onClick={onOpenVoice}
                     aria-label="Open Voice Mode"
-                    className="tray-glass-active inline-flex h-9 w-9 items-center justify-center rounded-full text-dark-primary transition-colors hover:text-dark-on-surface"
+                    className={
+                      isNothing
+                        ? 'inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.30] bg-[#18181B] text-[#F4F4F0] transition-colors hover:text-dark-on-surface'
+                        : 'tray-glass-active inline-flex h-9 w-9 items-center justify-center rounded-full text-dark-primary transition-colors hover:text-dark-on-surface'
+                    }
                   >
                     <span className="material-symbols-outlined text-[19px]" aria-hidden="true">
                       graphic_eq
@@ -240,7 +292,13 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig, voiceMinimized = fa
         </div>
       </header>
 
-      <main className={`flex min-h-0 flex-1 flex-col ${isUtility ? 'px-0 pt-0' : 'px-2.5 pt-1'}`}>
+      <main
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        className={`flex min-h-0 flex-1 flex-col ${
+          isUtility ? 'px-0 pt-0' : isNothing ? 'px-gutter-md pt-1' : 'px-2.5 pt-1'
+        }`}
+      >
         {showTelemetryBar && (
           <div className="mb-gutter-sm grid grid-cols-3 gap-gutter-xs">
             <button
@@ -391,6 +449,7 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig, voiceMinimized = fa
               <LogsCardView
                 logs={data.notes}
                 onAdd={app.addLog}
+                onDelete={app.deleteLog}
                 onClose={() => setActiveCard(null)}
               />
             )}
@@ -581,16 +640,27 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig, voiceMinimized = fa
               >
                 <span
                   className={`flex items-center justify-center transition-transform duration-state-change ${
-                    isTactile ? 'h-10 w-10 rounded-sm' : 'h-11 w-11 rounded-full'
+                    isTactile
+                      ? 'h-10 w-10 rounded-sm'
+                      : isNothing
+                        ? 'h-10 w-10 rounded-full'
+                        : 'h-11 w-11 rounded-full'
                   } ${
-                    isActive
-                      ? theme.id === 'orbital' || theme.id === 'spatial' || isTactile
-                        ? 'tray-glass-active -translate-y-0.5 text-dark-primary'
-                        : 'bg-dark-primary text-dark-on-primary -translate-y-0.5'
-                      : 'tray-glass-idle text-dark-on-surface-variant hover:text-dark-on-surface'
+                    isNothing
+                      ? isActive
+                        ? 'bg-[#F4F4F0] text-[#0D0D0F]'
+                        : 'text-[#A1A1AA]'
+                      : isActive
+                        ? theme.id === 'orbital' || theme.id === 'spatial' || isTactile
+                          ? 'tray-glass-active -translate-y-0.5 text-dark-primary'
+                          : 'bg-dark-primary text-dark-on-primary -translate-y-0.5'
+                        : 'tray-glass-idle text-dark-on-surface-variant hover:text-dark-on-surface'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
+                  <span
+                    className={`material-symbols-outlined ${isNothing ? 'text-title-sm' : 'text-headline-md'}`}
+                    aria-hidden="true"
+                  >
                     {item.icon}
                   </span>
                 </span>

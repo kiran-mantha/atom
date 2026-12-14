@@ -162,6 +162,13 @@ export function useAtomApp() {
     [update]
   );
 
+  const deleteLog = useCallback(
+    (id: string) => {
+      update((data) => D.deleteNote(data, id));
+    },
+    [update]
+  );
+
   const addDocNote = useCallback(
     (title: string, content: string): string => {
       let createdId = '';
@@ -381,6 +388,7 @@ export function useAtomApp() {
     deleteChat,
     switchChat,
     addLog,
+    deleteLog,
     addDocNote,
     updateDocNote,
     deleteDocNote,

@@ -43,6 +43,7 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
   const [seconds, setSeconds] = useState(0);
   const themeId = app.store.data.settings.themeId;
   const theme = getTheme(themeId);
+  const isNothing = theme.id === 'nothing';
   const state = VOICE_STATE[app.status] ?? VOICE_STATE.idle;
   const active = app.audio.micActive;
   const hasApiKey = app.hasApiKey;
@@ -146,21 +147,43 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
   const transcriptList = (
     <div className="transcript-fade no-scrollbar flex flex-col gap-gutter-md overflow-y-auto pr-1">
       {!active && !app.liveUserText && !app.liveModelText && (
-        <p className="font-body text-body-md leading-relaxed text-dark-on-surface-variant">
+        <p
+          className={
+            isNothing
+              ? 'font-headline text-body-md leading-relaxed text-[#71717A]'
+              : 'font-body text-body-md leading-relaxed text-dark-on-surface-variant'
+          }
+        >
           Tap Start Voice Session for a live, hands-free conversation. ATOM can add tasks and
           schedule events just by talking.
         </p>
       )}
       {app.liveModelText && (
-        <div className="max-w-[86%] self-start">
-          <p className="font-body text-body-md leading-relaxed text-dark-on-surface">
+        <div className={isNothing ? 'mx-auto max-w-[92%]' : 'max-w-[86%] self-start'}>
+          <p
+            className={
+              isNothing
+                ? 'font-headline text-body-md leading-relaxed text-[#F4F4F0]'
+                : 'font-body text-body-md leading-relaxed text-dark-on-surface'
+            }
+          >
             {app.liveModelText}
           </p>
         </div>
       )}
       {app.liveUserText && (
-        <div className="max-w-[86%] self-end text-right">
-          <p className="font-body text-body-md italic leading-relaxed text-dark-primary/90">
+        <div
+          className={
+            isNothing ? 'mx-auto max-w-[92%]' : 'max-w-[86%] self-end text-right'
+          }
+        >
+          <p
+            className={
+              isNothing
+                ? 'font-headline text-body-md italic leading-relaxed text-[#A1A1AA]'
+                : 'font-body text-body-md italic leading-relaxed text-dark-primary/90'
+            }
+          >
             {app.liveUserText}
           </p>
         </div>
@@ -549,25 +572,27 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
 
   return (
     <div
-      className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col justify-between gap-gutter-sm px-2.5 pt-gutter-md"
+      className={`relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col justify-between ${
+        isNothing ? 'gap-3 px-gutter-md pt-gutter-lg' : 'gap-gutter-sm px-2.5 pt-gutter-md'
+      }`}
       style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 1rem)' }}
     >
       {/* Theme-matched Top Header */}
       <header className="safe-top">
         {theme.id === 'nothing' ? (
-          <div className="flex items-center justify-between rounded-lg bg-[#F4F4F0] p-gutter-md text-[#0D0D0F]">
+          <div className="flex items-center justify-between rounded-2xl bg-[#F4F4F0] px-gutter-md py-3 text-[#0D0D0F]">
             <div>
-              <span className="block font-mono text-[11px] uppercase tracking-widest text-[#52525B]">
+              <span className="block font-mono text-[10px] uppercase tracking-widest text-[#52525B]">
                 ATOM // VOICE
               </span>
-              <h1 className="font-headline text-headline-lg uppercase tracking-wide text-[#0D0D0F]">
+              <h1 className="font-headline text-headline-md tracking-wider text-[#0D0D0F]">
                 {state.label}
               </h1>
             </div>
             <button
               type="button"
               onClick={app.triggerBargeIn}
-              className="flex h-12 w-12 items-center justify-center rounded-full bg-[#0D0D0F] font-mono text-body-sm font-bold tabular-nums text-[#F4F4F0]"
+              className="flex h-12 w-12 items-center justify-center rounded-full bg-[#0D0D0F] font-mono text-[11px] font-bold tabular-nums text-[#F4F4F0]"
             >
               {mm}:{ss}
             </button>
@@ -656,8 +681,8 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
         className={`flex flex-col items-center justify-center overflow-hidden ${
           theme.id === 'synth'
             ? 'rounded-md border border-[#383834] bg-[#1D1D1B] py-2'
-            : theme.id === 'nothing'
-              ? 'rounded-lg border border-dashed border-white/20 bg-[#161618] py-2'
+            : isNothing
+              ? 'flex-1 rounded-2xl border border-dashed border-white/[0.15] bg-[#111114] p-4'
               : theme.id === 'eink'
                 ? 'py-2'
                 : 'smoked-glass-panel rounded-lg py-2'
@@ -671,34 +696,53 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
       {/* Transcript Area */}
       <section
         aria-label="Voice transcript"
-        className={`flex min-h-0 flex-1 flex-col justify-end p-gutter-md ${
-          theme.id === 'eink'
-            ? 'border-t border-dark-outline-variant/60'
-            : 'smoked-glass-panel rounded-lg'
-        }`}
+        className={
+          isNothing
+            ? 'flex max-h-[22vh] min-h-0 flex-col justify-center overflow-y-auto rounded-2xl border border-dashed border-white/[0.15] bg-[#161618] px-gutter-md py-4 text-center'
+            : `flex min-h-0 flex-1 flex-col justify-end p-gutter-md ${
+                theme.id === 'eink'
+                  ? 'border-t border-dark-outline-variant/60'
+                  : 'smoked-glass-panel rounded-lg'
+              }`
+        }
       >
         {transcriptList}
       </section>
 
       {/* Thumb-reachable Bottom Control Dock */}
       <div
-        className={`atom-nav-dock grid grid-cols-4 gap-2 p-2 ${
-          theme.navStyle === 'floating-pill' ? 'rounded-full' : 'rounded-md'
-        }`}
+        className={
+          isNothing
+            ? 'grid grid-cols-4 gap-2 rounded-2xl border border-white/[0.15] bg-[#161618] p-2'
+            : `atom-nav-dock grid grid-cols-4 gap-2 p-2 ${
+                theme.navStyle === 'floating-pill' ? 'rounded-full' : 'rounded-md'
+              }`
+        }
       >
         <button
           type="button"
           onClick={app.audio.toggleMicMute}
           aria-label={app.audio.micMuted ? 'Unmute microphone' : 'Mute microphone'}
-          className={`flex flex-col items-center justify-center gap-0.5 rounded-sm py-2 font-mono text-[10px] uppercase transition-colors ${
-            app.audio.micMuted
-              ? 'bg-dark-error-container/60 text-dark-error'
-              : isHardware || isBrutal
-                ? 'tray-glass-idle text-dark-on-surface'
-                : 'text-dark-on-surface-variant hover:text-dark-on-surface'
-          }`}
+          className={
+            isNothing
+              ? `flex flex-col items-center justify-center gap-1 rounded-xl border py-2.5 font-mono text-[10px] uppercase transition-colors ${
+                  app.audio.micMuted
+                    ? 'border-[#D71921]/40 bg-[#2A1214] text-[#D71921]'
+                    : 'border-white/[0.10] bg-[#1E1E22] text-[#F4F4F0]'
+                }`
+              : `flex flex-col items-center justify-center gap-0.5 rounded-sm py-2 font-mono text-[10px] uppercase transition-colors ${
+                  app.audio.micMuted
+                    ? 'bg-dark-error-container/60 text-dark-error'
+                    : isHardware || isBrutal
+                      ? 'tray-glass-idle text-dark-on-surface'
+                      : 'text-dark-on-surface-variant hover:text-dark-on-surface'
+                }`
+          }
         >
-          <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+          <span
+            className={`material-symbols-outlined ${isNothing ? 'text-[18px]' : 'text-title-sm'}`}
+            aria-hidden="true"
+          >
             {app.audio.micMuted ? 'mic_off' : 'mic'}
           </span>
           {app.audio.micMuted ? 'Muted' : 'Mic'}
@@ -707,15 +751,24 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
           type="button"
           onClick={app.audio.toggleSpeakerMute}
           aria-label={app.audio.speakerMuted ? 'Unmute speaker' : 'Mute speaker'}
-          className={`flex flex-col items-center justify-center gap-0.5 rounded-sm py-2 font-mono text-[10px] uppercase transition-colors ${
-            app.audio.speakerMuted
-              ? 'bg-dark-surface-container-highest text-dark-on-surface-variant'
-              : isHardware || isBrutal
-                ? 'tray-glass-idle text-dark-on-surface'
-                : 'text-dark-on-surface-variant hover:text-dark-on-surface'
-          }`}
+          className={
+            isNothing
+              ? `flex flex-col items-center justify-center gap-1 rounded-xl border border-white/[0.10] bg-[#1E1E22] py-2.5 font-mono text-[10px] uppercase transition-colors ${
+                  app.audio.speakerMuted ? 'text-[#71717A]' : 'text-[#F4F4F0]'
+                }`
+              : `flex flex-col items-center justify-center gap-0.5 rounded-sm py-2 font-mono text-[10px] uppercase transition-colors ${
+                  app.audio.speakerMuted
+                    ? 'bg-dark-surface-container-highest text-dark-on-surface-variant'
+                    : isHardware || isBrutal
+                      ? 'tray-glass-idle text-dark-on-surface'
+                      : 'text-dark-on-surface-variant hover:text-dark-on-surface'
+                }`
+          }
         >
-          <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+          <span
+            className={`material-symbols-outlined ${isNothing ? 'text-[18px]' : 'text-title-sm'}`}
+            aria-hidden="true"
+          >
             {app.audio.speakerMuted ? 'volume_off' : 'volume_up'}
           </span>
           Audio
@@ -724,13 +777,20 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
           type="button"
           onClick={onMinimize}
           aria-label="Minimize voice session"
-          className={`flex flex-col items-center justify-center gap-0.5 rounded-sm py-2 font-mono text-[10px] uppercase transition-colors ${
-            isHardware || isBrutal
-              ? 'tray-glass-idle text-dark-on-surface'
-              : 'text-dark-on-surface-variant hover:text-dark-on-surface'
-          }`}
+          className={
+            isNothing
+              ? 'flex flex-col items-center justify-center gap-1 rounded-xl border border-white/[0.10] bg-[#1E1E22] py-2.5 font-mono text-[10px] uppercase text-[#F4F4F0] transition-colors'
+              : `flex flex-col items-center justify-center gap-0.5 rounded-sm py-2 font-mono text-[10px] uppercase transition-colors ${
+                  isHardware || isBrutal
+                    ? 'tray-glass-idle text-dark-on-surface'
+                    : 'text-dark-on-surface-variant hover:text-dark-on-surface'
+                }`
+          }
         >
-          <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+          <span
+            className={`material-symbols-outlined ${isNothing ? 'text-[18px]' : 'text-title-sm'}`}
+            aria-hidden="true"
+          >
             picture_in_picture_alt
           </span>
           Hide
@@ -739,15 +799,20 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
           type="button"
           onClick={end}
           aria-label="End voice session"
-          className={`flex flex-col items-center justify-center gap-0.5 rounded-sm py-2 font-mono text-[10px] font-bold uppercase ${
-            theme.id === 'synth'
-              ? 'bg-[#FF5500] text-white'
-              : theme.id === 'nothing'
-                ? 'bg-[#D71921] text-white'
-                : 'bg-dark-error text-dark-on-error'
-          }`}
+          className={
+            isNothing
+              ? 'flex flex-col items-center justify-center gap-1 rounded-xl bg-[#D71921] py-2.5 font-mono text-[10px] font-bold uppercase text-white'
+              : `flex flex-col items-center justify-center gap-0.5 rounded-sm py-2 font-mono text-[10px] font-bold uppercase ${
+                  theme.id === 'synth'
+                    ? 'bg-[#FF5500] text-white'
+                    : 'bg-dark-error text-dark-on-error'
+                }`
+          }
         >
-          <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+          <span
+            className={`material-symbols-outlined ${isNothing ? 'text-[18px]' : 'text-title-sm'}`}
+            aria-hidden="true"
+          >
             call_end
           </span>
           End

@@ -23,10 +23,11 @@ function formatStamp(iso: string): string {
 interface LogsCardViewProps {
   logs: Note[];
   onAdd: (text: string, dateYmd?: string) => void;
+  onDelete: (id: string) => void;
   onClose: () => void;
 }
 
-export function LogsCardView({ logs, onAdd, onClose }: LogsCardViewProps) {
+export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewProps) {
   const todayIso = localIsoOffset(0);
   const yesterdayIso = localIsoOffset(-1);
 
@@ -326,6 +327,16 @@ export function LogsCardView({ logs, onAdd, onClose }: LogsCardViewProps) {
                 {formatStamp(entry.createdAt)}
               </span>
             </div>
+            <button
+              type="button"
+              onClick={() => onDelete(entry.id)}
+              aria-label={`Delete ${entry.text}`}
+              className="mt-0.5 text-dark-on-surface-variant hover:text-dark-error"
+            >
+              <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                delete
+              </span>
+            </button>
           </div>
         ))}
       </div>

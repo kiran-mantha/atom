@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { getTheme, type ThemeId } from '../lib/themes';
 
-type VizMode = 'ribbon' | 'bars' | 'ink-wave' | 'oscilloscope';
+type VizMode = 'ribbon' | 'bars' | 'ink-wave' | 'oscilloscope' | 'dot-matrix';
 
 function getVizMode(themeId: ThemeId): VizMode {
   switch (themeId) {
@@ -9,6 +9,7 @@ function getVizMode(themeId: ThemeId): VizMode {
     case 'spatial':
       return 'ribbon';
     case 'nothing':
+      return 'dot-matrix';
     case 'synth':
     case 'utility':
     case 'cockpit':
@@ -51,6 +52,7 @@ export function RibbonCanvas({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const energyRef = useRef(energy);
   energyRef.current = energy;
+  const activeTheme = getTheme(themeId);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -125,8 +127,12 @@ export function RibbonCanvas({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalCompositeOperation = 'source-over';
       ctx.filter = 'none';
-      ctx.fillStyle = bgColor;
-      ctx.fillRect(0, 0, width, height);
+      if (viz === 'dot-matrix') {
+        ctx.clearRect(0, 0, width, height);
+      } else {
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(0, 0, width, height);
+      }
 
       const centerY = height * 0.5;
       const pitchMod = 0.82 + 0.18 * Math.sin(time * 2.3);
@@ -195,6 +201,31 @@ export function RibbonCanvas({
         ]);
         ctx.lineWidth = 1.4;
         ctx.stroke();
+      } else if (viz === 'dot-matrix') {
+        // 15x15 dot-matrix field: radial wave, red core, cream dots (Nothing OS).
+        const cols = 15;
+        const rows = 15;
+        const pitch = Math.min(width, height) / 16;
+        const originX = width / 2 - (cols * pitch) / 2 + pitch / 2;
+        const originY = height / 2 - (rows * pitch) / 2 + pitch / 2;
+        const half = (cols - 1) / 2;
+        const scale = pitch / 16;
+
+        for (let y = 0; y < rows; y++) {
+          for (let x = 0; x < cols; x++) {
+            const dx = x - half;
+            const dy = y - half;
+            const d = Math.sqrt(dx * dx + dy * dy);
+            if (d >= 6.8) continue;
+            const wave = Math.sin(d * 1.1 - time * 2.4) * 0.5 + 0.5;
+            const r = (2 + wave * 3.2) * scale * (0.72 + level * 0.55);
+            ctx.fillStyle =
+              d < 2.2 ? '#D71921' : `rgba(244, 244, 240, ${0.2 + wave * 0.8})`;
+            ctx.beginPath();
+            ctx.arc(originX + x * pitch, originY + y * pitch, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
       } else if (viz === 'bars') {
         const count = 28;
         const padX = 20;
@@ -301,5 +332,13 @@ export function RibbonCanvas({
     };
   }, [active, themeId]);
 
-  return <canvas ref={canvasRef} aria-label="Voice timeline flow" className="block h-52 w-full" />;
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-label="Voice timeline flow"
+      className={
+        activeTheme.id === 'nothing' ? 'block h-60 w-60' : 'block h-52 w-full'
+      }
+    />
+  );
 }

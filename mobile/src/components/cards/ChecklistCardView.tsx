@@ -37,9 +37,12 @@ export function ChecklistCardView({
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'utility';
   const isNiagara =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'niagara';
+  const isNothing =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'nothing';
   const visibleItems = items.filter((item) => item.tag === tag);
   const activeItems = visibleItems.filter((item) => !item.completed);
   const completedItems = visibleItems.filter((item) => item.completed);
+  const completedTotal = items.filter((item) => item.completed).length;
   const orderedItems = [...activeItems, ...completedItems];
   const active = activeItems.length;
 
@@ -58,18 +61,20 @@ export function ChecklistCardView({
       onClose={onClose}
     >
       <form
-        className={`flex flex-col ${
-          isUtility ? '' : 'gap-gutter-sm'
-        }`}
+        className={`flex flex-col ${isUtility ? '' : 'gap-gutter-sm'}`}
         onSubmit={(event) => {
           event.preventDefault();
           submit();
         }}
       >
         <div
-          className={`flex items-center gap-gutter-sm ${
-            isUtility ? '-mx-gutter-md -mt-gutter-md border-b border-[#2B3129] bg-[#141713] p-gutter-md' : ''
-          }`}
+          className={
+            isNothing
+              ? 'flex items-center gap-2'
+              : `flex items-center gap-gutter-sm ${
+                  isUtility ? '-mx-gutter-md -mt-gutter-md border-b border-[#2B3129] bg-[#141713] p-gutter-md' : ''
+                }`
+          }
         >
           <input
             type="text"
@@ -80,7 +85,9 @@ export function ChecklistCardView({
             className={
               isUtility
                 ? 'flex-1 rounded-none border border-[#384036] bg-[#0D0F0C] px-3 py-2 text-body-sm text-white placeholder:text-[#6B7266] focus:border-[#84CC16] focus:outline-none'
-                : 'recessed-glass-input flex-1 rounded-sm px-gutter-md py-gutter-sm text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none'
+                : isNothing
+                  ? 'flex-1 rounded-xl border border-white/[0.15] bg-[#0D0D0F] px-3.5 py-2.5 font-body text-body-sm text-[#F4F4F0] placeholder:text-[#71717A] focus:border-[#D71921] focus:outline-none'
+                  : 'recessed-glass-input flex-1 rounded-sm px-gutter-md py-gutter-sm text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none'
             }
           />
           <button
@@ -90,7 +97,9 @@ export function ChecklistCardView({
             className={
               isUtility
                 ? 'shrink-0 rounded-none bg-[#65A30D] px-4 py-2 font-label text-label-lg font-bold text-[#0A0E08] disabled:opacity-40'
-                : 'flex h-10 shrink-0 items-center justify-center rounded-sm bg-dark-primary-container px-3.5 font-mono text-label-sm font-bold text-dark-on-primary-container transition-colors hover:bg-dark-primary disabled:opacity-40'
+                : isNothing
+                  ? 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/[0.15] bg-[#27272A] text-[#F4F4F0] disabled:opacity-40'
+                  : 'flex h-10 shrink-0 items-center justify-center rounded-sm bg-dark-primary-container px-3.5 font-mono text-label-sm font-bold text-dark-on-primary-container transition-colors hover:bg-dark-primary disabled:opacity-40'
             }
           >
             {isUtility ? (
@@ -119,6 +128,25 @@ export function ChecklistCardView({
               </button>
             ))}
           </div>
+        ) : isNothing ? (
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              {TAGS.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => setTag(option.value)}
+                  className={`rounded-full border px-3 py-1 font-mono text-[10px] uppercase transition-colors ${
+                    tag === option.value
+                      ? 'border-white/[0.25] bg-[#27272A] text-white'
+                      : 'border-white/[0.15] text-[#A1A1AA]'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </div>
         ) : (
           <div className="flex items-center gap-1">
             {TAGS.map((option) => (
@@ -143,7 +171,11 @@ export function ChecklistCardView({
 
       <div
         className={`no-scrollbar flex flex-1 min-h-0 flex-col overflow-y-auto ${
-          isUtility ? '-mx-gutter-md divide-y divide-[#2B3129]' : 'gap-gutter-sm'
+          isUtility
+            ? '-mx-gutter-md divide-y divide-[#2B3129]'
+            : isNothing
+              ? 'gap-2.5'
+              : 'gap-gutter-sm'
         }`}
       >
         {items.length === 0 && (
@@ -154,11 +186,15 @@ export function ChecklistCardView({
         {orderedItems.map((item) => (
           <div
             key={item.id}
-            className={`flex items-start gap-gutter-sm ${
-              isUtility
-                ? 'px-gutter-md py-3'
-                : 'smoked-glass-subcard rounded-sm p-gutter-md'
-            }`}
+            className={
+              isNothing
+                ? 'flex items-start gap-3 rounded-xl border border-dashed border-white/[0.15] bg-[#161618] p-3.5'
+                : `flex items-start gap-gutter-sm ${
+                    isUtility
+                      ? 'px-gutter-md py-3'
+                      : 'smoked-glass-subcard rounded-sm p-gutter-md'
+                  }`
+            }
           >
             <button
               type="button"
@@ -167,19 +203,23 @@ export function ChecklistCardView({
               aria-label={item.completed ? `Reopen ${item.title}` : `Complete ${item.title}`}
               onClick={() => onToggle(item.id, !item.completed)}
               className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center border transition-colors ${
-                isUtility ? 'rounded-none' : isNiagara ? 'rounded-full' : 'rounded'
+                isUtility ? 'rounded-none' : isNothing || isNiagara ? 'rounded-full' : 'rounded'
               } ${
                 item.completed
                   ? isUtility
                     ? 'border-[#84CC16] bg-[#84CC16] text-[#0A0E08]'
-                    : isNiagara
-                      ? 'border-[#86EFAC] bg-[#86EFAC] text-[#052E16]'
-                      : 'border-dark-primary-container bg-dark-primary-container text-dark-on-primary-container'
+                    : isNothing
+                      ? 'border-[#F4F4F0] bg-[#F4F4F0] text-[#0D0D0F]'
+                      : isNiagara
+                        ? 'border-[#86EFAC] bg-[#86EFAC] text-[#052E16]'
+                        : 'border-dark-primary-container bg-dark-primary-container text-dark-on-primary-container'
                   : isUtility
                     ? 'border-[#525D4F] bg-[#0D0F0C] text-transparent'
-                    : isNiagara
-                      ? 'border-white/30 bg-transparent text-transparent'
-                      : 'border-dark-outline bg-transparent text-transparent'
+                    : isNothing
+                      ? 'border-white/40 bg-transparent text-transparent'
+                      : isNiagara
+                        ? 'border-white/30 bg-transparent text-transparent'
+                        : 'border-dark-outline bg-transparent text-transparent'
               }`}
             >
               <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
@@ -188,13 +228,25 @@ export function ChecklistCardView({
             </button>
             <div className="flex min-w-0 flex-1 flex-col gap-gutter-xs">
               <span
-                className={`font-body text-body-md text-dark-on-surface ${
-                  item.completed ? 'line-through opacity-50' : ''
-                }`}
+                className={
+                  isNothing
+                    ? `font-body text-body-sm ${
+                        item.completed ? 'text-[#71717A] line-through' : 'text-[#F4F4F0]'
+                      }`
+                    : `font-body text-body-md text-dark-on-surface ${
+                        item.completed ? 'line-through opacity-50' : ''
+                      }`
+                }
               >
                 {item.title}
               </span>
-              <span className={`font-mono text-label-sm uppercase ${TAG_TEXT[item.tag]}`}>
+              <span
+                className={
+                  isNothing
+                    ? 'font-mono text-[10px] uppercase text-[#D71921]'
+                    : `font-mono text-label-sm uppercase ${TAG_TEXT[item.tag]}`
+                }
+              >
                 {item.tag}
               </span>
             </div>
@@ -202,7 +254,11 @@ export function ChecklistCardView({
               type="button"
               onClick={() => onDelete(item.id)}
               aria-label={`Delete ${item.title}`}
-              className="mt-0.5 text-dark-on-surface-variant hover:text-dark-error"
+              className={
+                isNothing
+                  ? 'mt-0.5 text-[#71717A] hover:text-[#D71921]'
+                  : 'mt-0.5 text-dark-on-surface-variant hover:text-dark-error'
+              }
             >
               <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
                 delete

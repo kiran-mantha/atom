@@ -13,12 +13,17 @@ function formatStamp(iso: string): string {
   });
 }
 
-function renderInline(line: string): ReactNode[] {
+function renderInline(line: string, isNothing = false): ReactNode[] {
   const parts = line.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
   return parts.map((part, idx) => {
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return (
-        <strong key={idx} className="font-semibold text-dark-on-surface">
+        <strong
+          key={idx}
+          className={
+            isNothing ? 'font-semibold text-[#F4F4F0]' : 'font-semibold text-dark-on-surface'
+          }
+        >
           {part.slice(2, -2)}
         </strong>
       );
@@ -27,7 +32,11 @@ function renderInline(line: string): ReactNode[] {
       return (
         <code
           key={idx}
-          className="rounded bg-dark-surface-container-lowest px-1 py-0.5 font-mono text-[12px] text-dark-primary"
+          className={
+            isNothing
+              ? 'rounded bg-[#0D0D0F] px-1 py-0.5 font-mono text-[12px] text-[#D71921]'
+              : 'rounded bg-dark-surface-container-lowest px-1 py-0.5 font-mono text-[12px] text-dark-primary'
+          }
         >
           {part.slice(1, -1)}
         </code>
@@ -37,10 +46,16 @@ function renderInline(line: string): ReactNode[] {
   });
 }
 
-function renderMarkdown(text: string): ReactNode {
+function renderMarkdown(text: string, isNothing = false): ReactNode {
   const lines = text.split(/\r?\n/);
   return (
-    <div className="flex flex-col gap-1.5 font-body text-body-sm text-dark-on-surface">
+    <div
+      className={
+        isNothing
+          ? 'flex flex-col gap-1.5 font-body text-body-sm text-[#F4F4F0]'
+          : 'flex flex-col gap-1.5 font-body text-body-sm text-dark-on-surface'
+      }
+    >
       {lines.map((line, idx) => {
         const trimmed = line.trim();
         if (!trimmed) return <div key={idx} className="h-2" />;
@@ -48,15 +63,20 @@ function renderMarkdown(text: string): ReactNode {
         const hMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
         if (hMatch) {
           const level = hMatch[1].length;
-          const cls =
-            level === 1
+          const cls = isNothing
+            ? level === 1
+              ? 'font-headline text-headline-md text-[#F4F4F0]'
+              : level === 2
+                ? 'font-headline text-title-sm text-[#F4F4F0]'
+                : 'font-mono text-[11px] uppercase tracking-wider text-[#A1A1AA]'
+            : level === 1
               ? 'font-headline text-headline-md text-dark-primary'
               : level === 2
                 ? 'font-title text-title-sm text-dark-primary'
                 : 'font-label text-label-lg text-dark-on-surface';
           return (
             <div key={idx} className={cls}>
-              {renderInline(hMatch[2])}
+              {renderInline(hMatch[2], isNothing)}
             </div>
           );
         }
@@ -65,8 +85,8 @@ function renderMarkdown(text: string): ReactNode {
         if (bulletMatch) {
           return (
             <div key={idx} className="flex gap-2 pl-1">
-              <span className="text-dark-secondary">•</span>
-              <span className="flex-1">{renderInline(bulletMatch[1])}</span>
+              <span className={isNothing ? 'text-[#D71921]' : 'text-dark-secondary'}>•</span>
+              <span className="flex-1">{renderInline(bulletMatch[1], isNothing)}</span>
             </div>
           );
         }
@@ -75,13 +95,21 @@ function renderMarkdown(text: string): ReactNode {
         if (numMatch) {
           return (
             <div key={idx} className="flex gap-2 pl-1">
-              <span className="font-mono text-mono-xs text-dark-secondary">{numMatch[1]}</span>
-              <span className="flex-1">{renderInline(numMatch[2])}</span>
+              <span
+                className={
+                  isNothing
+                    ? 'font-mono text-mono-xs text-[#D71921]'
+                    : 'font-mono text-mono-xs text-dark-secondary'
+                }
+              >
+                {numMatch[1]}
+              </span>
+              <span className="flex-1">{renderInline(numMatch[2], isNothing)}</span>
             </div>
           );
         }
 
-        return <p key={idx}>{renderInline(line)}</p>;
+        return <p key={idx}>{renderInline(line, isNothing)}</p>;
       })}
     </div>
   );
@@ -111,6 +139,8 @@ export function NotesCardView({
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'utility';
   const isNiagara =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'niagara';
+  const isNothing =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'nothing';
 
   const openNew = () => {
     const id = onAdd('', '');
@@ -129,23 +159,29 @@ export function NotesCardView({
       >
         {/* Top bar: Back, Edit/Preview toggle, and Delete at top-right */}
         <div
-          className={`flex items-center justify-between gap-gutter-sm pb-gutter-sm ${
-            isUtility
-              ? '-mx-gutter-md -mt-gutter-md border-b border-[#2B3129] bg-[#141713] p-gutter-md'
-              : isNiagara
-                ? 'border-b border-white/10'
-                : 'border-b border-dark-outline-variant/60'
-          }`}
+          className={
+            isNothing
+              ? 'flex items-center justify-between gap-2 border-b border-white/[0.10] pb-3'
+              : `flex items-center justify-between gap-gutter-sm pb-gutter-sm ${
+                  isUtility
+                    ? '-mx-gutter-md -mt-gutter-md border-b border-[#2B3129] bg-[#141713] p-gutter-md'
+                    : isNiagara
+                      ? 'border-b border-white/10'
+                      : 'border-b border-dark-outline-variant/60'
+                }`
+          }
         >
           <button
             type="button"
             onClick={() => setActiveId(null)}
             className={
-              isUtility
-                ? 'flex items-center gap-1 rounded-none border border-[#444D40] bg-[#2A3028] px-2.5 py-1.5 font-mono text-label-sm text-white'
-                : isNiagara
-                  ? 'flex items-center gap-1 rounded-lg border border-white/15 bg-[#0E1318] px-3 py-1.5 font-body text-body-sm text-[#CBD5E1]'
-                  : 'glass-btn flex items-center gap-1 rounded-sm px-gutter-sm py-1.5 font-label text-label-sm text-dark-on-surface'
+              isNothing
+                ? 'flex items-center gap-1 rounded-full border border-white/[0.15] px-3 py-1.5 font-mono text-[10px] uppercase text-[#A1A1AA]'
+                : isUtility
+                  ? 'flex items-center gap-1 rounded-none border border-[#444D40] bg-[#2A3028] px-2.5 py-1.5 font-mono text-label-sm text-white'
+                  : isNiagara
+                    ? 'flex items-center gap-1 rounded-lg border border-white/15 bg-[#0E1318] px-3 py-1.5 font-body text-body-sm text-[#CBD5E1]'
+                    : 'glass-btn flex items-center gap-1 rounded-sm px-gutter-sm py-1.5 font-label text-label-sm text-dark-on-surface'
             }
           >
             <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
@@ -159,11 +195,13 @@ export function NotesCardView({
               type="button"
               onClick={() => setPreview((p) => !p)}
               className={
-                isUtility
-                  ? 'rounded-none border border-[#84CC16] bg-[#252D20] px-3 py-1.5 font-mono text-label-sm font-bold text-[#A3E635]'
-                  : isNiagara
-                    ? 'rounded-lg border border-[#86EFAC]/40 bg-[#0F1E16] px-3 py-1.5 font-body text-body-sm font-medium text-[#86EFAC]'
-                    : 'glass-btn rounded-sm px-gutter-sm py-1.5 font-label text-label-sm text-dark-primary'
+                isNothing
+                  ? 'rounded-full border border-white/[0.15] bg-[#27272A] px-3 py-1.5 font-mono text-[10px] uppercase text-[#F4F4F0]'
+                  : isUtility
+                    ? 'rounded-none border border-[#84CC16] bg-[#252D20] px-3 py-1.5 font-mono text-label-sm font-bold text-[#A3E635]'
+                    : isNiagara
+                      ? 'rounded-lg border border-[#86EFAC]/40 bg-[#0F1E16] px-3 py-1.5 font-body text-body-sm font-medium text-[#86EFAC]'
+                      : 'glass-btn rounded-sm px-gutter-sm py-1.5 font-label text-label-sm text-dark-primary'
               }
             >
               {preview ? 'Edit' : 'Preview'}
@@ -176,11 +214,13 @@ export function NotesCardView({
               }}
               aria-label="Delete note"
               className={
-                isUtility
-                  ? 'flex h-8 w-8 items-center justify-center rounded-none border border-[#333A31] bg-[#181B17] text-dark-error'
-                  : isNiagara
-                    ? 'flex h-8 w-8 items-center justify-center rounded-full text-[#94A3B8] hover:text-dark-error'
-                    : 'smoked-glass-subcard flex h-8 w-8 items-center justify-center rounded-sm text-dark-error transition-colors hover:bg-dark-error-container/40'
+                isNothing
+                  ? 'flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.10] text-[#71717A] transition-colors hover:text-[#D71921]'
+                  : isUtility
+                    ? 'flex h-8 w-8 items-center justify-center rounded-none border border-[#333A31] bg-[#181B17] text-dark-error'
+                    : isNiagara
+                      ? 'flex h-8 w-8 items-center justify-center rounded-full text-[#94A3B8] hover:text-dark-error'
+                      : 'smoked-glass-subcard flex h-8 w-8 items-center justify-center rounded-sm text-dark-error transition-colors hover:bg-dark-error-container/40'
               }
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
@@ -196,28 +236,38 @@ export function NotesCardView({
           onChange={(e) => onUpdate(activeNote.id, e.target.value, activeNote.content)}
           placeholder="Title..."
           className={
-            isUtility
-              ? 'rounded-none border border-[#384036] bg-[#0D0F0C] px-3 py-2 font-title text-title-sm text-white placeholder:text-[#6B7266] focus:border-[#84CC16] focus:outline-none'
-              : isNiagara
-                ? 'border-0 border-b border-white/15 bg-transparent px-0 py-2 font-title text-title-sm text-[#F8FAFC] placeholder:text-[#64748B] focus:border-[#86EFAC] focus:outline-none'
-                : 'recessed-glass-input rounded-sm px-gutter-md py-gutter-sm font-title text-title-sm text-dark-on-surface focus:border-dark-primary focus:outline-none'
+            isNothing
+              ? 'rounded-xl border border-white/[0.15] bg-[#0D0D0F] px-3.5 py-2.5 font-body text-title-sm text-[#F4F4F0] placeholder:text-[#71717A] focus:border-[#D71921] focus:outline-none'
+              : isUtility
+                ? 'rounded-none border border-[#384036] bg-[#0D0F0C] px-3 py-2 font-title text-title-sm text-white placeholder:text-[#6B7266] focus:border-[#84CC16] focus:outline-none'
+                : isNiagara
+                  ? 'border-0 border-b border-white/15 bg-transparent px-0 py-2 font-title text-title-sm text-[#F8FAFC] placeholder:text-[#64748B] focus:border-[#86EFAC] focus:outline-none'
+                  : 'recessed-glass-input rounded-sm px-gutter-md py-gutter-sm font-title text-title-sm text-dark-on-surface focus:border-dark-primary focus:outline-none'
           }
         />
 
         {preview ? (
           <div
             className={
-              isUtility
-                ? 'no-scrollbar flex-1 min-h-0 overflow-y-auto rounded-none border border-[#333A31] bg-[#0D0F0C] p-gutter-md'
-                : isNiagara
-                  ? 'no-scrollbar flex-1 min-h-0 overflow-y-auto py-2'
-                  : 'smoked-glass-subcard no-scrollbar flex-1 min-h-0 overflow-y-auto rounded-sm p-gutter-md'
+              isNothing
+                ? 'no-scrollbar flex-1 min-h-0 overflow-y-auto rounded-xl border border-dashed border-white/[0.15] bg-[#161618] p-3.5'
+                : isUtility
+                  ? 'no-scrollbar flex-1 min-h-0 overflow-y-auto rounded-none border border-[#333A31] bg-[#0D0F0C] p-gutter-md'
+                  : isNiagara
+                    ? 'no-scrollbar flex-1 min-h-0 overflow-y-auto py-2'
+                    : 'smoked-glass-subcard no-scrollbar flex-1 min-h-0 overflow-y-auto rounded-sm p-gutter-md'
             }
           >
             {activeNote.content.trim() ? (
-              renderMarkdown(activeNote.content)
+              renderMarkdown(activeNote.content, isNothing)
             ) : (
-              <p className="font-body text-body-sm text-dark-on-surface-variant">
+              <p
+                className={
+                  isNothing
+                    ? 'font-body text-body-sm text-[#71717A]'
+                    : 'font-body text-body-sm text-dark-on-surface-variant'
+                }
+              >
                 Nothing to preview yet.
               </p>
             )}
@@ -228,11 +278,13 @@ export function NotesCardView({
             onChange={(e) => onUpdate(activeNote.id, activeNote.title, e.target.value)}
             placeholder="Write your note..."
             className={
-              isUtility
-                ? 'no-scrollbar flex-1 min-h-0 w-full resize-none rounded-none border border-[#384036] bg-[#0D0F0C] p-gutter-md font-body text-body-sm text-white placeholder:text-[#6B7266] focus:border-[#84CC16] focus:outline-none'
-                : isNiagara
-                  ? 'no-scrollbar flex-1 min-h-0 w-full resize-none border-0 bg-transparent px-0 py-2 font-body text-body-sm text-[#F8FAFC] placeholder:text-[#64748B] focus:outline-none'
-                  : 'recessed-glass-input no-scrollbar flex-1 min-h-0 w-full resize-none rounded-sm p-gutter-md font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none'
+              isNothing
+                ? 'no-scrollbar flex-1 min-h-0 w-full resize-none rounded-xl border border-dashed border-white/[0.15] bg-[#161618] p-3.5 font-body text-body-sm text-[#F4F4F0] placeholder:text-[#71717A] focus:border-[#D71921] focus:outline-none'
+                : isUtility
+                  ? 'no-scrollbar flex-1 min-h-0 w-full resize-none rounded-none border border-[#384036] bg-[#0D0F0C] p-gutter-md font-body text-body-sm text-white placeholder:text-[#6B7266] focus:border-[#84CC16] focus:outline-none'
+                  : isNiagara
+                    ? 'no-scrollbar flex-1 min-h-0 w-full resize-none border-0 bg-transparent px-0 py-2 font-body text-body-sm text-[#F8FAFC] placeholder:text-[#64748B] focus:outline-none'
+                    : 'recessed-glass-input no-scrollbar flex-1 min-h-0 w-full resize-none rounded-sm p-gutter-md font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none'
             }
           />
         )}

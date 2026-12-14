@@ -379,9 +379,9 @@ export const THEMES: ThemeDefinition[] = [
     headerStyle: 'floating-pill',
     showNavLabels: false,
     backdrop: 'solid',
-    bgSolid: '#0D0D0F',
-    bgCss: '#0D0D0F',
-    swatches: ['#0D0D0F', '#18181B', '#F4F4F0', '#DC2626'],
+    bgSolid: '#000000',
+    bgCss: '#000000',
+    swatches: ['#000000', '#18181B', '#F4F4F0', '#DC2626'],
     fireflyPalette: [
       [244, 244, 240],
       [220, 38, 38],
@@ -391,32 +391,32 @@ export const THEMES: ThemeDefinition[] = [
     fonts: {
       headline: '"DotGothic16", monospace',
       body: '"Geist", sans-serif',
-      mono: '"Space Mono", monospace'
+      mono: '"Geist Mono", monospace'
     },
-    radii: { sm: '6px', default: '10px', md: '14px', lg: '18px' },
+    radii: { sm: '8px', default: '12px', md: '14px', lg: '20px' },
     surfaces: {
-      panelBg: '#161618',
-      panelBorder: '1px dashed rgba(255, 255, 255, 0.2)',
+      panelBg: '#151518',
+      panelBorder: '1px dashed rgba(255, 255, 255, 0.18)',
       panelShadow: 'none',
       panelBlur: '0px',
-      subcardBg: '#18181B',
-      subcardBorder: '1px solid rgba(255, 255, 255, 0.12)',
-      inputBg: '#0D0D0F',
-      inputBorder: '1px solid rgba(255, 255, 255, 0.2)',
+      subcardBg: '#0E0E11',
+      subcardBorder: '1px solid rgba(255, 255, 255, 0.18)',
+      inputBg: '#0E0E11',
+      inputBorder: '1px solid rgba(255, 255, 255, 0.18)',
       inputShadow: 'none',
       navBg: '#18181B',
       navBorder: '1px solid rgba(255, 255, 255, 0.16)',
-      navShadow: '0 8px 24px rgba(0, 0, 0, 0.6)',
-      btnBg: '#222226',
-      btnBorder: '1px solid rgba(255, 255, 255, 0.2)',
-      btnHoverBg: '#2C2C32'
+      navShadow: 'none',
+      btnBg: '#0E0E11',
+      btnBorder: '1px solid rgba(255, 255, 255, 0.18)',
+      btnHoverBg: '#18181B'
     },
     colors: {
       primary: '#F4F4F0',
       onPrimary: '#0D0D0F',
       primaryContainer: '#F4F4F0',
       onPrimaryContainer: '#0D0D0F',
-      secondary: '#DC2626',
+      secondary: '#D71921',
       onSecondary: '#FFFFFF',
       secondaryContainer: '#991B1B',
       onSecondaryContainer: '#FEE2E2',
@@ -432,9 +432,9 @@ export const THEMES: ThemeDefinition[] = [
       onSuccess: '#052E16',
       warning: '#F59E0B',
       onWarning: '#451A03',
-      background: '#0D0D0F',
+      background: '#000000',
       onBackground: '#F4F4F0',
-      surface: '#0D0D0F',
+      surface: '#000000',
       surfaceDim: '#09090B',
       surfaceBright: '#27272A',
       surfaceLowest: '#09090B',
@@ -449,7 +449,7 @@ export const THEMES: ThemeDefinition[] = [
       outlineVariant: '#3F3F46',
       inverseSurface: '#F4F4F0',
       inverseOnSurface: '#0D0D0F',
-      inversePrimary: '#DC2626'
+      inversePrimary: '#D71921'
     }
   },
   {

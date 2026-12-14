@@ -2,7 +2,6 @@ import { Type, type FunctionDeclaration } from '@google/genai';
 import {
   addAgendaEvent,
   addChecklistItem,
-  clearCompletedChecklist,
   deleteAgendaEvent,
   deleteChecklistItem,
   rememberNote,
@@ -50,17 +49,19 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
   },
   {
     name: 'delete_checklist_item',
-    description: 'Delete a task from the checklist. Matches the closest title.',
+    description:
+      'Delete a task from the checklist. Matches the closest title. Always confirm the exact matched title with the user before passing confirmed=true.',
     parameters: {
       type: Type.OBJECT,
-      properties: { title: { type: Type.STRING } },
+      properties: {
+        title: { type: Type.STRING },
+        confirmed: {
+          type: Type.BOOLEAN,
+          description: 'Set true only after the user explicitly confirms deleting this exact task.'
+        }
+      },
       required: ['title']
     }
-  },
-  {
-    name: 'clear_completed_tasks',
-    description: 'Remove every completed task from the checklist.',
-    parameters: { type: Type.OBJECT, properties: {} }
   },
   {
     name: 'list_agenda',
@@ -87,10 +88,17 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
   },
   {
     name: 'delete_agenda_event',
-    description: 'Delete an agenda event by title (closest match).',
+    description:
+      'Delete an agenda event by title (closest match). Always confirm the exact matched title with the user before passing confirmed=true.',
     parameters: {
       type: Type.OBJECT,
-      properties: { title: { type: Type.STRING } },
+      properties: {
+        title: { type: Type.STRING },
+        confirmed: {
+          type: Type.BOOLEAN,
+          description: 'Set true only after the user explicitly confirms deleting this exact event.'
+        }
+      },
       required: ['title']
     }
   },
@@ -206,11 +214,23 @@ export function runTool(name: string, args: Record<string, unknown>, data: AppDa
       if (!item) {
         return { data, response: { error: `No task matched "${title}".` } };
       }
+      if (args.confirmed !== true) {
+        return {
+          data,
+          response: {
+            needsConfirmation: true,
+            matchedTitle: item.title,
+            message: `Confirm with the user that they want to delete task "${item.title}" before calling again with confirmed=true.`
+          }
+        };
+      }
       return { data: deleteChecklistItem(data, item.id), response: { deleted: item.title } };
     }
     case 'clear_completed_tasks': {
-      const removed = data.checklist.filter((item) => item.completed).length;
-      return { data: clearCompletedChecklist(data), response: { removed } };
+      return {
+        data,
+        response: { error: 'Bulk clearing tasks or logs is disabled to preserve history.' }
+      };
     }
     case 'list_agenda': {
       const now = Date.now();
@@ -255,6 +275,16 @@ export function runTool(name: string, args: Record<string, unknown>, data: AppDa
       const event = data.agenda.find((entry) => entry.title.toLowerCase() === title)
         ?? data.agenda.find((entry) => entry.title.toLowerCase().includes(title));
       if (!event) return { data, response: { error: `No event matched "${title}".` } };
+      if (args.confirmed !== true) {
+        return {
+          data,
+          response: {
+            needsConfirmation: true,
+            matchedTitle: event.title,
+            message: `Confirm with the user that they want to delete event "${event.title}" before calling again with confirmed=true.`
+          }
+        };
+      }
       return { data: deleteAgendaEvent(data, event.id), response: { deleted: event.title } };
     }
     case 'remember_fact': {

@@ -14,6 +14,15 @@ function formatTime(iso: string): string {
   return date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
 }
 
+function formatEnd(iso: string, durationMinutes: number): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Date(date.getTime() + durationMinutes * 60_000).toLocaleTimeString(undefined, {
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
+
 function defaultStart(): string {
   const date = new Date(Date.now() + 60 * 60_000);
   date.setMinutes(date.getMinutes() < 30 ? 30 : 0);
@@ -51,6 +60,8 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'utility';
   const isNiagara =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'niagara';
+  const isNothing =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'nothing';
 
   const submit = () => {
     const value = title.trim();
@@ -72,35 +83,71 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
     >
       {open ? (
         <form
-          className="smoked-glass-subcard flex flex-col gap-gutter-sm rounded-sm p-gutter-md"
+          className={
+            isNothing
+              ? 'flex flex-col gap-3 rounded-xl border border-dashed border-white/[0.15] bg-[#161618] p-3.5'
+              : 'smoked-glass-subcard flex flex-col gap-gutter-sm rounded-sm p-gutter-md'
+          }
           onSubmit={(event) => {
             event.preventDefault();
             submit();
           }}
         >
           <label className="flex flex-col gap-gutter-xs">
-            <span className="font-mono text-label-sm uppercase text-dark-on-surface-variant">Title</span>
+            <span
+              className={
+                isNothing
+                  ? 'font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]'
+                  : 'font-mono text-label-sm uppercase text-dark-on-surface-variant'
+              }
+            >
+              Title
+            </span>
             <input
               type="text"
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               placeholder="Enter a title"
               maxLength={120}
-              className="recessed-glass-input rounded-sm px-gutter-md py-gutter-sm text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none"
+              className={
+                isNothing
+                  ? 'rounded-xl border border-white/[0.15] bg-[#0D0D0F] px-3.5 py-2.5 font-body text-body-sm text-[#F4F4F0] placeholder:text-[#71717A] focus:border-[#D71921] focus:outline-none'
+                  : 'recessed-glass-input rounded-sm px-gutter-md py-gutter-sm text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none'
+              }
             />
           </label>
           <div className="flex gap-gutter-sm">
             <label className="flex flex-1 flex-col gap-gutter-xs">
-              <span className="font-mono text-label-sm uppercase text-dark-on-surface-variant">Start</span>
+              <span
+                className={
+                  isNothing
+                    ? 'font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]'
+                    : 'font-mono text-label-sm uppercase text-dark-on-surface-variant'
+                }
+              >
+                Start
+              </span>
               <input
                 type="datetime-local"
                 value={start}
                 onChange={(event) => setStart(event.target.value)}
-                className="recessed-glass-input rounded-sm px-gutter-sm py-gutter-sm font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none"
+                className={
+                  isNothing
+                    ? 'rounded-xl border border-white/[0.15] bg-[#0D0D0F] px-3 py-2.5 font-body text-body-sm text-[#F4F4F0] focus:border-[#D71921] focus:outline-none'
+                    : 'recessed-glass-input rounded-sm px-gutter-sm py-gutter-sm font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none'
+                }
               />
             </label>
             <label className="flex w-[92px] flex-col gap-gutter-xs">
-              <span className="font-mono text-label-sm uppercase text-dark-on-surface-variant">Min</span>
+              <span
+                className={
+                  isNothing
+                    ? 'font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]'
+                    : 'font-mono text-label-sm uppercase text-dark-on-surface-variant'
+                }
+              >
+                Min
+              </span>
               <input
                 type="number"
                 min={5}
@@ -108,7 +155,11 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                 step={5}
                 value={duration}
                 onChange={(event) => setDuration(Number(event.target.value))}
-                className="recessed-glass-input rounded-sm px-gutter-sm py-gutter-sm font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none"
+                className={
+                  isNothing
+                    ? 'rounded-xl border border-white/[0.15] bg-[#0D0D0F] px-3 py-2.5 font-body text-body-sm text-[#F4F4F0] focus:border-[#D71921] focus:outline-none'
+                    : 'recessed-glass-input rounded-sm px-gutter-sm py-gutter-sm font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none'
+                }
               />
             </label>
           </div>
@@ -116,19 +167,38 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="flex-1 rounded-sm border border-dark-outline-variant py-2 font-label text-label-lg text-dark-on-surface-variant"
+              className={
+                isNothing
+                  ? 'flex-1 rounded-xl border border-white/[0.15] py-2.5 font-mono text-[11px] uppercase text-[#A1A1AA] transition-colors hover:text-[#F4F4F0]'
+                  : 'flex-1 rounded-sm border border-dark-outline-variant py-2 font-label text-label-lg text-dark-on-surface-variant'
+              }
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={!title.trim()}
-              className="flex-1 rounded-sm bg-dark-secondary/25 py-2 font-label text-label-lg font-semibold text-dark-secondary disabled:opacity-40"
+              className={
+                isNothing
+                  ? 'flex-1 rounded-xl bg-[#F4F4F0] py-2.5 font-mono text-[11px] uppercase font-bold text-[#0D0D0F] transition-colors disabled:opacity-40'
+                  : 'flex-1 rounded-sm bg-dark-secondary/25 py-2 font-label text-label-lg font-semibold text-dark-secondary disabled:opacity-40'
+              }
             >
               Add Event
             </button>
           </div>
         </form>
+      ) : isNothing ? (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-white/25 bg-[#18181B] px-4 py-3 font-mono text-[12px] text-[#F4F4F0] transition-colors hover:border-white/40"
+        >
+          <span className="material-symbols-outlined text-[18px] text-[#D71921]" aria-hidden="true">
+            add
+          </span>
+          <span>Schedule a block</span>
+        </button>
       ) : isUtility ? (
         <div className="-mx-gutter-md -mt-gutter-md border-b border-[#2B3129] bg-[#141713] p-gutter-md">
           <button
@@ -164,11 +234,17 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
 
       <div
         className={`no-scrollbar flex flex-1 min-h-0 flex-col overflow-y-auto ${
-          isUtility ? '-mx-gutter-md divide-y divide-[#252A23]' : 'gap-gutter-sm'
+          isUtility ? '-mx-gutter-md divide-y divide-[#252A23]' : isNothing ? 'gap-2.5' : 'gap-gutter-sm'
         }`}
       >
         {sorted.length === 0 && (
-          <p className="py-gutter-lg text-center font-body text-body-sm text-dark-on-surface-variant">
+          <p
+            className={
+              isNothing
+                ? 'py-gutter-lg text-center font-body text-body-sm text-[#71717A]'
+                : 'py-gutter-lg text-center font-body text-body-sm text-dark-on-surface-variant'
+            }
+          >
             Nothing scheduled. Add a block above, or say “put gym at 7pm tomorrow” in Voice or Chat.
           </p>
         )}
@@ -177,59 +253,90 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
           return (
             <div
               key={event.id}
-              className={`flex items-start gap-gutter-sm ${
-                isUtility
-                  ? 'px-gutter-md py-3.5'
-                  : isNiagara
-                    ? 'py-4'
-                    : 'smoked-glass-subcard rounded-sm p-gutter-md'
+              className={`${
+                isNothing
+                  ? 'flex items-center justify-between gap-3 rounded-xl border border-dashed border-white/[0.15] bg-[#161618] p-4'
+                  : `flex items-start gap-gutter-sm ${
+                      isUtility
+                        ? 'px-gutter-md py-3.5'
+                        : isNiagara
+                          ? 'py-4'
+                          : 'smoked-glass-subcard rounded-sm p-gutter-md'
+                    }`
               } ${isPast ? 'opacity-55' : ''}`}
             >
-              <div
-                className={`flex shrink-0 flex-col ${
-                  isUtility
-                    ? 'w-14 border-r border-[#2B3129] pr-3 text-right'
-                    : isNiagara
-                      ? 'w-12 text-right'
-                      : 'w-14 items-center'
-                }`}
-              >
-                <span className="font-mono text-mono-xs uppercase text-dark-on-surface-variant">
-                  {formatDay(event.startIso).split(',')[0]}
-                </span>
-                <span
-                  className={`font-mono text-title-sm font-bold ${
-                    isUtility
-                      ? 'text-[#A3E635]'
-                      : isNiagara
-                        ? 'text-[#FB923C]'
-                        : 'text-dark-secondary'
-                  }`}
-                >
-                  {formatTime(event.startIso)}
-                </span>
-              </div>
-              <div className="flex min-w-0 flex-1 flex-col gap-gutter-xs">
-                <span className="font-body text-body-md text-dark-on-surface">{event.title}</span>
-                <span
-                  className={`font-mono text-label-sm uppercase ${
-                    isUtility ? 'text-[#EAB308]' : 'text-dark-on-surface-variant'
-                  }`}
-                >
-                  {formatDay(event.startIso)} · {event.durationMinutes} min
-                  {event.location ? ` · ${event.location}` : ''}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => onDelete(event.id)}
-                aria-label={`Delete ${event.title}`}
-                className="mt-0.5 text-dark-on-surface-variant hover:text-dark-error"
-              >
-                <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
-                  delete
-                </span>
-              </button>
+              {isNothing ? (
+                <>
+                  <div className="min-w-0">
+                    <span className="block font-mono text-[11px] uppercase tracking-wider text-[#D71921]">
+                      {formatDay(event.startIso).split(',')[0]} {formatTime(event.startIso)}
+                    </span>
+                    <p className="mt-1 font-body text-title-sm text-[#F4F4F0]">{event.title}</p>
+                    <span className="mt-1 block font-mono text-[10px] text-[#71717A]">
+                      {formatTime(event.startIso)} – {formatEnd(event.startIso, event.durationMinutes)}
+                      {event.location ? ` · ${event.location}` : ''}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onDelete(event.id)}
+                    aria-label={`Delete ${event.title}`}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/[0.10] text-[#71717A] transition-colors hover:text-[#D71921]"
+                  >
+                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                      delete
+                    </span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <div
+                    className={`flex shrink-0 flex-col ${
+                      isUtility
+                        ? 'w-14 border-r border-[#2B3129] pr-3 text-right'
+                        : isNiagara
+                          ? 'w-12 text-right'
+                          : 'w-14 items-center'
+                    }`}
+                  >
+                    <span className="font-mono text-mono-xs uppercase text-dark-on-surface-variant">
+                      {formatDay(event.startIso).split(',')[0]}
+                    </span>
+                    <span
+                      className={`font-mono text-title-sm font-bold ${
+                        isUtility
+                          ? 'text-[#A3E635]'
+                          : isNiagara
+                            ? 'text-[#FB923C]'
+                            : 'text-dark-secondary'
+                      }`}
+                    >
+                      {formatTime(event.startIso)}
+                    </span>
+                  </div>
+                  <div className="flex min-w-0 flex-1 flex-col gap-gutter-xs">
+                    <span className="font-body text-body-md text-dark-on-surface">{event.title}</span>
+                    <span
+                      className={`font-mono text-label-sm uppercase ${
+                        isUtility ? 'text-[#EAB308]' : 'text-dark-on-surface-variant'
+                      }`}
+                    >
+                      {formatDay(event.startIso)} · {event.durationMinutes} min
+                      {event.location ? ` · ${event.location}` : ''}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onDelete(event.id)}
+                    aria-label={`Delete ${event.title}`}
+                    className="mt-0.5 text-dark-on-surface-variant hover:text-dark-error"
+                  >
+                    <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                      delete
+                    </span>
+                  </button>
+                </>
+              )}
             </div>
           );
         })}

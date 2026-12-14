@@ -61,6 +61,8 @@ export function ChatCardView({
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'utility';
   const isNiagara =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'niagara';
+  const isNothing =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'nothing';
 
   const submit = () => {
     const value = draft.trim();
@@ -87,7 +89,11 @@ export function ChatCardView({
             <button
               type="button"
               onClick={onOpenConfig}
-              className="glass-btn rounded-sm px-gutter-md py-2.5 font-label text-label-lg font-semibold text-dark-primary"
+              className={
+                isNothing
+                  ? 'rounded-xl border border-[#D71921]/40 bg-[#2A1214] px-4 py-2 font-mono text-label-sm font-bold text-[#D71921] uppercase transition-colors hover:bg-[#D71921]/20'
+                  : 'glass-btn rounded-sm px-gutter-md py-2.5 font-label text-label-lg font-semibold text-dark-primary'
+              }
             >
               Open Configuration
             </button>
@@ -100,7 +106,9 @@ export function ChatCardView({
                   ? '-mx-gutter-md -mt-gutter-md flex items-center gap-gutter-sm border-b border-[#2B3129] bg-[#141713] p-gutter-md'
                   : isNiagara
                     ? 'flex items-center gap-gutter-sm border-b border-white/10 pb-gutter-sm'
-                    : 'flex items-center gap-gutter-sm border-b border-dark-outline-variant/60 pb-gutter-sm'
+                    : isNothing
+                      ? '-mx-gutter-md -mt-gutter-md flex items-center gap-gutter-sm border-b border-dashed border-white/[0.15] bg-[#161618] p-gutter-md'
+                      : 'flex items-center gap-gutter-sm border-b border-dark-outline-variant/60 pb-gutter-sm'
               }
             >
               <button
@@ -111,16 +119,32 @@ export function ChatCardView({
                     ? 'rounded-none border border-[#84CC16] bg-[#252D20] px-4 py-2 font-mono text-label-sm font-bold text-[#A3E635]'
                     : isNiagara
                       ? 'rounded-lg border border-[#86EFAC]/40 bg-[#0F1E16] px-4 py-2 font-body text-body-sm font-medium text-[#86EFAC]'
-                      : 'glass-btn rounded-sm px-gutter-md py-2 font-label text-label-sm font-semibold text-dark-primary'
+                      : isNothing
+                        ? 'w-full rounded-xl bg-[#27272A] border border-white/15 px-4 py-3 flex items-center justify-center gap-2 font-hw text-[12px] text-[#F4F4F0]'
+                        : 'glass-btn rounded-sm px-gutter-md py-2 font-label text-label-sm font-semibold text-dark-primary'
                 }
               >
-                New chat
+                <span
+                  className={
+                    isNothing
+                      ? 'material-symbols-outlined text-[18px] text-[#D71921]'
+                      : 'material-symbols-outlined text-title-sm'
+                  }
+                  aria-hidden="true"
+                >
+                  add_comment
+                </span>
+                <span>New chat</span>
               </button>
             </div>
 
             <div className="no-scrollbar flex flex-1 min-h-0 flex-col gap-gutter-xs overflow-y-auto">
               {sessions.length === 0 && (
-                <p className="py-gutter-lg text-center font-body text-body-sm text-dark-on-surface-variant">
+                <p className={
+                  isNothing
+                    ? 'py-gutter-lg text-center font-hw text-[11px] text-[#A1A1AA] max-w-[240px] leading-relaxed'
+                    : 'py-gutter-lg text-center font-body text-body-sm text-dark-on-surface-variant'
+                }>
                   No chats yet. Tap "New chat" to start a conversation.
                 </p>
               )}
@@ -129,10 +153,18 @@ export function ChatCardView({
                   key={session.id}
                   type="button"
                   onClick={() => onSwitchChat(session.id)}
-                  className="flex items-center justify-between gap-gutter-sm rounded-sm p-gutter-sm text-left transition-colors hover:bg-dark-surface-container-high"
+                  className={
+                    isNothing
+                      ? 'flex items-center justify-between gap-gutter-sm rounded-xl border border-white/[0.10] bg-[#1E1E22] px-3.5 py-3 text-left transition-colors hover:bg-[#27272A]/50'
+                      : 'flex items-center justify-between gap-gutter-sm rounded-sm p-gutter-sm text-left transition-colors hover:bg-dark-surface-container-high'
+                  }
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="font-body text-body-sm text-dark-on-surface truncate">
+                    <p className={
+                      isNothing
+                        ? 'font-hw text-[11px] text-[#F4F4F0] truncate'
+                        : 'font-body text-body-sm text-dark-on-surface truncate'
+                    }>
                       {session.title}
                     </p>
                     <span className="font-mono text-mono-xs uppercase text-dark-on-surface-variant">
@@ -146,7 +178,11 @@ export function ChatCardView({
                       onDeleteChat(session.id);
                     }}
                     aria-label={`Delete ${session.title}`}
-                    className="flex h-6 w-6 items-center justify-center rounded text-dark-on-surface-variant hover:text-dark-error"
+                    className={
+                      isNothing
+                        ? 'flex h-6 w-6 items-center justify-center rounded text-[#D71921]/50 hover:text-[#D71921]'
+                        : 'flex h-6 w-6 items-center justify-center rounded text-dark-on-surface-variant hover:text-dark-error'
+                    }
                   >
                     <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
                       delete
@@ -184,7 +220,11 @@ export function ChatCardView({
           <button
             type="button"
             onClick={onOpenConfig}
-            className="rounded-sm bg-dark-primary-container py-2.5 font-label text-label-lg font-semibold text-dark-on-primary-container"
+            className={
+              isNothing
+                ? 'rounded-xl border border-[#D71921]/40 bg-[#2A1214] px-4 py-2 font-mono text-label-sm font-bold text-[#D71921] uppercase transition-colors hover:bg-[#D71921]/20'
+                : 'rounded-sm bg-dark-primary-container py-2.5 font-label text-label-lg font-semibold text-dark-on-primary-container'
+            }
           >
             Open Configuration
           </button>
@@ -196,11 +236,23 @@ export function ChatCardView({
             className="no-scrollbar flex flex-1 min-h-0 flex-col gap-gutter-sm overflow-y-auto"
           >
             {messages.length === 0 && (
-              <div className="smoked-glass-subcard self-start rounded-sm p-gutter-md">
-                <span className="mb-1 block font-mono text-label-sm uppercase text-dark-primary">
+              <div className={
+                isNothing
+                  ? 'flex flex-col items-start gap-gutter-sm rounded-xl border border-white/[0.15] bg-[#161618] px-gutter-md py-gutter-md self-start'
+                  : 'smoked-glass-subcard self-start rounded-sm p-gutter-md'
+              }>
+                <span className={
+                  isNothing
+                    ? 'mb-1 block font-mono text-label-sm uppercase text-[#D71921]'
+                    : 'mb-1 block font-mono text-label-sm uppercase text-dark-primary'
+                }>
                   ATOM
                 </span>
-                <p className="font-body text-body-sm text-dark-on-surface">
+                <p className={
+                  isNothing
+                    ? 'font-body text-body-sm text-[#F4F4F0]'
+                    : 'font-body text-body-sm text-dark-on-surface'
+                }>
                   Ask me about your checklist, agenda, or anything on your mind. I can add and complete
                   tasks for you.
                 </p>
@@ -213,27 +265,47 @@ export function ChatCardView({
                   key={message.id}
                   className={`max-w-[88%] rounded-sm p-gutter-md ${
                     isUser
-                      ? 'self-end border border-dark-primary/30 bg-dark-primary-container/20'
-                      : 'smoked-glass-subcard self-start'
+                      ? isNothing
+                        ? 'self-end border border-[#D71921]/40 bg-[#2A1214]/40'
+                        : 'self-end border border-dark-primary/30 bg-dark-primary-container/20'
+                      : isNothing
+                        ? 'self-start rounded-xl border border-white/[0.10] bg-[#1E1E22]'
+                        : 'smoked-glass-subcard self-start'
                   }`}
                 >
                   <span
                     className={`mb-1 block font-mono text-label-sm uppercase ${
-                      isUser ? 'text-dark-on-surface-variant' : 'text-dark-primary'
+                      isUser ? 'text-[#D71921]' : 'text-dark-primary'
                     }`}
                   >
                     {isUser ? 'YOU' : 'ATOM'} · {formatClock(message.timestamp)}
                   </span>
-                  <p className="whitespace-pre-wrap font-body text-body-sm text-dark-on-surface">
+                  <p className={
+                    isNothing
+                      ? 'whitespace-pre-wrap font-body text-body-sm text-[#F4F4F0]'
+                      : 'whitespace-pre-wrap font-body text-body-sm text-dark-on-surface'
+                  }>
                     {message.text}
                   </p>
                 </div>
               );
             })}
             {busy && (
-              <div className="smoked-glass-subcard flex items-center gap-gutter-sm self-start rounded-sm px-gutter-md py-gutter-sm">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-dark-tertiary" />
-                <span className="font-mono text-label-sm uppercase text-dark-tertiary">
+              <div className={
+                isNothing
+                  ? 'flex items-center gap-gutter-sm self-start rounded-xl border border-white/[0.10] bg-[#1E1E22] px-gutter-md py-gutter-sm'
+                  : 'smoked-glass-subcard flex items-center gap-gutter-sm self-start rounded-sm px-gutter-md py-gutter-sm'
+              }>
+                <span className={
+                  isNothing
+                    ? 'h-1.5 w-1.5 animate-pulse rounded-full bg-[#D71921]'
+                    : 'h-1.5 w-1.5 animate-pulse rounded-full bg-dark-tertiary'
+                } />
+                <span className={
+                  isNothing
+                    ? 'font-mono text-label-sm uppercase text-[#D71921]'
+                    : 'font-mono text-label-sm uppercase text-dark-tertiary'
+                }>
                   Thinking
                 </span>
               </div>
@@ -241,7 +313,11 @@ export function ChatCardView({
           </div>
 
           <form
-            className="mt-auto flex items-center gap-gutter-sm border-t border-dark-outline-variant/60 pt-gutter-sm"
+            className={
+              isNothing
+                ? 'mt-auto flex items-center gap-2 border-t border-dashed border-white/[0.15] pt-gutter-sm'
+                : 'mt-auto flex items-center gap-gutter-sm border-t border-dark-outline-variant/60 pt-gutter-sm'
+            }
             onSubmit={(event) => {
               event.preventDefault();
               submit();
@@ -251,15 +327,23 @@ export function ChatCardView({
               type="text"
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
-              placeholder={busy ? 'Waiting for ATOM…' : 'Command Atom...'}
+              placeholder={busy ? 'Waiting for ATOM…' : 'Message Atom...'}
               disabled={busy}
-              className="recessed-glass-input flex-1 rounded-sm px-gutter-md py-gutter-sm text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none disabled:opacity-60"
+              className={
+                isNothing
+                  ? 'flex-1 rounded-xl bg-[#0D0D0F] border border-white/15 px-3.5 py-2.5 font-body text-body-sm text-[#F4F4F0] placeholder:text-[#71717A] focus:border-[#D71921] focus:ring-0 disabled:opacity-60'
+                  : 'recessed-glass-input flex-1 rounded-sm px-gutter-md py-gutter-sm text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none disabled:opacity-60'
+              }
             />
             <button
               type="submit"
-              aria-label="Send command"
+              aria-label="Send message"
               disabled={!draft.trim() || busy}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-dark-primary-container text-dark-on-primary-container transition-colors hover:bg-dark-primary disabled:opacity-40"
+              className={
+                isNothing
+                  ? 'w-11 h-11 shrink-0 rounded-xl bg-[#D71921] text-white flex items-center justify-center transition-colors hover:bg-[#D71921]/90 disabled:opacity-50'
+                  : 'flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-dark-primary-container text-dark-on-primary-container transition-colors hover:bg-dark-primary disabled:opacity-40'
+              }
             >
               <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
                 send
@@ -271,7 +355,11 @@ export function ChatCardView({
             <button
               type="button"
               onClick={onClear}
-              className="self-end font-mono text-label-sm uppercase text-dark-on-surface-variant hover:text-dark-error"
+              className={
+                isNothing
+                  ? 'self-end font-mono text-label-sm uppercase text-[#D71921] hover:text-[#D71921]/70'
+                  : 'self-end font-mono text-label-sm uppercase text-dark-on-surface-variant hover:text-dark-error'
+              }
             >
               Clear chat
             </button>

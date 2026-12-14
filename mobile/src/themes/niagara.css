@@ -1,0 +1,30 @@
+[data-theme='niagara'] section.card-expand-anim .smoked-glass-subcard {
+  background: transparent;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  border-radius: 0 !important;
+  border-bottom: var(--atom-subcard-border);
+}
+
+[data-theme='niagara'] section.card-expand-anim .recessed-glass-input {
+  background-color: transparent !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding-left: 0 !important;
+}
+
+[data-theme='niagara'] form button[type='submit'] {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #86efac !important;
+}
+
+[data-theme='niagara'] form > div:first-child {
+  flex-direction: row-reverse;
+}

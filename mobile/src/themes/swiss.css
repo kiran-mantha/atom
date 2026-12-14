@@ -1,0 +1,10 @@
+[data-theme='swiss'] .smoked-glass-panel,
+[data-theme='swiss'] .smoked-glass-subcard,
+[data-theme='swiss'] .recessed-glass-input,
+[data-theme='swiss'] .glass-btn,
+[data-theme='swiss'] .tray-glass-idle,
+[data-theme='swiss'] .tray-glass-active,
+[data-theme='swiss'] .atom-nav-dock {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}

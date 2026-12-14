@@ -292,6 +292,13 @@ export function deleteDocNote(data: AppData, id: string): AppData {
   };
 }
 
+export function deleteNote(data: AppData, id: string): AppData {
+  return {
+    ...data,
+    notes: data.notes.filter((note) => note.id !== id)
+  };
+}
+
 export function rememberNote(data: AppData, text: string, dateYmd?: string): AppData {
   const trimmed = text.trim();
   if (!trimmed) return data;

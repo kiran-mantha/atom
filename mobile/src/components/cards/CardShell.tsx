@@ -70,22 +70,22 @@ export function CardShell({ icon, tone = 'primary', title, subtitle, onClose, ch
   if (theme.id === 'nothing') {
     return (
       <section className="card-expand-anim flex min-h-0 flex-1 flex-col gap-gutter-sm">
-        <header className="flex items-center justify-between gap-gutter-sm rounded-lg bg-[#F4F4F0] p-gutter-md text-[#0D0D0F]">
+        <header className="flex items-center justify-between gap-gutter-sm rounded-2xl bg-[#F4F4F0] p-gutter-md text-[#0D0D0F]">
           <div>
             <span className="block font-mono text-[11px] uppercase tracking-widest text-[#52525B]">
               MODULE // {subtitle}
             </span>
-            <h2 className="font-headline text-headline-lg uppercase tracking-wide text-[#0D0D0F]">
+            <h2 className="font-headline text-display-lg-mobile uppercase tracking-wide text-[#0D0D0F]">
               {title}
             </h2>
           </div>
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0D0D0F] text-[#F4F4F0]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0D0D0F] text-[#F4F4F0]">
             <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
               {icon}
             </span>
           </div>
         </header>
-        <div className="flex min-h-0 flex-1 flex-col gap-gutter-sm rounded-lg border border-dashed border-white/20 bg-[#161618] p-gutter-md">
+        <div className="flex min-h-0 flex-1 flex-col gap-3 rounded-2xl border border-dashed border-white/[0.15] bg-[#111114] p-3.5">
           {children}
         </div>
       </section>
