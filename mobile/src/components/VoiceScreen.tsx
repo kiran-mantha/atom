@@ -579,7 +579,22 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
     >
       {/* Theme-matched Top Header */}
       <header className="safe-top">
-        {theme.id === 'nothing' ? (
+        {theme.id === 'eink' ? (
+          <div className="flex items-center justify-between rounded-xl border border-[#D6CFC2] bg-[#EFE9DC] px-4 py-2.5">
+            <div className="flex items-center gap-2.5">
+              <span className="h-2 w-2 rounded-full bg-[#57534E]" />
+              <span className="font-headline text-headline-md text-[#1C1917]">Voice Mode</span>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <span className="rounded-full border border-[#C6BEB0] bg-[#F5F1E8] px-2.5 py-0.5 font-mono text-mono-xs uppercase text-[#57534E]">
+                {state.label}
+              </span>
+              <span className="font-mono text-mono-xs tabular-nums text-[#57534E]">
+                {mm}:{ss}
+              </span>
+            </div>
+          </div>
+        ) : theme.id === 'nothing' ? (
           <div className="flex items-center justify-between rounded-2xl bg-[#F4F4F0] px-gutter-md py-3 text-[#0D0D0F]">
             <div>
               <span className="block font-mono text-[10px] uppercase tracking-widest text-[#52525B]">
@@ -684,7 +699,7 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
             : isNothing
               ? 'flex-1 rounded-2xl border border-dashed border-white/[0.15] bg-[#111114] p-4'
               : theme.id === 'eink'
-                ? 'py-2'
+                ? 'flex-1 gap-gutter-lg'
                 : 'smoked-glass-panel rounded-lg py-2'
         }`}
       >
@@ -699,11 +714,9 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
         className={
           isNothing
             ? 'flex max-h-[22vh] min-h-0 flex-col justify-center overflow-y-auto rounded-2xl border border-dashed border-white/[0.15] bg-[#161618] px-gutter-md py-4 text-center'
-            : `flex min-h-0 flex-1 flex-col justify-end p-gutter-md ${
-                theme.id === 'eink'
-                  ? 'border-t border-dark-outline-variant/60'
-                  : 'smoked-glass-panel rounded-lg'
-              }`
+            : theme.id === 'eink'
+              ? 'flex max-h-[22vh] min-h-0 flex-col justify-center overflow-y-auto px-gutter-md py-2 text-center'
+              : 'smoked-glass-panel flex min-h-0 flex-1 flex-col justify-end rounded-lg p-gutter-md'
         }
       >
         {transcriptList}

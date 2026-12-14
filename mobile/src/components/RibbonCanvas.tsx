@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { getTheme, type ThemeId } from '../lib/themes';
 
-type VizMode = 'ribbon' | 'bars' | 'ink-wave' | 'oscilloscope' | 'dot-matrix';
+type VizMode = 'ribbon' | 'bars' | 'ink-wave' | 'ink-ripples' | 'oscilloscope' | 'dot-matrix';
 
 function getVizMode(themeId: ThemeId): VizMode {
   switch (themeId) {
@@ -19,6 +19,8 @@ function getVizMode(themeId: ThemeId): VizMode {
     case 'brutalist':
     case 'swiss':
       return 'oscilloscope';
+    case 'eink':
+      return 'ink-ripples';
     default:
       return 'ink-wave';
   }
@@ -293,6 +295,25 @@ export function RibbonCanvas({
         ctx.strokeStyle = primary;
         ctx.lineWidth = theme.id === 'brutalist' ? 3 : 2.2;
         ctx.stroke();
+      } else if (viz === 'ink-ripples') {
+        // Concentric ink-wash ripples for E-Ink Paper (themes/04/voice.html)
+        const cx = width / 2;
+        const cy = height / 2;
+        const maxR = Math.min(width, height) * 0.42;
+        for (let i = 0; i < 4; i++) {
+          const p = (time * 0.25 + i * 0.25) % 1;
+          const r = 18 + p * maxR;
+          ctx.strokeStyle =
+            i === 0 ? `rgba(184, 80, 50, ${1 - p})` : `rgba(28, 25, 23, ${(1 - p) * 0.45})`;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#1C1917';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+        ctx.fill();
       } else {
         // ink-wave: calm harmonic curves for Niagara, E-Ink, Editorial, Botanical, Kyoto, Material
         const curves = [

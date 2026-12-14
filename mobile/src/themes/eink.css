@@ -6,3 +6,9 @@
   border-radius: 0 !important;
   border-bottom: var(--atom-subcard-border);
 }
+
+[data-theme='eink'] section.card-expand-anim .eink-agenda-card {
+  background: #FAF7F0;
+  border: 1px solid #DFD8CA;
+  border-radius: 6px !important;
+}

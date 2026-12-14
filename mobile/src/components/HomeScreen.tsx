@@ -185,7 +185,7 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig, voiceMinimized = fa
               <span className="h-3 w-3 shrink-0 rounded-full bg-[#FF5500]" />
             ) : theme.id === 'swiss' ? (
               <span className="inline-block h-4 w-4 shrink-0 bg-[#DC2626]" />
-            ) : (
+            ) : theme.id === 'eink' ? null : (
               <img
                 src="/atom.svg"
                 alt="ATOM logo"

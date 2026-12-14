@@ -261,7 +261,7 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                         ? 'px-gutter-md py-3.5'
                         : isNiagara
                           ? 'py-4'
-                          : 'smoked-glass-subcard rounded-sm p-gutter-md'
+                          : 'smoked-glass-subcard eink-agenda-card rounded-sm p-gutter-md'
                     }`
               } ${isPast ? 'opacity-55' : ''}`}
             >
