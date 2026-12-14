@@ -41,6 +41,8 @@ export function ChecklistCardView({
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'nothing';
   const isSpatial =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'spatial';
+  const isTerminal =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'terminal';
   const cycleTag = () => {
     const idx = TAGS.findIndex((t) => t.value === tag);
     setTag(TAGS[(idx + 1) % TAGS.length].value);
@@ -85,50 +87,74 @@ export function ChecklistCardView({
           submit();
         }}
       >
-        <div
-          className={
-            isNothing
-              ? 'flex items-center gap-2'
-              : `flex items-center gap-gutter-sm ${
-                  isUtility ? '-mx-gutter-md -mt-gutter-md border-b border-[#2B3129] bg-[#141713] p-gutter-md' : ''
-                }`
-          }
-        >
-          <input
-            type="text"
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            placeholder="Add task..."
-            maxLength={120}
+        {isTerminal ? (
+          <div className="flex items-center gap-2 border border-[#10B981]/35 bg-[#030604] px-2.5 py-1.5">
+            <span className="font-mono text-body-sm text-[#34D399]" aria-hidden="true">
+              &gt;
+            </span>
+            <input
+              type="text"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder={`add_task --tag=${tag} ...`}
+              maxLength={120}
+              className="flex-1 border-0 bg-transparent p-0 font-mono text-body-sm text-[#A7F3D0] placeholder:text-[#065F46] focus:outline-none"
+            />
+            <button
+              type="submit"
+              aria-label="Add task"
+              disabled={!draft.trim()}
+              className="shrink-0 font-mono text-[11px] font-bold text-[#34D399] disabled:opacity-40"
+            >
+              [ENTER]
+            </button>
+          </div>
+        ) : (
+          <div
             className={
-              isUtility
-                ? 'flex-1 rounded-none border border-[#384036] bg-[#0D0F0C] px-3 py-2 text-body-sm text-white placeholder:text-[#6B7266] focus:border-[#84CC16] focus:outline-none'
-                : isNothing
-                  ? 'flex-1 rounded-xl border border-white/[0.15] bg-[#0D0D0F] px-3.5 py-2.5 font-body text-body-sm text-[#F4F4F0] placeholder:text-[#71717A] focus:border-[#D71921] focus:outline-none'
-                  : 'recessed-glass-input flex-1 rounded-sm px-gutter-md py-gutter-sm text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none'
-            }
-          />
-          <button
-            type="submit"
-            aria-label="Add task"
-            disabled={!draft.trim()}
-            className={
-              isUtility
-                ? 'shrink-0 rounded-none bg-[#65A30D] px-4 py-2 font-label text-label-lg font-bold text-[#0A0E08] disabled:opacity-40'
-                : isNothing
-                  ? 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/[0.15] bg-[#27272A] text-[#F4F4F0] disabled:opacity-40'
-                  : 'flex h-10 shrink-0 items-center justify-center rounded-sm bg-dark-primary-container px-3.5 font-mono text-label-sm font-bold text-dark-on-primary-container transition-colors hover:bg-dark-primary disabled:opacity-40'
+              isNothing
+                ? 'flex items-center gap-2'
+                : `flex items-center gap-gutter-sm ${
+                    isUtility ? '-mx-gutter-md -mt-gutter-md border-b border-[#2B3129] bg-[#141713] p-gutter-md' : ''
+                  }`
             }
           >
-            {isUtility ? (
-              'Add'
-            ) : (
-              <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
-                add
-              </span>
-            )}
-          </button>
-        </div>
+            <input
+              type="text"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder="Add task..."
+              maxLength={120}
+              className={
+                isUtility
+                  ? 'flex-1 rounded-none border border-[#384036] bg-[#0D0F0C] px-3 py-2 text-body-sm text-white placeholder:text-[#6B7266] focus:border-[#84CC16] focus:outline-none'
+                  : isNothing
+                    ? 'flex-1 rounded-xl border border-white/[0.15] bg-[#0D0D0F] px-3.5 py-2.5 font-body text-body-sm text-[#F4F4F0] placeholder:text-[#71717A] focus:border-[#D71921] focus:outline-none'
+                    : 'recessed-glass-input flex-1 rounded-sm px-gutter-md py-gutter-sm text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none'
+              }
+            />
+            <button
+              type="submit"
+              aria-label="Add task"
+              disabled={!draft.trim()}
+              className={
+                isUtility
+                  ? 'shrink-0 rounded-none bg-[#65A30D] px-4 py-2 font-label text-label-lg font-bold text-[#0A0E08] disabled:opacity-40'
+                  : isNothing
+                    ? 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/[0.15] bg-[#27272A] text-[#F4F4F0] disabled:opacity-40'
+                    : 'flex h-10 shrink-0 items-center justify-center rounded-sm bg-dark-primary-container px-3.5 font-mono text-label-sm font-bold text-dark-on-primary-container transition-colors hover:bg-dark-primary disabled:opacity-40'
+              }
+            >
+              {isUtility ? (
+                'Add'
+              ) : (
+                <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                  add
+                </span>
+              )}
+            </button>
+          </div>
+        )}
         {isUtility ? (
           <div className="-mx-gutter-md grid grid-cols-3 border-b border-[#2B3129] bg-[#181B17]">
             {TAGS.map((option) => (
@@ -165,7 +191,24 @@ export function ChecklistCardView({
               ))}
             </div>
           </div>
-        ) : isSpatial ? null : (
+        ) : isSpatial ? null : isTerminal ? (
+          <div className="flex items-center gap-2">
+            {TAGS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => setTag(option.value)}
+                className={`border px-2.5 py-1 font-mono text-[11px] uppercase transition-colors ${
+                  tag === option.value
+                    ? 'border-[#34D399] bg-[#34D399] font-bold text-[#042F21]'
+                    : 'border-[#10B981]/35 bg-[#030604] text-[#34D399] hover:border-[#34D399]'
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        ) : (
           <div className="flex items-center gap-1">
             {TAGS.map((option) => (
               <button
@@ -207,43 +250,58 @@ export function ChecklistCardView({
             className={
               isNothing
                 ? 'flex items-start gap-3 rounded-xl border border-dashed border-white/[0.15] bg-[#161618] p-3.5'
-                : `flex items-start gap-gutter-sm ${
-                    isUtility
-                      ? 'px-gutter-md py-3'
-                      : 'smoked-glass-subcard rounded-sm p-gutter-md'
-                  }`
+                : isTerminal
+                  ? 'flex items-start gap-2.5 border border-[#10B981]/20 bg-[#09130C] p-2.5'
+                  : `flex items-start gap-gutter-sm ${
+                      isUtility
+                        ? 'px-gutter-md py-3'
+                        : 'smoked-glass-subcard rounded-sm p-gutter-md'
+                    }`
             }
           >
-            <button
-              type="button"
-              role="checkbox"
-              aria-checked={item.completed}
-              aria-label={item.completed ? `Reopen ${item.title}` : `Complete ${item.title}`}
-              onClick={() => onToggle(item.id, !item.completed)}
-              className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center border transition-colors ${
-                isUtility ? 'rounded-none' : isNothing || isNiagara ? 'rounded-full' : 'rounded'
-              } ${
-                item.completed
-                  ? isUtility
-                    ? 'border-[#84CC16] bg-[#84CC16] text-[#0A0E08]'
-                    : isNothing
-                      ? 'border-[#F4F4F0] bg-[#F4F4F0] text-[#0D0D0F]'
-                      : isNiagara
-                        ? 'border-[#86EFAC] bg-[#86EFAC] text-[#052E16]'
-                        : 'border-dark-primary-container bg-dark-primary-container text-dark-on-primary-container'
-                  : isUtility
-                    ? 'border-[#525D4F] bg-[#0D0F0C] text-transparent'
-                    : isNothing
-                      ? 'border-white/40 bg-transparent text-transparent'
-                      : isNiagara
-                        ? 'border-white/30 bg-transparent text-transparent'
-                        : 'border-dark-outline bg-transparent text-transparent'
-              }`}
-            >
-              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                check
-              </span>
-            </button>
+            {isTerminal ? (
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={item.completed}
+                aria-label={item.completed ? `Reopen ${item.title}` : `Complete ${item.title}`}
+                onClick={() => onToggle(item.id, !item.completed)}
+                className="mt-0.5 shrink-0 font-mono text-body-sm text-[#34D399]"
+              >
+                {item.completed ? '[x]' : '[ ]'}
+              </button>
+            ) : (
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={item.completed}
+                aria-label={item.completed ? `Reopen ${item.title}` : `Complete ${item.title}`}
+                onClick={() => onToggle(item.id, !item.completed)}
+                className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center border transition-colors ${
+                  isUtility ? 'rounded-none' : isNothing || isNiagara ? 'rounded-full' : 'rounded'
+                } ${
+                  item.completed
+                    ? isUtility
+                      ? 'border-[#84CC16] bg-[#84CC16] text-[#0A0E08]'
+                      : isNothing
+                        ? 'border-[#F4F4F0] bg-[#F4F4F0] text-[#0D0D0F]'
+                        : isNiagara
+                          ? 'border-[#86EFAC] bg-[#86EFAC] text-[#052E16]'
+                          : 'border-dark-primary-container bg-dark-primary-container text-dark-on-primary-container'
+                    : isUtility
+                      ? 'border-[#525D4F] bg-[#0D0F0C] text-transparent'
+                      : isNothing
+                        ? 'border-white/40 bg-transparent text-transparent'
+                        : isNiagara
+                          ? 'border-white/30 bg-transparent text-transparent'
+                          : 'border-dark-outline bg-transparent text-transparent'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                  check
+                </span>
+              </button>
+            )}
             <div className="flex min-w-0 flex-1 flex-col gap-gutter-xs">
               <span
                 className={
@@ -251,9 +309,13 @@ export function ChecklistCardView({
                     ? `font-body text-body-sm ${
                         item.completed ? 'text-[#71717A] line-through' : 'text-[#F4F4F0]'
                       }`
-                    : `font-body text-body-md text-dark-on-surface ${
-                        item.completed ? 'line-through opacity-50' : ''
-                      }`
+                    : isTerminal
+                      ? `font-mono text-body-sm text-[#D1FAE5] ${
+                          item.completed ? 'line-through opacity-50' : ''
+                        }`
+                      : `font-body text-body-md text-dark-on-surface ${
+                          item.completed ? 'line-through opacity-50' : ''
+                        }`
                 }
               >
                 {item.title}
@@ -262,10 +324,14 @@ export function ChecklistCardView({
                 className={
                   isNothing
                     ? 'font-mono text-[10px] uppercase text-[#D71921]'
-                    : `font-mono text-label-sm uppercase ${TAG_TEXT[item.tag]}`
+                    : isTerminal
+                      ? `font-mono text-[10px] ${
+                          item.tag === 'work' ? 'text-[#FBBF24]' : 'text-[#34D399]'
+                        }`
+                      : `font-mono text-label-sm uppercase ${TAG_TEXT[item.tag]}`
                 }
               >
-                {item.tag}
+                {isTerminal ? `--tag=${item.tag.toUpperCase()}` : item.tag}
               </span>
             </div>
             <button

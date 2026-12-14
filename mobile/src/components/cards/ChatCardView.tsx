@@ -67,6 +67,8 @@ export function ChatCardView({
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'brutalist';
   const isSpatial =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'spatial';
+  const isTerminal =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'terminal';
 
   const submit = () => {
     const value = draft.trim();
@@ -121,39 +123,49 @@ export function ChatCardView({
             {!isSpatial && (
               <div
                 className={
-                  isUtility
-                    ? '-mx-gutter-md -mt-gutter-md flex items-center gap-gutter-sm border-b border-[#2B3129] bg-[#141713] p-gutter-md'
-                    : isNiagara
-                      ? 'flex items-center gap-gutter-sm border-b border-white/10 pb-gutter-sm'
-                      : isNothing
-                        ? '-mx-gutter-md -mt-gutter-md flex items-center gap-gutter-sm border-b border-dashed border-white/[0.15] bg-[#161618] p-gutter-md'
-                        : 'flex items-center gap-gutter-sm border-b border-dark-outline-variant/60 pb-gutter-sm'
+                  isTerminal
+                    ? 'flex items-center'
+                    : isUtility
+                      ? '-mx-gutter-md -mt-gutter-md flex items-center gap-gutter-sm border-b border-[#2B3129] bg-[#141713] p-gutter-md'
+                      : isNiagara
+                        ? 'flex items-center gap-gutter-sm border-b border-white/10 pb-gutter-sm'
+                        : isNothing
+                          ? '-mx-gutter-md -mt-gutter-md flex items-center gap-gutter-sm border-b border-dashed border-white/[0.15] bg-[#161618] p-gutter-md'
+                          : 'flex items-center gap-gutter-sm border-b border-dark-outline-variant/60 pb-gutter-sm'
                 }
               >
                 <button
                   type="button"
                   onClick={onNewChat}
                   className={
-                    isUtility
-                      ? 'rounded-none border border-[#84CC16] bg-[#252D20] px-4 py-2 font-mono text-label-sm font-bold text-[#A3E635]'
-                      : isNiagara
-                        ? 'rounded-lg border border-[#86EFAC]/40 bg-[#0F1E16] px-4 py-2 font-body text-body-sm font-medium text-[#86EFAC]'
-                        : isNothing
-                          ? 'w-full rounded-xl bg-[#27272A] border border-white/15 px-4 py-3 flex items-center justify-center gap-2 font-hw text-[12px] text-[#F4F4F0]'
-                          : 'glass-btn rounded-sm px-gutter-md py-2 font-label text-label-sm font-semibold text-dark-primary'
+                    isTerminal
+                      ? 'bg-[#34D399] px-3 py-1.5 font-mono text-[11px] font-bold text-[#042F21] transition-opacity hover:opacity-90'
+                      : isUtility
+                        ? 'rounded-none border border-[#84CC16] bg-[#252D20] px-4 py-2 font-mono text-label-sm font-bold text-[#A3E635]'
+                        : isNiagara
+                          ? 'rounded-lg border border-[#86EFAC]/40 bg-[#0F1E16] px-4 py-2 font-body text-body-sm font-medium text-[#86EFAC]'
+                          : isNothing
+                            ? 'w-full rounded-xl bg-[#27272A] border border-white/15 px-4 py-3 flex items-center justify-center gap-2 font-hw text-[12px] text-[#F4F4F0]'
+                            : 'glass-btn rounded-sm px-gutter-md py-2 font-label text-label-sm font-semibold text-dark-primary'
                   }
                 >
-                  <span
-                    className={
-                      isNothing
-                        ? 'material-symbols-outlined text-[18px] text-[#D71921]'
-                        : 'material-symbols-outlined text-title-sm'
-                    }
-                    aria-hidden="true"
-                  >
-                    {isBrutalist ? 'add' : 'add_comment'}
-                  </span>
-                  <span>New chat</span>
+                  {isTerminal ? (
+                    '+ NEW_SESSION'
+                  ) : (
+                    <>
+                      <span
+                        className={
+                          isNothing
+                            ? 'material-symbols-outlined text-[18px] text-[#D71921]'
+                            : 'material-symbols-outlined text-title-sm'
+                        }
+                        aria-hidden="true"
+                      >
+                        {isBrutalist ? 'add' : 'add_comment'}
+                      </span>
+                      <span>New chat</span>
+                    </>
+                  )}
                 </button>
               </div>
             )}
@@ -186,6 +198,15 @@ export function ChatCardView({
                     </div>
                     <p className="max-w-[240px] font-body text-body-sm text-[#C4B5FD]">
                       No chats yet. Tap "New chat" to start a conversation.
+                    </p>
+                  </div>
+                ) : isTerminal ? (
+                  <div className="flex flex-1 flex-col items-center justify-center gap-2 border border-dashed border-[#10B981]/25 bg-[#030604] px-4 text-center">
+                    <span className="font-mono text-title-sm font-bold text-[#34D399]">
+                      [NO_ACTIVE_THREAD]
+                    </span>
+                    <p className="max-w-[260px] font-mono text-[11px] text-[#34D399]/80">
+                      Tap + NEW_SESSION or enter a prompt below to start.
                     </p>
                   </div>
                 ) : (
@@ -263,7 +284,11 @@ export function ChatCardView({
           type="button"
           onClick={() => onSwitchChat(null)}
           aria-label="Back to all chats"
-          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-dark-outline-variant/60 px-2.5 py-1 font-mono text-label-sm text-dark-on-surface-variant transition-colors hover:text-dark-on-surface"
+          className={
+            isTerminal
+              ? 'inline-flex shrink-0 items-center gap-1 border border-[#10B981]/40 bg-[#030604] px-2 py-0.5 font-mono text-[11px] uppercase text-[#34D399] transition-colors hover:border-[#34D399]'
+              : 'inline-flex shrink-0 items-center gap-1 rounded-full border border-dark-outline-variant/60 px-2.5 py-1 font-mono text-label-sm text-dark-on-surface-variant transition-colors hover:text-dark-on-surface'
+          }
         >
           <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
             arrow_back
@@ -376,25 +401,42 @@ export function ChatCardView({
 
           <form
             className={
-              isNothing
-                ? 'mt-auto flex items-center gap-2 border-t border-dashed border-white/[0.15] pt-gutter-sm'
-                : 'mt-auto flex items-center gap-gutter-sm border-t border-dark-outline-variant/60 pt-gutter-sm'
+              isTerminal
+                ? 'mt-auto flex items-center gap-2 border border-[#10B981]/35 bg-[#030604] px-2.5 py-1.5'
+                : isNothing
+                  ? 'mt-auto flex items-center gap-2 border-t border-dashed border-white/[0.15] pt-gutter-sm'
+                  : 'mt-auto flex items-center gap-gutter-sm border-t border-dark-outline-variant/60 pt-gutter-sm'
             }
             onSubmit={(event) => {
               event.preventDefault();
               submit();
             }}
           >
+            {isTerminal && (
+              <span className="font-mono text-body-sm text-[#34D399]" aria-hidden="true">
+                &gt;
+              </span>
+            )}
             <input
               type="text"
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
-              placeholder={busy ? 'Waiting for ATOM…' : 'Message Atom...'}
+              placeholder={
+                isTerminal
+                  ? busy
+                    ? 'awaiting_response ...'
+                    : 'prompt --model=flash ...'
+                  : busy
+                    ? 'Waiting for ATOM…'
+                    : 'Message Atom...'
+              }
               disabled={busy}
               className={
-                isNothing
-                  ? 'flex-1 rounded-xl bg-[#0D0D0F] border border-white/15 px-3.5 py-2.5 font-body text-body-sm text-[#F4F4F0] placeholder:text-[#71717A] focus:border-[#D71921] focus:ring-0 disabled:opacity-60'
-                  : 'recessed-glass-input flex-1 rounded-sm px-gutter-md py-gutter-sm text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none disabled:opacity-60'
+                isTerminal
+                  ? 'flex-1 border-0 bg-transparent p-0 font-mono text-body-sm text-[#A7F3D0] placeholder:text-[#065F46] focus:outline-none disabled:opacity-60'
+                  : isNothing
+                    ? 'flex-1 rounded-xl bg-[#0D0D0F] border border-white/15 px-3.5 py-2.5 font-body text-body-sm text-[#F4F4F0] placeholder:text-[#71717A] focus:border-[#D71921] focus:ring-0 disabled:opacity-60'
+                    : 'recessed-glass-input flex-1 rounded-sm px-gutter-md py-gutter-sm text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none disabled:opacity-60'
               }
             />
             <button
@@ -402,14 +444,20 @@ export function ChatCardView({
               aria-label="Send message"
               disabled={!draft.trim() || busy}
               className={
-                isNothing
-                  ? 'w-11 h-11 shrink-0 rounded-xl bg-[#D71921] text-white flex items-center justify-center transition-colors hover:bg-[#D71921]/90 disabled:opacity-50'
-                  : 'flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-dark-primary-container text-dark-on-primary-container transition-colors hover:bg-dark-primary disabled:opacity-40'
+                isTerminal
+                  ? 'shrink-0 font-mono text-[11px] font-bold text-[#34D399] disabled:opacity-40'
+                  : isNothing
+                    ? 'w-11 h-11 shrink-0 rounded-xl bg-[#D71921] text-white flex items-center justify-center transition-colors hover:bg-[#D71921]/90 disabled:opacity-50'
+                    : 'flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-dark-primary-container text-dark-on-primary-container transition-colors hover:bg-dark-primary disabled:opacity-40'
               }
             >
-              <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
-                send
-              </span>
+              {isTerminal ? (
+                '[SEND]'
+              ) : (
+                <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                  send
+                </span>
+              )}
             </button>
           </form>
 

@@ -73,6 +73,8 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'niagara';
   const isSpatial =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'spatial';
+  const isTerminal =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'terminal';
 
   const shiftMonth = (delta: number) => {
     setCalMonth(({ year, month }) => {
@@ -103,7 +105,11 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
       icon="history"
       tone="secondary"
       title="Logs"
-      subtitle={`${visibleLogs.length} Entr${visibleLogs.length === 1 ? 'y' : 'ies'} · ${selectedDate === todayIso ? 'Today' : selectedDate === yesterdayIso ? 'Yesterday' : selectedDate}`}
+      subtitle={
+        isTerminal
+          ? `${visibleLogs.length}_${selectedDate === todayIso ? 'TODAY' : selectedDate === yesterdayIso ? 'YESTERDAY' : selectedDate}`
+          : `${visibleLogs.length} Entr${visibleLogs.length === 1 ? 'y' : 'ies'} · ${selectedDate === todayIso ? 'Today' : selectedDate === yesterdayIso ? 'Yesterday' : selectedDate}`
+      }
       headerRight={
         isSpatial ? (
           <button
@@ -152,7 +158,13 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                             ? 'bg-[#25160B] border-[#FB923C]/50 text-[#FB923C]'
                             : 'bg-[#0E1318] border-white/10 text-[#94A3B8]'
                         }`
-                      : isSpatial
+                      : isTerminal
+                        ? `border px-2.5 py-1 font-mono text-[11px] uppercase transition-colors ${
+                            active
+                              ? 'border-[#34D399] bg-[#34D399] font-bold text-[#042F21]'
+                              : 'border-[#10B981]/35 bg-[#030604] text-[#34D399] hover:border-[#34D399]'
+                          }`
+                        : isSpatial
                         ? `rounded-full px-3 py-1 font-mono text-mono-xs border transition-colors ${
                             active
                               ? 'bg-[#C084FC]/25 border-[#C084FC]/50 text-[#E9D5FF]'
@@ -178,25 +190,29 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
             aria-label="Choose log date"
             aria-expanded={calendarOpen}
             className={
-              isUtility
-                ? `flex items-center gap-1.5 border px-2.5 py-1 font-mono text-mono-xs transition-colors ${
-                    calendarOpen
-                      ? 'bg-[#252D20] border-[#84CC16] text-[#A3E635]'
-                      : 'bg-[#1B1F1A] border-[#333A31] text-[#A3B19B]'
-                  }`
-                : `flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-mono-xs transition-colors ${
-                    calendarOpen
-                      ? 'bg-dark-primary-container/25 text-dark-primary border border-dark-primary/40'
-                      : 'bg-dark-surface-container-low text-dark-on-surface-variant border border-dark-outline-variant/50'
-                  }`
+              isTerminal
+                ? 'font-mono text-[11px] text-[#FBBF24]'
+                : isUtility
+                  ? `flex items-center gap-1.5 border px-2.5 py-1 font-mono text-mono-xs transition-colors ${
+                      calendarOpen
+                        ? 'bg-[#252D20] border-[#84CC16] text-[#A3E635]'
+                        : 'bg-[#1B1F1A] border-[#333A31] text-[#A3B19B]'
+                    }`
+                  : `flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-mono-xs transition-colors ${
+                      calendarOpen
+                        ? 'bg-dark-primary-container/25 text-dark-primary border border-dark-primary/40'
+                        : 'bg-dark-surface-container-low text-dark-on-surface-variant border border-dark-outline-variant/50'
+                    }`
             }
           >
-            <span
-              className={`material-symbols-outlined text-[15px] ${isUtility ? 'text-[#84CC16]' : ''}`}
-              aria-hidden="true"
-            >
-              calendar_month
-            </span>
+            {!isTerminal && (
+              <span
+                className={`material-symbols-outlined text-[15px] ${isUtility ? 'text-[#84CC16]' : ''}`}
+                aria-hidden="true"
+              >
+                calendar_month
+              </span>
+            )}
             <span>{selectedDate}</span>
           </button>
         )}
@@ -270,27 +286,40 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
       {/* Direct log input (defaults to Today) */}
       <form
         className={`flex items-center gap-gutter-sm ${
-          isUtility
-            ? '-mx-gutter-md border-b border-[#2B3129] bg-[#141713] p-gutter-md'
-            : isNiagara
-              ? 'flex-row-reverse'
-              : ''
+          isTerminal
+            ? 'border border-[#10B981]/35 bg-[#030604] px-2.5 py-1.5'
+            : isUtility
+              ? '-mx-gutter-md border-b border-[#2B3129] bg-[#141713] p-gutter-md'
+              : isNiagara
+                ? 'flex-row-reverse'
+                : ''
         }`}
         onSubmit={(event) => {
           event.preventDefault();
           submit();
         }}
       >
+        {isTerminal && (
+          <span className="font-mono text-body-sm text-[#34D399]" aria-hidden="true">
+            &gt;
+          </span>
+        )}
         <input
           type="text"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
-          placeholder={`Add log for ${selectedDate === todayIso ? 'today' : selectedDate}…`}
+          placeholder={
+            isTerminal
+              ? 'log --append ...'
+              : `Add log for ${selectedDate === todayIso ? 'today' : selectedDate}…`
+          }
           maxLength={300}
           className={
-            isUtility
-              ? 'flex-1 rounded-none border border-[#384036] bg-[#0D0F0C] px-3 py-2 text-body-sm text-white placeholder:text-[#6B7266] focus:border-[#84CC16] focus:outline-none'
-              : 'recessed-glass-input flex-1 rounded-sm px-gutter-md py-gutter-sm text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none'
+            isTerminal
+              ? 'flex-1 border-0 bg-transparent p-0 font-mono text-body-sm text-[#A7F3D0] placeholder:text-[#065F46] focus:outline-none'
+              : isUtility
+                ? 'flex-1 rounded-none border border-[#384036] bg-[#0D0F0C] px-3 py-2 text-body-sm text-white placeholder:text-[#6B7266] focus:border-[#84CC16] focus:outline-none'
+                : 'recessed-glass-input flex-1 rounded-sm px-gutter-md py-gutter-sm text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none'
           }
         />
         <button
@@ -298,14 +327,20 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
           aria-label="Add log entry"
           disabled={!draft.trim()}
           className={
-            isUtility
-              ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-none border border-[#84CC16] bg-[#252D20] font-mono text-[18px] font-bold text-[#A3E635] disabled:opacity-40'
-              : 'flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-dark-secondary/25 text-dark-secondary transition-colors hover:bg-dark-secondary/40 disabled:opacity-40'
+            isTerminal
+              ? 'shrink-0 font-mono text-[11px] font-bold text-[#34D399] disabled:opacity-40'
+              : isUtility
+                ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-none border border-[#84CC16] bg-[#252D20] font-mono text-[18px] font-bold text-[#A3E635] disabled:opacity-40'
+                : 'flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-dark-secondary/25 text-dark-secondary transition-colors hover:bg-dark-secondary/40 disabled:opacity-40'
           }
         >
-          <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
-            add
-          </span>
+          {isTerminal ? (
+            '[ENTER]'
+          ) : (
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              add
+            </span>
+          )}
         </button>
       </form>
 
@@ -319,35 +354,53 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
             No log entries for {selectedDate === todayIso ? 'today' : selectedDate}.
           </p>
         )}
-        {visibleLogs.map((entry) => (
+        {visibleLogs.map((entry, idx) => (
           <div
             key={entry.id}
             className={`flex items-start gap-gutter-sm ${
-              isUtility
-                ? 'px-gutter-md py-3.5'
-                : 'smoked-glass-subcard rounded-sm p-gutter-md'
+              isTerminal
+                ? 'border border-[#10B981]/20 bg-[#09130C] p-2.5'
+                : isUtility
+                  ? 'px-gutter-md py-3.5'
+                  : 'smoked-glass-subcard rounded-sm p-gutter-md'
             }`}
           >
-            <span
-              className={`material-symbols-outlined mt-0.5 text-title-sm ${
-                isUtility
-                  ? 'text-[#84CC16]'
-                  : isNiagara
-                    ? 'text-[#FB923C]'
-                    : 'text-dark-secondary'
-              }`}
-              aria-hidden="true"
-            >
-              history
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="font-body text-body-sm text-dark-on-surface">{entry.text}</p>
+            {!isTerminal && (
               <span
-                className={`font-mono text-mono-xs uppercase ${
-                  isUtility ? 'text-[#EAB308]' : 'text-dark-on-surface-variant'
+                className={`material-symbols-outlined mt-0.5 text-title-sm ${
+                  isUtility
+                    ? 'text-[#84CC16]'
+                    : isNiagara
+                      ? 'text-[#FB923C]'
+                      : 'text-dark-secondary'
                 }`}
+                aria-hidden="true"
               >
-                {formatStamp(entry.createdAt)}
+                history
+              </span>
+            )}
+            <div className="min-w-0 flex-1">
+              <p
+                className={
+                  isTerminal
+                    ? 'font-mono text-body-sm text-[#D1FAE5]'
+                    : 'font-body text-body-sm text-dark-on-surface'
+                }
+              >
+                {entry.text}
+              </p>
+              <span
+                className={
+                  isTerminal
+                    ? `font-mono text-[10px] ${idx === 0 ? 'text-[#FBBF24]' : 'text-[#34D399]'}`
+                    : `font-mono text-mono-xs uppercase ${
+                        isUtility ? 'text-[#EAB308]' : 'text-dark-on-surface-variant'
+                      }`
+                }
+              >
+                {isTerminal
+                  ? `[${formatStamp(entry.createdAt)}] ${idx === 0 ? 'INFO' : 'OK'}`
+                  : formatStamp(entry.createdAt)}
               </span>
             </div>
             <button

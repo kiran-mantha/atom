@@ -643,11 +643,78 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
     );
   }
 
+  // 2c. Phosphor Terminal (Theme 08): FFT Spectrum (themes/08/voice_08_phosphor_spectrum)
+  if (theme.id === 'terminal') {
+    return (
+      <div
+        className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col justify-between px-gutter-md pt-gutter-md"
+        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 1rem)' }}
+      >
+        <header className="safe-top">
+          <div className="flex items-center justify-between border border-[#10B981]/40 bg-[#08120B] px-3 py-2">
+            <span className="font-mono text-body-sm font-bold text-[#34D399]">
+              VOICE_STREAM::{state.label}
+            </span>
+            <span className="font-mono text-[11px] tabular-nums text-[#FBBF24]">
+              [{mm}:{ss}]
+            </span>
+          </div>
+        </header>
+
+        <main className="flex flex-1 flex-col justify-center gap-gutter-md">
+          <div className="border border-[#10B981]/35 bg-[#070E09] p-3">
+            <div className="mb-2 font-mono text-[10px] text-[#34D399]">// FFT_AUDIO_SPECTRUM</div>
+            <RibbonCanvas energy={energy} active={active} themeId={themeId} />
+            {startOrKeyCta}
+            {errorBlock}
+          </div>
+          <div className="max-h-[24vh] overflow-y-auto border border-[#10B981]/25 bg-[#08120B] p-3 font-mono text-body-sm text-[#D1FAE5]">
+            {transcriptList}
+          </div>
+        </main>
+
+        <footer className="grid grid-cols-4 divide-x divide-[#10B981]/30 border border-[#10B981]/40 bg-[#08120B] text-center font-mono text-[11px]">
+          <button
+            type="button"
+            onClick={app.audio.toggleMicMute}
+            aria-label={app.audio.micMuted ? 'Unmute microphone' : 'Mute microphone'}
+            className={`py-3 font-bold ${app.audio.micMuted ? 'text-[#FBBF24]' : 'text-[#34D399]'}`}
+          >
+            {app.audio.micMuted ? '[MIC:OFF]' : '[MIC:ON]'}
+          </button>
+          <button
+            type="button"
+            onClick={app.audio.toggleSpeakerMute}
+            aria-label={app.audio.speakerMuted ? 'Unmute speaker' : 'Mute speaker'}
+            className={`py-3 ${app.audio.speakerMuted ? 'text-[#065F46]' : 'text-[#A7F3D0]'}`}
+          >
+            {app.audio.speakerMuted ? '[SPKR:OFF]' : '[SPKR:ON]'}
+          </button>
+          <button
+            type="button"
+            onClick={onMinimize}
+            aria-label="Minimize voice session"
+            className="py-3 text-[#34D399]"
+          >
+            [HIDE]
+          </button>
+          <button
+            type="button"
+            onClick={end}
+            aria-label="End voice session"
+            className="bg-[#7F1D1D] py-3 font-bold text-white"
+          >
+            [END]
+          </button>
+        </footer>
+      </div>
+    );
+  }
+
   // 3. Nothing OS & TE Synth: Hardware hero display + tactile bottom deck
   const isHardware = theme.id === 'nothing' || theme.id === 'synth';
-  // 4. Utility, Terminal, Cockpit, Cyberpunk: Telemetry HUD + docked bottom deck
+  // 4. Cockpit, Cyberpunk: Telemetry HUD + docked bottom deck
   const isTelemetry =
-    theme.id === 'terminal' ||
     theme.id === 'cockpit' ||
     theme.id === 'cyberpunk';
   // 5. Brutalist
@@ -756,7 +823,7 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
             <div className="flex items-center gap-gutter-sm">
               <span className={`h-2 w-2 rounded-full ${state.dot}`} />
               <span className="font-headline text-headline-md text-dark-on-surface">
-                {theme.id === 'terminal' ? `> VOICE_LINK` : 'Voice Mode'}
+                Voice Mode
               </span>
             </div>
             <div className="flex items-center gap-gutter-xs">

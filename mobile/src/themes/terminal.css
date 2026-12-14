@@ -8,3 +8,89 @@
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+
+/* Config screen (Config 08 — Phosphor Terminal) */
+[data-theme='terminal'] header:has(button[aria-label='Back to Home']) .smoked-glass-panel,
+[data-theme='terminal'] .config-screen .smoked-glass-panel {
+  background: #070E09 !important;
+  border: 1px solid rgba(16, 185, 129, 0.35) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+[data-theme='terminal'] header button[aria-label='Back to Home'] {
+  background: #030604 !important;
+  border: 1px solid rgba(16, 185, 129, 0.4) !important;
+  color: #34D399 !important;
+}
+
+[data-theme='terminal'] header:has(button[aria-label='Back to Home']) h1,
+[data-theme='terminal'] .config-screen h2 {
+  color: #34D399 !important;
+}
+
+[data-theme='terminal'] header:has(button[aria-label='Back to Home']) button.rounded-full:not([aria-label='Back to Home']) {
+  border: 1px solid #34D399 !important;
+  color: #34D399 !important;
+  background: transparent !important;
+}
+
+[data-theme='terminal'] .config-screen .recessed-glass-input,
+[data-theme='terminal'] .config-screen .smoked-glass-panel .smoked-glass-subcard {
+  background: #030604 !important;
+  border: 1px solid rgba(16, 185, 129, 0.35) !important;
+  border-radius: 0 !important;
+  color: #A7F3D0 !important;
+}
+
+[data-theme='terminal'] .config-screen .glass-btn {
+  background: #030604 !important;
+  border: 1px solid rgba(16, 185, 129, 0.4) !important;
+  border-radius: 0 !important;
+  color: #34D399 !important;
+}
+
+[data-theme='terminal'] .config-screen section:nth-of-type(odd) > div:first-child > div:first-child {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border-color: rgba(16, 185, 129, 0.42) !important;
+  color: #34D399 !important;
+}
+
+[data-theme='terminal'] .config-screen section:nth-of-type(even) > div:first-child > div:first-child {
+  background: rgba(245, 158, 11, 0.16) !important;
+  border-color: rgba(245, 158, 11, 0.42) !important;
+  color: #F59E0B !important;
+}
+
+[data-theme='terminal'] .config-screen button[role='switch'] > span:last-child {
+  width: 46px !important;
+  height: 26px !important;
+  border-radius: 9999px !important;
+}
+
+[data-theme='terminal'] .config-screen button[role='switch'][aria-checked='true'] > span:last-child {
+  background: #34D399 !important;
+  border: 1px solid #34D399 !important;
+}
+
+[data-theme='terminal'] .config-screen button[role='switch'][aria-checked='false'] > span:last-child {
+  background: #030604 !important;
+  border: 1px solid rgba(16, 185, 129, 0.35) !important;
+}
+
+[data-theme='terminal'] .config-screen button[role='switch'] > span:last-child > span {
+  width: 18px !important;
+  height: 18px !important;
+  top: 3px !important;
+  left: 3px !important;
+}
+
+[data-theme='terminal'] .config-screen button[role='switch'][aria-checked='true'] > span:last-child > span {
+  transform: translateX(20px) !important;
+  background: #042F21 !important;
+}
+
+[data-theme='terminal'] .config-screen button[role='switch'][aria-checked='false'] > span:last-child > span {
+  transform: translateX(0) !important;
+  background: #34D399 !important;
+}

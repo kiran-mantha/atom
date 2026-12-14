@@ -145,6 +145,8 @@ export function NotesCardView({
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'brutalist';
   const isSpatial =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'spatial';
+  const isTerminal =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'terminal';
 
   const openNew = () => {
     const id = onAdd('', '');
@@ -301,7 +303,11 @@ export function NotesCardView({
       icon="description"
       tone="primary"
       title="Notes"
-      subtitle={`${notes.length} Document${notes.length === 1 ? '' : 's'} · Markdown`}
+      subtitle={
+        isTerminal
+          ? `${notes.length}_DOCS`
+          : `${notes.length} Document${notes.length === 1 ? '' : 's'} · Markdown`
+      }
       headerRight={
         isSpatial ? (
           <button
@@ -321,30 +327,40 @@ export function NotesCardView({
       {!isSpatial && (
         <div
           className={
-            isUtility
-              ? '-mx-gutter-md -mt-gutter-md flex items-center border-b border-[#2B3129] bg-[#141713] p-gutter-md'
-              : isNiagara
-                ? 'border-b border-white/10 pb-gutter-sm'
-                : 'flex items-center justify-between border-b border-dark-outline-variant/60 pb-gutter-sm'
+            isTerminal
+              ? 'flex items-center'
+              : isUtility
+                ? '-mx-gutter-md -mt-gutter-md flex items-center border-b border-[#2B3129] bg-[#141713] p-gutter-md'
+                : isNiagara
+                  ? 'border-b border-white/10 pb-gutter-sm'
+                  : 'flex items-center justify-between border-b border-dark-outline-variant/60 pb-gutter-sm'
           }
         >
           <button
             type="button"
             onClick={openNew}
             className={
-              isUtility
-                ? 'rounded-none border border-[#84CC16] bg-[#252D20] px-4 py-2 font-mono text-label-sm font-bold text-[#A3E635]'
-                : isNiagara
-                  ? 'rounded-lg border border-[#86EFAC]/40 bg-[#0F1E16] px-4 py-2 font-body text-body-sm font-medium text-[#86EFAC]'
-                  : 'glass-btn inline-flex items-center gap-1.5 rounded-sm px-gutter-md py-2 font-label text-label-sm font-semibold text-dark-primary'
+              isTerminal
+                ? 'bg-[#34D399] px-3 py-1.5 font-mono text-[11px] font-bold text-[#042F21] transition-opacity hover:opacity-90'
+                : isUtility
+                  ? 'rounded-none border border-[#84CC16] bg-[#252D20] px-4 py-2 font-mono text-label-sm font-bold text-[#A3E635]'
+                  : isNiagara
+                    ? 'rounded-lg border border-[#86EFAC]/40 bg-[#0F1E16] px-4 py-2 font-body text-body-sm font-medium text-[#86EFAC]'
+                    : 'glass-btn inline-flex items-center gap-1.5 rounded-sm px-gutter-md py-2 font-label text-label-sm font-semibold text-dark-primary'
             }
           >
-            {isBrutalist && (
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                add
-              </span>
+            {isTerminal ? (
+              '+ NEW_NOTE.MD'
+            ) : (
+              <>
+                {isBrutalist && (
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    add
+                  </span>
+                )}
+                <span>New note</span>
+              </>
             )}
-            <span>New note</span>
           </button>
         </div>
       )}
@@ -377,6 +393,13 @@ export function NotesCardView({
                 No notes yet. Tap New note to create a markdown document.
               </p>
             </div>
+          ) : isTerminal ? (
+            <div className="flex flex-1 flex-col items-center justify-center gap-2 border border-dashed border-[#10B981]/25 bg-[#030604] px-4 text-center">
+              <span className="font-mono text-title-sm font-bold text-[#34D399]">[EMPTY_DIR]</span>
+              <p className="max-w-[260px] font-mono text-[11px] text-[#34D399]/80">
+                No markdown documents found. Run + NEW_NOTE.MD to create one.
+              </p>
+            </div>
           ) : (
             <p className="py-gutter-lg text-center font-body text-body-sm text-dark-on-surface-variant">
               No notes yet. Tap New note to create a markdown document.
@@ -388,7 +411,7 @@ export function NotesCardView({
             type="button"
             onClick={() => {
               setActiveId(note.id);
-              setPreview(false);
+              setPreview(note.content.trim().length > 0);
             }}
             className={
               isUtility

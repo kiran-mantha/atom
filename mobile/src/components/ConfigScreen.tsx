@@ -383,7 +383,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
               className={`material-symbols-outlined text-title-sm ${isNothing ? 'text-[#D71921]' : ''}`}
               aria-hidden="true"
             >
-              {isNothing ? 'wifi_tethering' : 'network_check'}
+              wifi_tethering
             </span>
             {testing ? 'Testing…' : 'Test key'}
           </button>

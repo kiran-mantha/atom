@@ -5,7 +5,7 @@ import { Capacitor } from '@capacitor/core';
 import { Filesystem } from '@capacitor/filesystem';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { ConfigScreen } from './components/ConfigScreen';
-import { HomeScreen } from './components/HomeScreen';
+import { HomeScreen, type CardId } from './components/HomeScreen';
 import { MiniVoiceBar } from './components/MiniVoiceBar';
 import { Onboarding } from './components/Onboarding';
 import { Starfield } from './components/Starfield';
@@ -33,6 +33,8 @@ export default function App() {
   const updater = useUpdater();
   const [view, setView] = useState<View>('home');
   const prevViewRef = useRef<View>('home');
+  const [activeCard, setActiveCard] = useState<CardId | null>('checklist');
+  const [activeChatSessionId, setActiveChatSessionId] = useState<string | null>(null);
   const [onboarded, setOnboarded] = useState(readOnboarded);
   // Voice minimized to the floating pill: session keeps running, app stays usable.
   const [voiceMinimized, setVoiceMinimized] = useState(false);
@@ -209,6 +211,10 @@ export default function App() {
         <Starfield variant="amoled" fireflies={fireflies} themeId={themeId} />
         <HomeScreen
           app={app}
+          activeCard={activeCard}
+          setActiveCard={setActiveCard}
+          activeChatSessionId={activeChatSessionId}
+          setActiveChatSessionId={setActiveChatSessionId}
           onOpenVoice={openVoice}
           onOpenConfig={() => setView('config')}
           voiceMinimized={voiceMinimized}

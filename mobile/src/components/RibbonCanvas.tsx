@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { getTheme, type ThemeId } from '../lib/themes';
 
-type VizMode = 'ribbon' | 'prism-ribbon' | 'bars' | 'brutalist-bars' | 'ink-wave' | 'ink-ripples' | 'm3-blob' | 'oscilloscope' | 'dot-matrix';
+type VizMode = 'ribbon' | 'prism-ribbon' | 'bars' | 'brutalist-bars' | 'phosphor-spectrum' | 'ink-wave' | 'ink-ripples' | 'm3-blob' | 'oscilloscope' | 'dot-matrix';
 
 function getVizMode(themeId: ThemeId): VizMode {
   switch (themeId) {
@@ -17,6 +17,7 @@ function getVizMode(themeId: ThemeId): VizMode {
     case 'brutalist':
       return 'brutalist-bars';
     case 'terminal':
+      return 'phosphor-spectrum';
     case 'swiss':
       return 'oscilloscope';
     case 'eink':
@@ -133,7 +134,7 @@ export function RibbonCanvas({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalCompositeOperation = 'source-over';
       ctx.filter = 'none';
-      if (viz === 'dot-matrix' || viz === 'm3-blob' || viz === 'brutalist-bars' || viz === 'prism-ribbon') {
+      if (viz === 'dot-matrix' || viz === 'm3-blob' || viz === 'brutalist-bars' || viz === 'prism-ribbon' || viz === 'phosphor-spectrum') {
         ctx.clearRect(0, 0, width, height);
       } else {
         ctx.fillStyle = bgColor;
@@ -346,6 +347,25 @@ export function RibbonCanvas({
         ctx.globalCompositeOperation = 'source-over';
         ctx.shadowBlur = 0;
         time += 0.03;
+      } else if (viz === 'phosphor-spectrum') {
+        // 20-column stacked LED phosphor spectrum (themes/08/voice_08_phosphor_spectrum/code.html)
+        const cols = 20;
+        const gap = 4;
+        const cw = Math.max(8, Math.floor((width - 12 - (cols - 1) * gap) / cols));
+        const totalW = cols * cw + (cols - 1) * gap;
+        const startX = (width - totalW) / 2;
+        const maxRows = Math.max(8, Math.floor((height - 16) / 11));
+        const amp = 0.25 + level * 1.15;
+        for (let i = 0; i < cols; i++) {
+          const lvl = Math.min(
+            maxRows,
+            Math.max(2, Math.floor((2 + Math.abs(Math.sin(time * 2.4 + i * 0.45)) * (maxRows - 2)) * amp))
+          );
+          for (let j = 0; j < lvl; j++) {
+            ctx.fillStyle = j >= maxRows - 3 ? '#FBBF24' : '#34D399';
+            ctx.fillRect(startX + i * (cw + gap), height - 10 - j * 11, cw, 7);
+          }
+        }
       } else if (viz === 'brutalist-bars') {
         // 11 chunky neo-brutalist bars with hard #111111 shadow & border (themes/06/voice.html)
         const palette = ['#D9F99D', '#FDE047', '#FF4D29', '#FDBA74'];

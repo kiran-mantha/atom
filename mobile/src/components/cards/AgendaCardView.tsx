@@ -66,6 +66,8 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'nothing';
   const isSpatial =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'spatial';
+  const isTerminal =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'terminal';
   const monthBadge = (sorted[0] ? new Date(sorted[0].startIso) : new Date())
     .toLocaleString(undefined, { month: 'short' })
     .toUpperCase();
@@ -238,15 +240,23 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
           type="button"
           onClick={() => setOpen(true)}
           className={
-            isSpatial
-              ? 'flex w-full items-center justify-center gap-2 rounded-full border border-dashed border-white/25 bg-white/5 px-4 py-2.5 text-body-sm text-[#E9D5FF] transition-colors hover:bg-white/10'
-              : 'flex items-center justify-center gap-gutter-sm rounded-sm border border-dashed border-dark-outline-variant py-2.5 font-label text-label-lg text-dark-on-surface-variant transition-colors hover:border-dark-secondary hover:text-dark-secondary'
+            isTerminal
+              ? 'flex w-full items-center justify-center border border-dashed border-[#10B981]/35 bg-[#030604] py-2 font-mono text-[11px] font-bold text-[#34D399] transition-colors hover:border-[#34D399]'
+              : isSpatial
+                ? 'flex w-full items-center justify-center gap-2 rounded-full border border-dashed border-white/25 bg-white/5 px-4 py-2.5 text-body-sm text-[#E9D5FF] transition-colors hover:bg-white/10'
+                : 'flex items-center justify-center gap-gutter-sm rounded-sm border border-dashed border-dark-outline-variant py-2.5 font-label text-label-lg text-dark-on-surface-variant transition-colors hover:border-dark-secondary hover:text-dark-secondary'
           }
         >
-          <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
-            add
-          </span>
-          Schedule a block
+          {isTerminal ? (
+            '[+ SCHEDULE_BLOCK]'
+          ) : (
+            <>
+              <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                add
+              </span>
+              Schedule a block
+            </>
+          )}
         </button>
       )}
 
@@ -275,13 +285,15 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                 isNothing
                   ? 'flex items-center justify-between gap-3 rounded-xl border border-dashed border-white/[0.15] bg-[#161618] p-4'
                   : `flex gap-gutter-sm ${
-                      isUtility
-                        ? 'items-start px-gutter-md py-3.5'
-                        : isNiagara
-                          ? 'items-start py-4'
-                          : isSpatial
-                            ? 'smoked-glass-subcard eink-agenda-card items-center gap-3 rounded-md p-3.5'
-                            : 'smoked-glass-subcard eink-agenda-card items-start rounded-sm p-gutter-md'
+                      isTerminal
+                        ? 'items-center gap-3 border border-[#10B981]/20 bg-[#09130C] p-2.5'
+                        : isUtility
+                          ? 'items-start px-gutter-md py-3.5'
+                          : isNiagara
+                            ? 'items-start py-4'
+                            : isSpatial
+                              ? 'smoked-glass-subcard eink-agenda-card items-center gap-3 rounded-md p-3.5'
+                              : 'smoked-glass-subcard eink-agenda-card items-start rounded-sm p-gutter-md'
                     }`
               } ${isPast ? 'opacity-55' : ''}`}
             >
@@ -312,23 +324,40 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                 <>
                   <div
                     className={`flex shrink-0 flex-col ${
-                      isUtility
-                        ? 'w-14 border-r border-[#2B3129] pr-3 text-right'
-                        : isNiagara
-                          ? 'w-12 text-right'
-                          : isSpatial
-                            ? 'w-14 items-center rounded-lg border border-white/10 bg-white/5 py-1.5'
-                            : 'w-14 items-center'
+                      isTerminal
+                        ? 'w-14 items-center border border-[#10B981]/30 bg-[#030604] py-1.5'
+                        : isUtility
+                          ? 'w-14 border-r border-[#2B3129] pr-3 text-right'
+                          : isNiagara
+                            ? 'w-12 text-right'
+                            : isSpatial
+                              ? 'w-14 items-center rounded-lg border border-white/10 bg-white/5 py-1.5'
+                              : 'w-14 items-center'
                     }`}
                   >
                     <span
                       className={`font-mono uppercase ${
-                        isSpatial ? 'text-[9px] text-[#C4B5FD]' : 'text-mono-xs text-dark-on-surface-variant'
+                        isTerminal
+                          ? 'text-[9px] text-[#34D399]'
+                          : isSpatial
+                            ? 'text-[9px] text-[#C4B5FD]'
+                            : 'text-mono-xs text-dark-on-surface-variant'
                       }`}
                     >
                       {formatDay(event.startIso).split(',')[0]}
                     </span>
-                    {isBrutalist ? (
+                    {isTerminal ? (
+                      <>
+                        <span className="font-mono text-body-sm font-bold text-[#FBBF24]">
+                          {formatTime(event.startIso).split(' ')[0]}
+                        </span>
+                        {formatTime(event.startIso).split(' ')[1] && (
+                          <span className="font-mono text-[9px] uppercase text-[#34D399]">
+                            {formatTime(event.startIso).split(' ')[1]}
+                          </span>
+                        )}
+                      </>
+                    ) : isBrutalist ? (
                       <>
                         <span className="font-mono text-[13px] font-bold text-[#EC4899]">
                           {formatTime(event.startIso).split(' ')[0]}
@@ -365,14 +394,29 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                     )}
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col gap-gutter-xs">
-                    <span className="font-body text-body-md text-dark-on-surface">{event.title}</span>
                     <span
-                      className={`font-mono text-label-sm uppercase ${
-                        isUtility ? 'text-[#EAB308]' : 'text-dark-on-surface-variant'
+                      className={
+                        isTerminal
+                          ? 'font-mono text-body-sm text-[#D1FAE5]'
+                          : 'font-body text-body-md text-dark-on-surface'
+                      }
+                    >
+                      {event.title}
+                    </span>
+                    <span
+                      className={`font-mono ${
+                        isTerminal
+                          ? 'text-[10px] text-[#34D399]'
+                          : isUtility
+                            ? 'text-label-sm uppercase text-[#EAB308]'
+                            : 'text-label-sm uppercase text-dark-on-surface-variant'
                       }`}
                     >
-                      {formatDay(event.startIso)} · {event.durationMinutes} min
-                      {event.location ? ` · ${event.location}` : ''}
+                      {isTerminal
+                        ? `--date=${event.startIso.slice(0, 10)} --dur=${event.durationMinutes}m`
+                        : `${formatDay(event.startIso)} · ${event.durationMinutes} min${
+                            event.location ? ` · ${event.location}` : ''
+                          }`}
                     </span>
                   </div>
                   <button

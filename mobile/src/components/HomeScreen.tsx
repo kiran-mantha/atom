@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, type Dispatch, type SetStateAction } from 'react';
 import type { AtomApp } from '../hooks/useAtomApp';
 import { getTheme } from '../lib/themes';
 import { AgendaCardView } from './cards/AgendaCardView';
@@ -7,7 +7,7 @@ import { ChecklistCardView } from './cards/ChecklistCardView';
 import { LogsCardView } from './cards/LogsCardView';
 import { NotesCardView } from './cards/NotesCardView';
 
-type CardId = 'checklist' | 'logs' | 'notes' | 'agenda' | 'chat';
+export type CardId = 'checklist' | 'logs' | 'notes' | 'agenda' | 'chat';
 
 const TRAY: Array<{ id: CardId; icon: string; label: string; shortLabel: string }> = [
   { id: 'checklist', icon: 'checklist', label: 'Daily Tasks', shortLabel: 'Tasks' },
@@ -42,15 +42,26 @@ const STATUS: Record<string, { label: string; pill: string; dot: string }> = {
 
 interface HomeScreenProps {
   app: AtomApp;
+  activeCard: CardId | null;
+  setActiveCard: Dispatch<SetStateAction<CardId | null>>;
+  activeChatSessionId: string | null;
+  setActiveChatSessionId: Dispatch<SetStateAction<string | null>>;
   onOpenVoice: () => void;
   onOpenConfig: () => void;
   voiceMinimized?: boolean;
 }
 
-export function HomeScreen({ app, onOpenVoice, onOpenConfig, voiceMinimized = false }: HomeScreenProps) {
+export function HomeScreen({
+  app,
+  activeCard,
+  setActiveCard,
+  activeChatSessionId,
+  setActiveChatSessionId,
+  onOpenVoice,
+  onOpenConfig,
+  voiceMinimized = false
+}: HomeScreenProps) {
   const { data } = app.store;
-  const [activeCard, setActiveCard] = useState<CardId | null>('checklist');
-  const [activeChatSessionId, setActiveChatSessionId] = useState<string | null>(null);
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -88,13 +99,17 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig, voiceMinimized = fa
 
   const headerOuterClass = isNothing
     ? `relative z-30 shrink-0 px-gutter-md pb-2 ${voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'}`
-    : theme.headerStyle === 'flat-bordered'
-      ? `relative z-30 shrink-0 ${isUtility ? 'pb-0' : 'pb-1'} ${voiceMinimized ? 'pt-0' : 'safe-top'}`
-      : `relative z-30 shrink-0 px-2.5 pb-1 ${voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'}`;
+    : theme.id === 'terminal'
+      ? `relative z-30 shrink-0 px-2.5 pb-1 ${voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'}`
+      : theme.headerStyle === 'flat-bordered'
+        ? `relative z-30 shrink-0 ${isUtility ? 'pb-0' : 'pb-1'} ${voiceMinimized ? 'pt-0' : 'safe-top'}`
+        : `relative z-30 shrink-0 px-2.5 pb-1 ${voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'}`;
 
   const headerInnerClass = isNothing
     ? 'flex items-center justify-between gap-gutter-sm rounded-full border border-white/[0.15] bg-[#18181B] px-gutter-md py-2.5'
-    : theme.headerStyle === 'floating-pill'
+    : theme.id === 'terminal'
+      ? 'flex items-center justify-between gap-2 border border-[#10B981]/40 bg-[#08120B] px-3 py-2'
+      : theme.headerStyle === 'floating-pill'
       ? 'smoked-glass-panel flex items-center justify-between gap-gutter-sm rounded-full px-gutter-md py-2'
       : theme.headerStyle === 'flat-bordered'
         ? `flex items-center justify-between gap-gutter-sm bg-dark-surface-container px-gutter-md py-2.5 ${
@@ -126,11 +141,13 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig, voiceMinimized = fa
   const navInnerClass =
     theme.navStyle === 'docked-grid'
       ? `atom-nav-dock grid grid-cols-5 border-t ${
-          theme.id === 'swiss'
-            ? 'border-t-2 border-dark-outline divide-x divide-dark-outline'
-            : theme.id === 'cyberpunk'
-              ? 'border-t-2 border-dark-primary'
-              : 'border-dark-outline-variant'
+          theme.id === 'terminal'
+            ? 'border-t border-[#10B981]/40 bg-[#08120B] px-2 py-2'
+            : theme.id === 'swiss'
+              ? 'border-t-2 border-dark-outline divide-x divide-dark-outline'
+              : theme.id === 'cyberpunk'
+                ? 'border-t-2 border-dark-primary'
+                : 'border-dark-outline-variant'
         }`
       : theme.navStyle === 'minimal-rail'
         ? 'atom-nav-dock grid grid-cols-5 border-t border-dark-outline-variant/60 px-1 py-1.5'
@@ -139,7 +156,6 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig, voiceMinimized = fa
           : 'atom-nav-dock flex items-center justify-around rounded-full px-3 py-2';
 
   const showTelemetryBar =
-    theme.id === 'terminal' ||
     theme.id === 'cockpit' ||
     theme.id === 'cyberpunk' ||
     theme.id === 'editorial';
@@ -201,7 +217,7 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig, voiceMinimized = fa
                   auto_awesome
                 </span>
               </span>
-            ) : theme.id === 'eink' ? null : (
+            ) : theme.id === 'eink' || theme.id === 'terminal' ? null : (
               <img
                 src="/atom.svg"
                 alt="ATOM logo"
@@ -213,10 +229,12 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig, voiceMinimized = fa
                 className={
                   isNothing
                     ? 'font-headline text-headline-md uppercase tracking-wider text-[#F4F4F0]'
-                    : 'font-headline text-headline-md tracking-tight text-dark-on-surface'
+                    : theme.id === 'terminal'
+                      ? 'font-mono text-body-md font-bold text-[#34D399]'
+                      : 'font-headline text-headline-md tracking-tight text-dark-on-surface'
                 }
               >
-                {isUtility ? 'ATOM Mobile' : brandLabel}
+                {isUtility ? 'ATOM Mobile' : theme.id === 'terminal' ? 'root@ATOM:~#' : brandLabel}
               </span>
               {isNiagara ? (
                 <span className="font-mono text-mono-xs uppercase text-[#86EFAC]">
@@ -225,6 +243,10 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig, voiceMinimized = fa
               ) : isUtility ? (
                 <span className="font-mono text-[10px] uppercase text-[#9CA3AF]">
                   STATUS: {status.label}
+                </span>
+              ) : theme.id === 'terminal' ? (
+                <span className="font-mono text-[11px] uppercase text-[#FBBF24]">
+                  [{status.label}]
                 </span>
               ) : isNothing ? (
                 <span className="rounded-full border border-white/[0.20] px-2 py-0.5 font-mono text-[11px] text-[#A1A1AA]">
@@ -255,6 +277,25 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig, voiceMinimized = fa
                   type="button"
                   onClick={onOpenVoice}
                   className="bg-[#84CC16] px-2.5 py-1 font-mono text-[11px] font-bold uppercase text-[#142202]"
+                >
+                  VOICE
+                </button>
+              </>
+            ) : theme.id === 'terminal' ? (
+              <>
+                <button
+                  type="button"
+                  onClick={onOpenConfig}
+                  aria-label="Open Configuration"
+                  className="border border-[#10B981]/40 px-2 py-1 font-mono text-[11px] uppercase text-[#34D399]"
+                >
+                  CFG
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenVoice}
+                  aria-label="Open Voice Mode"
+                  className="bg-[#10B981] px-2 py-1 font-mono text-[11px] font-bold uppercase text-[#042F21]"
                 >
                   VOICE
                 </button>
@@ -526,6 +567,32 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig, voiceMinimized = fa
         <div className={navInnerClass} style={navInnerStyle}>
           {TRAY.map((item) => {
             const isActive = activeCard === item.id;
+
+            if (theme.id === 'terminal') {
+              const fKey: Record<string, string> = {
+                checklist: 'F1:TASK',
+                logs: 'F2:LOGS',
+                agenda: 'F3:PLAN',
+                notes: 'F4:NOTE',
+                chat: 'F5:CHAT'
+              };
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-label={item.label}
+                  aria-expanded={isActive}
+                  onClick={() => setActiveCard(item.id)}
+                  className={`py-1 font-mono text-[11px] uppercase transition-colors ${
+                    isActive
+                      ? 'bg-[#34D399] font-bold text-[#042F21]'
+                      : 'text-[#34D399] hover:text-[#A7F3D0]'
+                  }`}
+                >
+                  {fKey[item.id] ?? item.shortLabel}
+                </button>
+              );
+            }
 
             if (theme.navItemStyle === 'block-fill') {
               return (

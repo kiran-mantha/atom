@@ -157,6 +157,36 @@ export function CardShell({ icon, tone = 'primary', title, subtitle, headerRight
     );
   }
 
+  if (theme.id === 'terminal') {
+    const termTitle =
+      title === 'Daily Tasks'
+        ? 'DAILY_CHECKLIST'
+        : title === 'Logs'
+          ? 'SYSTEM_LOGS'
+          : title === 'Agenda & Events'
+            ? 'AGENDA_CRON'
+            : title === 'Notes'
+              ? 'NOTES_MD'
+              : title === 'Atom Chat'
+                ? 'ATOM_REPL'
+                : title.toUpperCase().replace(/\s+/g, '_');
+    const termSub = subtitle.toUpperCase().replace(/\s+/g, '_');
+    return (
+      <section className="smoked-glass-panel card-expand-anim flex flex-1 min-h-0 flex-col gap-gutter-md rounded-none border border-[#10B981]/35 bg-[#070E09] p-3">
+        <header className="flex items-center justify-between gap-2 border-b border-[#10B981]/25 pb-2">
+          <h2 className="font-mono text-title-sm font-bold text-[#34D399]">// {termTitle}</h2>
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-[11px] text-[#FBBF24]">
+              {termTitle === 'ATOM_REPL' ? subtitle.toUpperCase() : `[${termSub}]`}
+            </span>
+            {headerRight}
+          </div>
+        </header>
+        {children}
+      </section>
+    );
+  }
+
   return (
     <section className="smoked-glass-panel card-expand-anim flex flex-1 min-h-0 flex-col gap-gutter-md rounded-lg p-gutter-md">
       <header className="flex items-center justify-between gap-gutter-sm border-b border-dark-outline-variant/60 pb-gutter-sm">
@@ -168,7 +198,7 @@ export function CardShell({ icon, tone = 'primary', title, subtitle, headerRight
           </div>
           <div>
             <h2 className="font-headline text-headline-md tracking-tight text-dark-on-surface">
-              {theme.id === 'terminal' ? `> ${title.toUpperCase()}` : title}
+              {title}
             </h2>
             <span className="font-mono text-label-sm uppercase text-dark-on-surface-variant">{subtitle}</span>
           </div>
