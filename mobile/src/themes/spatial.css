@@ -49,8 +49,14 @@
   border-top-color: rgba(255, 255, 255, 0.18);
 }
 
-[data-theme='spatial'] section.card-expand-anim .recessed-glass-input {
+[data-theme='spatial'] section.card-expand-anim input.recessed-glass-input {
   border-radius: 9999px !important;
+  background: rgba(0, 0, 0, 0.4) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+[data-theme='spatial'] section.card-expand-anim textarea.recessed-glass-input {
+  border-radius: 14px !important;
   background: rgba(0, 0, 0, 0.4) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
 }
