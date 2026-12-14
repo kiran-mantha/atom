@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { getTheme, type ThemeId } from '../lib/themes';
 
-type VizMode = 'ribbon' | 'bars' | 'ink-wave' | 'ink-ripples' | 'oscilloscope' | 'dot-matrix';
+type VizMode = 'ribbon' | 'bars' | 'ink-wave' | 'ink-ripples' | 'm3-blob' | 'oscilloscope' | 'dot-matrix';
 
 function getVizMode(themeId: ThemeId): VizMode {
   switch (themeId) {
@@ -21,6 +21,8 @@ function getVizMode(themeId: ThemeId): VizMode {
       return 'oscilloscope';
     case 'eink':
       return 'ink-ripples';
+    case 'material':
+      return 'm3-blob';
     default:
       return 'ink-wave';
   }
@@ -129,7 +131,7 @@ export function RibbonCanvas({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalCompositeOperation = 'source-over';
       ctx.filter = 'none';
-      if (viz === 'dot-matrix') {
+      if (viz === 'dot-matrix' || viz === 'm3-blob') {
         ctx.clearRect(0, 0, width, height);
       } else {
         ctx.fillStyle = bgColor;
@@ -313,6 +315,38 @@ export function RibbonCanvas({
         ctx.fillStyle = '#1C1917';
         ctx.beginPath();
         ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (viz === 'm3-blob') {
+        // Organic morphing lavender-plum blob for Material You (themes/05/voice.html)
+        const cx = width / 2;
+        const cy = height / 2;
+        const baseR = Math.min(width, height) * 0.29;
+        const pulse = baseR * (1 + level * 0.22);
+        const wobble = 1 + level * 1.4;
+        const grad = ctx.createRadialGradient(
+          cx - pulse * 0.22,
+          cy - pulse * 0.34,
+          pulse * 0.2,
+          cx,
+          cy,
+          pulse * 1.28
+        );
+        grad.addColorStop(0, '#EADDFF');
+        grad.addColorStop(0.55, '#D0BCFF');
+        grad.addColorStop(1, '#4F378B');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        for (let a = 0; a <= Math.PI * 2 + 0.05; a += 0.08) {
+          const r =
+            pulse +
+            Math.sin(a * 3 + time * 1.5) * 9 * wobble +
+            Math.cos(a * 5 - time * 1.95) * 5 * wobble;
+          const x = cx + Math.cos(a) * r;
+          const y = cy + Math.sin(a) * r;
+          if (a === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
         ctx.fill();
       } else {
         // ink-wave: calm harmonic curves for Niagara, E-Ink, Editorial, Botanical, Kyoto, Material

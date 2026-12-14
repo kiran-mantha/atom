@@ -136,6 +136,11 @@ textarea,
   transition: background-color 160ms ease, border-color 160ms ease;
 }
 
+.config-screen .smoked-glass-panel .smoked-glass-subcard {
+  background: var(--atom-input-bg);
+  border: var(--atom-input-border);
+}
+
 
 
 .recessed-glass-input {

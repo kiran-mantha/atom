@@ -317,11 +317,11 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
       </header>
 
       <main
-        className={
+        className={`config-screen ${
           isNothing
             ? 'flex flex-1 flex-col gap-4 px-4 pt-2'
             : 'flex flex-1 flex-col gap-gutter-md px-gutter-md pt-gutter-sm'
-        }
+        }`}
       >
         <Section
           squareBadge={isUtility}

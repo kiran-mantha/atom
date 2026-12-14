@@ -14,8 +14,3 @@
   mask-composite: exclude;
   pointer-events: none;
 }
-
-[data-theme='orbital'] .smoked-glass-panel .smoked-glass-subcard {
-  background: var(--atom-input-bg);
-  border: var(--atom-input-border);
-}

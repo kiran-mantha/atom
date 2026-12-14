@@ -579,7 +579,24 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
     >
       {/* Theme-matched Top Header */}
       <header className="safe-top">
-        {theme.id === 'eink' ? (
+        {theme.id === 'material' ? (
+          <div className="flex items-center justify-between rounded-full border border-white/10 bg-[#1E1C22] px-4 py-2.5">
+            <div className="flex items-center gap-2.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#D0BCFF]" />
+              <span className="font-headline text-title-sm font-semibold text-[#E6E0E9]">
+                Voice Mode
+              </span>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <span className="rounded-full border border-[#D0BCFF]/40 bg-[#2B2930] px-2.5 py-0.5 font-mono text-[10px] uppercase text-[#D0BCFF]">
+                {state.label}
+              </span>
+              <span className="font-mono text-mono-xs tabular-nums text-[#CAC4D0]">
+                {mm}:{ss}
+              </span>
+            </div>
+          </div>
+        ) : theme.id === 'eink' ? (
           <div className="flex items-center justify-between rounded-xl border border-[#D6CFC2] bg-[#EFE9DC] px-4 py-2.5">
             <div className="flex items-center gap-2.5">
               <span className="h-2 w-2 rounded-full bg-[#57534E]" />
@@ -698,29 +715,38 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
             ? 'rounded-md border border-[#383834] bg-[#1D1D1B] py-2'
             : isNothing
               ? 'flex-1 rounded-2xl border border-dashed border-white/[0.15] bg-[#111114] p-4'
-              : theme.id === 'eink'
-                ? 'flex-1 gap-gutter-lg'
-                : 'smoked-glass-panel rounded-lg py-2'
+              : theme.id === 'material'
+                ? 'flex-1 rounded-[28px] border border-white/10 bg-[#1E1C22] p-5'
+                : theme.id === 'eink'
+                  ? 'flex-1 gap-gutter-lg'
+                  : 'smoked-glass-panel rounded-lg py-2'
         }`}
       >
         <RibbonCanvas energy={energy} active={active} themeId={themeId} />
+        {theme.id === 'material' && (
+          <div className="mt-4 w-full max-h-[22vh] overflow-y-auto rounded-[20px] border border-white/10 bg-[#25232A] px-4 py-3 text-center">
+            {transcriptList}
+          </div>
+        )}
         {startOrKeyCta}
         {errorBlock}
       </div>
 
       {/* Transcript Area */}
-      <section
-        aria-label="Voice transcript"
-        className={
-          isNothing
-            ? 'flex max-h-[22vh] min-h-0 flex-col justify-center overflow-y-auto rounded-2xl border border-dashed border-white/[0.15] bg-[#161618] px-gutter-md py-4 text-center'
-            : theme.id === 'eink'
-              ? 'flex max-h-[22vh] min-h-0 flex-col justify-center overflow-y-auto px-gutter-md py-2 text-center'
-              : 'smoked-glass-panel flex min-h-0 flex-1 flex-col justify-end rounded-lg p-gutter-md'
-        }
-      >
-        {transcriptList}
-      </section>
+      {theme.id !== 'material' && (
+        <section
+          aria-label="Voice transcript"
+          className={
+            isNothing
+              ? 'flex max-h-[22vh] min-h-0 flex-col justify-center overflow-y-auto rounded-2xl border border-dashed border-white/[0.15] bg-[#161618] px-gutter-md py-4 text-center'
+              : theme.id === 'eink'
+                ? 'flex max-h-[22vh] min-h-0 flex-col justify-center overflow-y-auto px-gutter-md py-2 text-center'
+                : 'smoked-glass-panel flex min-h-0 flex-1 flex-col justify-end rounded-lg p-gutter-md'
+          }
+        >
+          {transcriptList}
+        </section>
+      )}
 
       {/* Thumb-reachable Bottom Control Dock */}
       <div
