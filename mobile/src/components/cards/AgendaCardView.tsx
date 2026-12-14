@@ -68,6 +68,8 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'spatial';
   const isTerminal =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'terminal';
+  const isEink =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'eink';
   const monthBadge = (sorted[0] ? new Date(sorted[0].startIso) : new Date())
     .toLocaleString(undefined, { month: 'short' })
     .toUpperCase();
@@ -293,7 +295,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                             ? 'items-start py-4'
                             : isSpatial
                               ? 'smoked-glass-subcard eink-agenda-card items-center gap-3 rounded-md p-3.5'
-                              : 'smoked-glass-subcard eink-agenda-card items-start rounded-sm p-gutter-md'
+                              : isEink
+                                ? 'smoked-glass-subcard eink-agenda-card items-center gap-4 rounded-md px-4 py-3.5'
+                                : 'smoked-glass-subcard eink-agenda-card items-start rounded-sm p-gutter-md'
                     }`
               } ${isPast ? 'opacity-55' : ''}`}
             >
@@ -332,7 +336,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                             ? 'w-12 text-right'
                             : isSpatial
                               ? 'w-14 items-center rounded-lg border border-white/10 bg-white/5 py-1.5'
-                              : 'w-14 items-center'
+                              : isEink
+                                ? 'w-14 items-end text-right'
+                                : 'w-14 items-center'
                     }`}
                   >
                     <span
@@ -341,7 +347,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                           ? 'text-[9px] text-[#34D399]'
                           : isSpatial
                             ? 'text-[9px] text-[#C4B5FD]'
-                            : 'text-mono-xs text-dark-on-surface-variant'
+                            : isEink
+                              ? 'text-[10px] tracking-wider text-[#78716C]'
+                              : 'text-mono-xs text-dark-on-surface-variant'
                       }`}
                     >
                       {formatDay(event.startIso).split(',')[0]}
@@ -353,6 +361,17 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                         </span>
                         {formatTime(event.startIso).split(' ')[1] && (
                           <span className="font-mono text-[9px] uppercase text-[#34D399]">
+                            {formatTime(event.startIso).split(' ')[1]}
+                          </span>
+                        )}
+                      </>
+                    ) : isEink ? (
+                      <>
+                        <span className="font-body text-[15px] font-semibold leading-tight tabular-nums text-[#1C1917]">
+                          {formatTime(event.startIso).split(' ')[0]}
+                        </span>
+                        {formatTime(event.startIso).split(' ')[1] && (
+                          <span className="font-body text-[12px] lowercase leading-tight text-[#57534E]">
                             {formatTime(event.startIso).split(' ')[1]}
                           </span>
                         )}

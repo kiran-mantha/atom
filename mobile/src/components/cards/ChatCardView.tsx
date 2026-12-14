@@ -69,6 +69,8 @@ export function ChatCardView({
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'spatial';
   const isTerminal =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'terminal';
+  const isEink =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'eink';
 
   const submit = () => {
     const value = draft.trim();
@@ -140,17 +142,21 @@ export function ChatCardView({
                   className={
                     isTerminal
                       ? 'bg-[#34D399] px-3 py-1.5 font-mono text-[11px] font-bold text-[#042F21] transition-opacity hover:opacity-90'
-                      : isUtility
-                        ? 'rounded-none border border-[#84CC16] bg-[#252D20] px-4 py-2 font-mono text-label-sm font-bold text-[#A3E635]'
-                        : isNiagara
-                          ? 'rounded-lg border border-[#86EFAC]/40 bg-[#0F1E16] px-4 py-2 font-body text-body-sm font-medium text-[#86EFAC]'
-                          : isNothing
-                            ? 'w-full rounded-xl bg-[#27272A] border border-white/15 px-4 py-3 flex items-center justify-center gap-2 font-hw text-[12px] text-[#F4F4F0]'
-                            : 'glass-btn rounded-sm px-gutter-md py-2 font-label text-label-sm font-semibold text-dark-primary'
+                      : isEink
+                        ? 'rounded-xl border border-[#C6BEB0] bg-[#E7E1D4] px-4 py-2 font-body text-[13px] font-medium text-[#1C1917]'
+                        : isUtility
+                          ? 'rounded-none border border-[#84CC16] bg-[#252D20] px-4 py-2 font-mono text-label-sm font-bold text-[#A3E635]'
+                          : isNiagara
+                            ? 'rounded-lg border border-[#86EFAC]/40 bg-[#0F1E16] px-4 py-2 font-body text-body-sm font-medium text-[#86EFAC]'
+                            : isNothing
+                              ? 'w-full rounded-xl bg-[#27272A] border border-white/15 px-4 py-3 flex items-center justify-center gap-2 font-hw text-[12px] text-[#F4F4F0]'
+                              : 'glass-btn rounded-sm px-gutter-md py-2 font-label text-label-sm font-semibold text-dark-primary'
                   }
                 >
                   {isTerminal ? (
                     '+ NEW_SESSION'
+                  ) : isEink ? (
+                    'New chat'
                   ) : (
                     <>
                       <span
@@ -287,7 +293,9 @@ export function ChatCardView({
           className={
             isTerminal
               ? 'inline-flex shrink-0 items-center gap-1 border border-[#10B981]/40 bg-[#030604] px-2 py-0.5 font-mono text-[11px] uppercase text-[#34D399] transition-colors hover:border-[#34D399]'
-              : 'inline-flex shrink-0 items-center gap-1 rounded-full border border-dark-outline-variant/60 px-2.5 py-1 font-mono text-label-sm text-dark-on-surface-variant transition-colors hover:text-dark-on-surface'
+              : isEink
+                ? 'inline-flex shrink-0 items-center gap-1 rounded-xl border border-[#C6BEB0] bg-[#E7E1D4] px-3 py-1 font-body text-[12px] font-medium text-[#1C1917]'
+                : 'inline-flex shrink-0 items-center gap-1 rounded-full border border-dark-outline-variant/60 px-2.5 py-1 font-mono text-label-sm text-dark-on-surface-variant transition-colors hover:text-dark-on-surface'
           }
         >
           <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
@@ -446,16 +454,18 @@ export function ChatCardView({
               className={
                 isTerminal
                   ? 'shrink-0 font-mono text-[11px] font-bold text-[#34D399] disabled:opacity-40'
-                  : isNothing
-                    ? 'w-11 h-11 shrink-0 rounded-xl bg-[#D71921] text-white flex items-center justify-center transition-colors hover:bg-[#D71921]/90 disabled:opacity-50'
-                    : 'flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-dark-primary-container text-dark-on-primary-container transition-colors hover:bg-dark-primary disabled:opacity-40'
+                  : isEink
+                    ? 'flex h-10 w-11 shrink-0 items-center justify-center rounded-xl bg-[#1C1917] text-[#F5F1E8] disabled:opacity-40'
+                    : isNothing
+                      ? 'w-11 h-11 shrink-0 rounded-xl bg-[#D71921] text-white flex items-center justify-center transition-colors hover:bg-[#D71921]/90 disabled:opacity-50'
+                      : 'flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-dark-primary-container text-dark-on-primary-container transition-colors hover:bg-dark-primary disabled:opacity-40'
               }
             >
               {isTerminal ? (
                 '[SEND]'
               ) : (
                 <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
-                  send
+                  {isEink ? 'arrow_upward' : 'send'}
                 </span>
               )}
             </button>

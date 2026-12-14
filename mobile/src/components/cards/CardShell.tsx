@@ -50,6 +50,7 @@ export function CardShell({ icon, tone = 'primary', title, subtitle, headerRight
               {title}
             </h2>
           </div>
+          {headerRight}
           {false && (
             <button
               type="button"

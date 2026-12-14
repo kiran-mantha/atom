@@ -147,6 +147,8 @@ export function NotesCardView({
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'spatial';
   const isTerminal =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'terminal';
+  const isEink =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'eink';
 
   const openNew = () => {
     const id = onAdd('', '');
@@ -342,7 +344,9 @@ export function NotesCardView({
             className={
               isTerminal
                 ? 'bg-[#34D399] px-3 py-1.5 font-mono text-[11px] font-bold text-[#042F21] transition-opacity hover:opacity-90'
-                : isUtility
+                : isEink
+                  ? 'rounded-xl border border-[#C6BEB0] bg-[#E7E1D4] px-4 py-2 font-body text-[13px] font-medium text-[#1C1917]'
+                  : isUtility
                   ? 'rounded-none border border-[#84CC16] bg-[#252D20] px-4 py-2 font-mono text-label-sm font-bold text-[#A3E635]'
                   : isNiagara
                     ? 'rounded-lg border border-[#86EFAC]/40 bg-[#0F1E16] px-4 py-2 font-body text-body-sm font-medium text-[#86EFAC]'

@@ -117,12 +117,17 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
   const isNiagara = settings.themeId === 'niagara';
   const isUtility = settings.themeId === 'utility';
   const isNothing = settings.themeId === 'nothing';
+  const isEink = settings.themeId === 'eink';
   const sectionTone = (fallback: string, alt = false) =>
     isNothing
       ? alt
         ? 'border-white/[0.42] bg-white/[0.16] text-white'
         : 'border-[#D71921]/[0.42] bg-[#D71921]/[0.16] text-[#D71921]'
-      : isNiagara
+      : isEink
+        ? alt
+          ? 'border-[#1C1917]/[0.42] bg-[#1C1917]/[0.16] text-[#1C1917]'
+          : 'border-[#B45309]/[0.42] bg-[#B45309]/[0.16] text-[#B45309]'
+        : isNiagara
         ? alt
           ? 'border-[#FB923C]/42 bg-[#FB923C]/16 text-[#FB923C]'
           : 'border-[#86EFAC]/42 bg-[#86EFAC]/16 text-[#86EFAC]'
@@ -195,8 +200,15 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
   const liveOptions = LIVE_PRESETS;
   const pendingUpdate = updater.update;
 
-  const updateBadgeTone =
-    updater.status === 'error'
+  const updateBadgeTone = isEink
+    ? updater.status === 'error'
+      ? 'border-dark-error bg-dark-error/10 text-dark-error'
+      : updater.status === 'available'
+        ? 'border-[#B45309] bg-[#B45309]/15 text-[#B45309]'
+        : updater.status === 'current' || updater.status === 'checking'
+          ? 'border-[#B45309] bg-transparent text-[#B45309]'
+          : 'border-[#1C1917] bg-transparent text-[#57534E]'
+    : updater.status === 'error'
       ? 'border-dark-error/40 bg-dark-error/15 text-dark-error'
       : updater.status === 'available'
         ? 'border-dark-primary/50 bg-dark-primary-container/20 text-dark-primary'
@@ -307,7 +319,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                         ? 'border-dark-primary/50 bg-dark-primary-container/20 text-dark-primary'
                         : isUtility
                           ? 'border-[#84CC16] bg-[#252D20] text-[#84CC16]'
-                          : 'border-dark-outline-variant text-dark-on-surface-variant'
+                          : isEink
+                            ? 'border-[#B45309] text-[#B45309]'
+                            : 'border-dark-outline-variant text-dark-on-surface-variant'
                   }`
             }
           >
@@ -380,7 +394,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             }
           >
             <span
-              className={`material-symbols-outlined text-title-sm ${isNothing ? 'text-[#D71921]' : ''}`}
+              className={`material-symbols-outlined text-title-sm ${
+                isNothing ? 'text-[#D71921]' : isEink ? 'text-[#B45309]' : ''
+              }`}
               aria-hidden="true"
             >
               wifi_tethering
@@ -510,7 +526,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           squareBadge={isUtility}
           nothing={isNothing}
           icon="eco"
-          tone={sectionTone('border-dark-primary/40 bg-dark-primary-container/20 text-dark-primary')}
+          tone={sectionTone('border-dark-primary/40 bg-dark-primary-container/20 text-dark-primary', isEink)}
           title="Appearance & Battery"
           subtitle="Ambient effects & theme"
         >
@@ -528,16 +544,20 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                 className={
                   isNothing
                     ? 'block text-[13px] font-medium text-[#F4F4F0]'
-                    : 'block font-title text-title-sm text-dark-on-surface'
+                    : isEink
+                      ? 'block font-body text-[13px] font-medium text-[#1C1917]'
+                      : 'block font-title text-title-sm text-dark-on-surface'
                 }
               >
-                {isNothing ? 'Theme Selection' : 'Theme'}
+                {isNothing || isEink ? 'Theme Selection' : 'Theme'}
               </span>
               <span
                 className={
                   isNothing
                     ? 'block truncate font-mono text-[11px] text-[#D71921]'
-                    : 'block truncate font-mono text-mono-xs text-dark-on-surface-variant'
+                    : isEink
+                      ? 'block truncate font-mono text-[11px] text-[#B45309]'
+                      : 'block truncate font-mono text-mono-xs text-dark-on-surface-variant'
                 }
               >
                 {getTheme(settings.themeId).code} · {getTheme(settings.themeId).name}
@@ -569,7 +589,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                 className={
                   isNothing
                     ? 'block text-[13px] font-medium text-[#F4F4F0]'
-                    : 'block font-title text-title-sm text-dark-on-surface'
+                    : isEink
+                      ? 'block font-body text-[13px] font-medium text-[#1C1917]'
+                      : 'block font-title text-title-sm text-dark-on-surface'
                 }
               >
                 Fireflies
@@ -591,13 +613,17 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                   ? `h-[26px] w-[46px] rounded-full border ${
                       settings.fireflies ? 'border-[#D71921] bg-[#D71921]' : 'border-white/[0.18] bg-[#0E0E11]'
                     }`
-                  : isUtility
-                    ? `h-6 w-11 rounded-[2px] border ${
-                        settings.fireflies ? 'border-[#84CC16] bg-[#65A30D]' : 'border-[#333A31] bg-[#0D0F0C]'
+                  : isEink
+                    ? `h-[26px] w-[46px] rounded-full border ${
+                        settings.fireflies ? 'border-[#B45309] bg-[#B45309]' : 'border-[#1C1917] bg-[#EDE7DA]'
                       }`
-                    : `h-6 w-11 rounded-full ${
-                        settings.fireflies ? 'bg-dark-primary-container' : 'bg-dark-surface-container-highest'
-                      }`
+                    : isUtility
+                      ? `h-6 w-11 rounded-[2px] border ${
+                          settings.fireflies ? 'border-[#84CC16] bg-[#65A30D]' : 'border-[#333A31] bg-[#0D0F0C]'
+                        }`
+                      : `h-6 w-11 rounded-full ${
+                          settings.fireflies ? 'bg-dark-primary-container' : 'bg-dark-surface-container-highest'
+                        }`
               }`}
             >
               <span
@@ -606,13 +632,17 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                     ? `left-[3px] top-[3px] h-[18px] w-[18px] rounded-full bg-white ${
                         settings.fireflies ? 'translate-x-[20px]' : ''
                       }`
-                    : isUtility
-                      ? `top-0.5 h-4 w-4 rounded-[1px] ${
-                          settings.fireflies ? 'translate-x-5 bg-[#0A0E08]' : 'translate-x-0.5 bg-[#E5E9E3]'
+                    : isEink
+                      ? `left-[3px] top-[3px] h-[18px] w-[18px] rounded-full ${
+                          settings.fireflies ? 'translate-x-[20px] bg-[#FAF7F0]' : 'bg-[#1C1917]'
                         }`
-                      : `top-0.5 h-5 w-5 rounded-full bg-white ${
-                          settings.fireflies ? 'translate-x-5' : 'translate-x-0.5'
-                        }`
+                      : isUtility
+                        ? `top-0.5 h-4 w-4 rounded-[1px] ${
+                            settings.fireflies ? 'translate-x-5 bg-[#0A0E08]' : 'translate-x-0.5 bg-[#E5E9E3]'
+                          }`
+                        : `top-0.5 h-5 w-5 rounded-full bg-white ${
+                            settings.fireflies ? 'translate-x-5' : 'translate-x-0.5'
+                          }`
                 }`}
               />
             </span>
@@ -639,7 +669,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                 className={
                   isNothing
                     ? 'block text-[13px] font-semibold text-[#F4F4F0]'
-                    : 'block font-title text-title-sm text-dark-on-surface'
+                    : isEink
+                      ? 'block font-body text-[13px] font-medium text-[#1C1917]'
+                      : 'block font-title text-title-sm text-dark-on-surface'
                 }
               >
                 ATOM Mobile
@@ -665,7 +697,11 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             </span>
           </div>
 
-          {isNothing && <p className="text-[12px] font-medium text-[#D71921]">{nothingStatus}</p>}
+          {(isNothing || isEink) && (
+            <p className={`text-[12px] font-medium ${isNothing ? 'text-[#D71921]' : 'text-[#B45309]'}`}>
+              {nothingStatus}
+            </p>
+          )}
 
           {pendingUpdate && (
             <div
