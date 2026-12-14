@@ -195,6 +195,12 @@ export function HomeScreen({ app, onOpenVoice, onOpenConfig, voiceMinimized = fa
                   auto_awesome
                 </span>
               </span>
+            ) : theme.id === 'spatial' ? (
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#C084FC]/50 bg-[#C084FC]/20 text-[#E9D5FF]">
+                <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                  auto_awesome
+                </span>
+              </span>
             ) : theme.id === 'eink' ? null : (
               <img
                 src="/atom.svg"

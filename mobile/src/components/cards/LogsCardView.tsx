@@ -71,6 +71,8 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'utility';
   const isNiagara =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'niagara';
+  const isSpatial =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'spatial';
 
   const shiftMonth = (delta: number) => {
     setCalMonth(({ year, month }) => {
@@ -102,6 +104,19 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
       tone="secondary"
       title="Logs"
       subtitle={`${visibleLogs.length} Entr${visibleLogs.length === 1 ? 'y' : 'ies'} · ${selectedDate === todayIso ? 'Today' : selectedDate === yesterdayIso ? 'Yesterday' : selectedDate}`}
+      headerRight={
+        isSpatial ? (
+          <button
+            type="button"
+            onClick={openCalendar}
+            aria-label="Choose log date"
+            aria-expanded={calendarOpen}
+            className="rounded-full border border-[#F472B6]/40 bg-[#F472B6]/20 px-2.5 py-1 font-mono text-label-sm text-[#FBCFE8] transition-colors hover:bg-[#F472B6]/30"
+          >
+            {selectedDate}
+          </button>
+        ) : undefined
+      }
       onClose={onClose}
     >
       {/* Date selector pills + customized calendar toggle */}
@@ -137,7 +152,13 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                             ? 'bg-[#25160B] border-[#FB923C]/50 text-[#FB923C]'
                             : 'bg-[#0E1318] border-white/10 text-[#94A3B8]'
                         }`
-                      : `rounded-full px-3 py-1 font-label text-label-sm transition-colors ${
+                      : isSpatial
+                        ? `rounded-full px-3 py-1 font-mono text-mono-xs border transition-colors ${
+                            active
+                              ? 'bg-[#C084FC]/25 border-[#C084FC]/50 text-[#E9D5FF]'
+                              : 'bg-white/5 border-white/10 text-[#C4B5FD]'
+                          }`
+                        : `rounded-full px-3 py-1 font-label text-label-sm transition-colors ${
                           active
                             ? 'bg-dark-secondary/25 text-dark-secondary border border-dark-secondary/40'
                             : 'bg-dark-surface-container-low text-dark-on-surface-variant border border-dark-outline-variant/50'
@@ -150,33 +171,35 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
           })}
         </div>
 
-        <button
-          type="button"
-          onClick={openCalendar}
-          aria-label="Choose log date"
-          aria-expanded={calendarOpen}
-          className={
-            isUtility
-              ? `flex items-center gap-1.5 border px-2.5 py-1 font-mono text-mono-xs transition-colors ${
-                  calendarOpen
-                    ? 'bg-[#252D20] border-[#84CC16] text-[#A3E635]'
-                    : 'bg-[#1B1F1A] border-[#333A31] text-[#A3B19B]'
-                }`
-              : `flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-mono-xs transition-colors ${
-                  calendarOpen
-                    ? 'bg-dark-primary-container/25 text-dark-primary border border-dark-primary/40'
-                    : 'bg-dark-surface-container-low text-dark-on-surface-variant border border-dark-outline-variant/50'
-                }`
-          }
-        >
-          <span
-            className={`material-symbols-outlined text-[15px] ${isUtility ? 'text-[#84CC16]' : ''}`}
-            aria-hidden="true"
+        {!isSpatial && (
+          <button
+            type="button"
+            onClick={openCalendar}
+            aria-label="Choose log date"
+            aria-expanded={calendarOpen}
+            className={
+              isUtility
+                ? `flex items-center gap-1.5 border px-2.5 py-1 font-mono text-mono-xs transition-colors ${
+                    calendarOpen
+                      ? 'bg-[#252D20] border-[#84CC16] text-[#A3E635]'
+                      : 'bg-[#1B1F1A] border-[#333A31] text-[#A3B19B]'
+                  }`
+                : `flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-mono-xs transition-colors ${
+                    calendarOpen
+                      ? 'bg-dark-primary-container/25 text-dark-primary border border-dark-primary/40'
+                      : 'bg-dark-surface-container-low text-dark-on-surface-variant border border-dark-outline-variant/50'
+                  }`
+            }
           >
-            calendar_month
-          </span>
-          <span>{selectedDate}</span>
-        </button>
+            <span
+              className={`material-symbols-outlined text-[15px] ${isUtility ? 'text-[#84CC16]' : ''}`}
+              aria-hidden="true"
+            >
+              calendar_month
+            </span>
+            <span>{selectedDate}</span>
+          </button>
+        )}
       </div>
 
       {/* Customized Calendar Popover */}

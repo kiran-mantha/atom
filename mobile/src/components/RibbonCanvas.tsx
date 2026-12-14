@@ -1,12 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { getTheme, type ThemeId } from '../lib/themes';
 
-type VizMode = 'ribbon' | 'bars' | 'brutalist-bars' | 'ink-wave' | 'ink-ripples' | 'm3-blob' | 'oscilloscope' | 'dot-matrix';
+type VizMode = 'ribbon' | 'prism-ribbon' | 'bars' | 'brutalist-bars' | 'ink-wave' | 'ink-ripples' | 'm3-blob' | 'oscilloscope' | 'dot-matrix';
 
 function getVizMode(themeId: ThemeId): VizMode {
   switch (themeId) {
     case 'orbital':
-    case 'spatial':
       return 'ribbon';
     case 'nothing':
       return 'dot-matrix';
@@ -24,6 +23,8 @@ function getVizMode(themeId: ThemeId): VizMode {
       return 'ink-ripples';
     case 'material':
       return 'm3-blob';
+    case 'spatial':
+      return 'prism-ribbon';
     default:
       return 'ink-wave';
   }
@@ -132,7 +133,7 @@ export function RibbonCanvas({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalCompositeOperation = 'source-over';
       ctx.filter = 'none';
-      if (viz === 'dot-matrix' || viz === 'm3-blob' || viz === 'brutalist-bars') {
+      if (viz === 'dot-matrix' || viz === 'm3-blob' || viz === 'brutalist-bars' || viz === 'prism-ribbon') {
         ctx.clearRect(0, 0, width, height);
       } else {
         ctx.fillStyle = bgColor;
@@ -317,6 +318,34 @@ export function RibbonCanvas({
         ctx.beginPath();
         ctx.arc(cx, cy, 14, 0, Math.PI * 2);
         ctx.fill();
+      } else if (viz === 'prism-ribbon') {
+        // Edge-to-edge Orchid-Rose-Gold Prism Ribbon (themes/07/voice.html)
+        const waves = [
+          { amp: 34, freq: 0.022, spd: 0.7, color: 'rgba(192,132,252,0.85)' },
+          { amp: 26, freq: 0.031, spd: -0.8, color: 'rgba(244,114,182,0.8)' },
+          { amp: 18, freq: 0.045, spd: 0.9, color: 'rgba(251,191,36,0.7)' },
+          { amp: 12, freq: 0.028, spd: -0.55, color: 'rgba(255,255,255,0.9)' }
+        ];
+        const ampScale = 0.15 + level * 1.85;
+        ctx.globalCompositeOperation = 'lighter';
+        const cy = height / 2;
+        waves.forEach((w, idx) => {
+          ctx.strokeStyle = w.color;
+          ctx.lineWidth = idx === 3 ? 1.5 : 3;
+          ctx.shadowColor = w.color;
+          ctx.shadowBlur = 16;
+          ctx.beginPath();
+          for (let x = 0; x <= width; x += 2) {
+            const env = Math.pow(Math.sin((x / width) * Math.PI), 1.6);
+            const y = cy + Math.sin(x * w.freq + time * w.spd) * w.amp * env * ampScale;
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        });
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.shadowBlur = 0;
+        time += 0.03;
       } else if (viz === 'brutalist-bars') {
         // 11 chunky neo-brutalist bars with hard #111111 shadow & border (themes/06/voice.html)
         const palette = ['#D9F99D', '#FDE047', '#FF4D29', '#FDBA74'];

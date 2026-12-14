@@ -65,6 +65,8 @@ export function ChatCardView({
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'nothing';
   const isBrutalist =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'brutalist';
+  const isSpatial =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'spatial';
 
   const submit = () => {
     const value = draft.trim();
@@ -80,6 +82,20 @@ export function ChatCardView({
         icon="chat_bubble"
         title="Atom Chat"
         subtitle={hasApiKey ? model : 'No API key set'}
+        headerRight={
+          isSpatial && hasApiKey ? (
+            <button
+              type="button"
+              onClick={onNewChat}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#C084FC] px-3.5 py-2 font-body text-body-sm font-medium text-[#1E0B36] transition-opacity hover:opacity-90"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                add
+              </span>
+              <span>New chat</span>
+            </button>
+          ) : undefined
+        }
         onClose={onClose}
       >
         {!hasApiKey ? (
@@ -102,43 +118,45 @@ export function ChatCardView({
           </div>
         ) : (
           <>
-            <div
-              className={
-                isUtility
-                  ? '-mx-gutter-md -mt-gutter-md flex items-center gap-gutter-sm border-b border-[#2B3129] bg-[#141713] p-gutter-md'
-                  : isNiagara
-                    ? 'flex items-center gap-gutter-sm border-b border-white/10 pb-gutter-sm'
-                    : isNothing
-                      ? '-mx-gutter-md -mt-gutter-md flex items-center gap-gutter-sm border-b border-dashed border-white/[0.15] bg-[#161618] p-gutter-md'
-                      : 'flex items-center gap-gutter-sm border-b border-dark-outline-variant/60 pb-gutter-sm'
-              }
-            >
-              <button
-                type="button"
-                onClick={onNewChat}
+            {!isSpatial && (
+              <div
                 className={
                   isUtility
-                    ? 'rounded-none border border-[#84CC16] bg-[#252D20] px-4 py-2 font-mono text-label-sm font-bold text-[#A3E635]'
+                    ? '-mx-gutter-md -mt-gutter-md flex items-center gap-gutter-sm border-b border-[#2B3129] bg-[#141713] p-gutter-md'
                     : isNiagara
-                      ? 'rounded-lg border border-[#86EFAC]/40 bg-[#0F1E16] px-4 py-2 font-body text-body-sm font-medium text-[#86EFAC]'
+                      ? 'flex items-center gap-gutter-sm border-b border-white/10 pb-gutter-sm'
                       : isNothing
-                        ? 'w-full rounded-xl bg-[#27272A] border border-white/15 px-4 py-3 flex items-center justify-center gap-2 font-hw text-[12px] text-[#F4F4F0]'
-                        : 'glass-btn rounded-sm px-gutter-md py-2 font-label text-label-sm font-semibold text-dark-primary'
+                        ? '-mx-gutter-md -mt-gutter-md flex items-center gap-gutter-sm border-b border-dashed border-white/[0.15] bg-[#161618] p-gutter-md'
+                        : 'flex items-center gap-gutter-sm border-b border-dark-outline-variant/60 pb-gutter-sm'
                 }
               >
-                <span
+                <button
+                  type="button"
+                  onClick={onNewChat}
                   className={
-                    isNothing
-                      ? 'material-symbols-outlined text-[18px] text-[#D71921]'
-                      : 'material-symbols-outlined text-title-sm'
+                    isUtility
+                      ? 'rounded-none border border-[#84CC16] bg-[#252D20] px-4 py-2 font-mono text-label-sm font-bold text-[#A3E635]'
+                      : isNiagara
+                        ? 'rounded-lg border border-[#86EFAC]/40 bg-[#0F1E16] px-4 py-2 font-body text-body-sm font-medium text-[#86EFAC]'
+                        : isNothing
+                          ? 'w-full rounded-xl bg-[#27272A] border border-white/15 px-4 py-3 flex items-center justify-center gap-2 font-hw text-[12px] text-[#F4F4F0]'
+                          : 'glass-btn rounded-sm px-gutter-md py-2 font-label text-label-sm font-semibold text-dark-primary'
                   }
-                  aria-hidden="true"
                 >
-                  {isBrutalist ? 'add' : 'add_comment'}
-                </span>
-                <span>New chat</span>
-              </button>
-            </div>
+                  <span
+                    className={
+                      isNothing
+                        ? 'material-symbols-outlined text-[18px] text-[#D71921]'
+                        : 'material-symbols-outlined text-title-sm'
+                    }
+                    aria-hidden="true"
+                  >
+                    {isBrutalist ? 'add' : 'add_comment'}
+                  </span>
+                  <span>New chat</span>
+                </button>
+              </div>
+            )}
 
             <div className="no-scrollbar flex flex-1 min-h-0 flex-col gap-gutter-xs overflow-y-auto">
               {sessions.length === 0 &&
@@ -153,6 +171,20 @@ export function ChatCardView({
                       </span>
                     </div>
                     <p className="max-w-[240px] font-body text-body-sm text-[#52525B]">
+                      No chats yet. Tap "New chat" to start a conversation.
+                    </p>
+                  </div>
+                ) : isSpatial ? (
+                  <div className="flex flex-1 flex-col items-center justify-center gap-3 px-4 text-center">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#C084FC]/40 bg-[#C084FC]/15 text-[#E9D5FF]">
+                      <span
+                        className="material-symbols-outlined text-title-md"
+                        aria-hidden="true"
+                      >
+                        chat_bubble_outline
+                      </span>
+                    </div>
+                    <p className="max-w-[240px] font-body text-body-sm text-[#C4B5FD]">
                       No chats yet. Tap "New chat" to start a conversation.
                     </p>
                   </div>
@@ -226,6 +258,19 @@ export function ChatCardView({
       icon="chat_bubble"
       title={activeSession?.title ?? 'Chat'}
       subtitle={hasApiKey ? model : 'No API key set'}
+      headerRight={
+        <button
+          type="button"
+          onClick={() => onSwitchChat(null)}
+          aria-label="Back to all chats"
+          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-dark-outline-variant/60 px-2.5 py-1 font-mono text-label-sm text-dark-on-surface-variant transition-colors hover:text-dark-on-surface"
+        >
+          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+            arrow_back
+          </span>
+          <span>Chats</span>
+        </button>
+      }
       onClose={() => onSwitchChat(null)}
     >
       {!hasApiKey ? (

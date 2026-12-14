@@ -143,6 +143,8 @@ export function NotesCardView({
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'nothing';
   const isBrutalist =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'brutalist';
+  const isSpatial =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'spatial';
 
   const openNew = () => {
     const id = onAdd('', '');
@@ -300,36 +302,52 @@ export function NotesCardView({
       tone="primary"
       title="Notes"
       subtitle={`${notes.length} Document${notes.length === 1 ? '' : 's'} · Markdown`}
-      onClose={onClose}
-    >
-      <div
-        className={
-          isUtility
-            ? '-mx-gutter-md -mt-gutter-md flex items-center border-b border-[#2B3129] bg-[#141713] p-gutter-md'
-            : isNiagara
-              ? 'border-b border-white/10 pb-gutter-sm'
-              : 'flex items-center justify-between border-b border-dark-outline-variant/60 pb-gutter-sm'
-        }
-      >
-        <button
-          type="button"
-          onClick={openNew}
-          className={
-            isUtility
-              ? 'rounded-none border border-[#84CC16] bg-[#252D20] px-4 py-2 font-mono text-label-sm font-bold text-[#A3E635]'
-              : isNiagara
-                ? 'rounded-lg border border-[#86EFAC]/40 bg-[#0F1E16] px-4 py-2 font-body text-body-sm font-medium text-[#86EFAC]'
-                : 'glass-btn inline-flex items-center gap-1.5 rounded-sm px-gutter-md py-2 font-label text-label-sm font-semibold text-dark-primary'
-          }
-        >
-          {isBrutalist && (
+      headerRight={
+        isSpatial ? (
+          <button
+            type="button"
+            onClick={openNew}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#C084FC] px-3.5 py-2 font-body text-body-sm font-medium text-[#1E0B36] transition-opacity hover:opacity-90"
+          >
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
               add
             </span>
-          )}
-          <span>New note</span>
-        </button>
-      </div>
+            <span>New note</span>
+          </button>
+        ) : undefined
+      }
+      onClose={onClose}
+    >
+      {!isSpatial && (
+        <div
+          className={
+            isUtility
+              ? '-mx-gutter-md -mt-gutter-md flex items-center border-b border-[#2B3129] bg-[#141713] p-gutter-md'
+              : isNiagara
+                ? 'border-b border-white/10 pb-gutter-sm'
+                : 'flex items-center justify-between border-b border-dark-outline-variant/60 pb-gutter-sm'
+          }
+        >
+          <button
+            type="button"
+            onClick={openNew}
+            className={
+              isUtility
+                ? 'rounded-none border border-[#84CC16] bg-[#252D20] px-4 py-2 font-mono text-label-sm font-bold text-[#A3E635]'
+                : isNiagara
+                  ? 'rounded-lg border border-[#86EFAC]/40 bg-[#0F1E16] px-4 py-2 font-body text-body-sm font-medium text-[#86EFAC]'
+                  : 'glass-btn inline-flex items-center gap-1.5 rounded-sm px-gutter-md py-2 font-label text-label-sm font-semibold text-dark-primary'
+            }
+          >
+            {isBrutalist && (
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                add
+              </span>
+            )}
+            <span>New note</span>
+          </button>
+        </div>
+      )}
 
       <div
         className={`no-scrollbar flex flex-1 min-h-0 flex-col overflow-y-auto ${
@@ -345,6 +363,17 @@ export function NotesCardView({
                 </span>
               </div>
               <p className="max-w-[240px] font-body text-body-sm text-[#52525B]">
+                No notes yet. Tap New note to create a markdown document.
+              </p>
+            </div>
+          ) : isSpatial ? (
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 px-4 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#C084FC]/40 bg-[#C084FC]/15 text-[#E9D5FF]">
+                <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                  description
+                </span>
+              </div>
+              <p className="max-w-[240px] font-body text-body-sm text-[#C4B5FD]">
                 No notes yet. Tap New note to create a markdown document.
               </p>
             </div>

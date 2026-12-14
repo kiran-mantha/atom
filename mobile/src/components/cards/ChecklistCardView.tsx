@@ -39,6 +39,12 @@ export function ChecklistCardView({
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'niagara';
   const isNothing =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'nothing';
+  const isSpatial =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'spatial';
+  const cycleTag = () => {
+    const idx = TAGS.findIndex((t) => t.value === tag);
+    setTag(TAGS[(idx + 1) % TAGS.length].value);
+  };
   const visibleItems = items.filter((item) => item.tag === tag);
   const activeItems = visibleItems.filter((item) => !item.completed);
   const completedItems = visibleItems.filter((item) => item.completed);
@@ -58,6 +64,18 @@ export function ChecklistCardView({
       icon="checklist"
       title="Daily Tasks"
       subtitle={`${active} Active`}
+      headerRight={
+        isSpatial ? (
+          <button
+            type="button"
+            onClick={cycleTag}
+            aria-label={`Filter category: ${tag}`}
+            className="rounded-full border border-[#C084FC]/40 bg-[#C084FC]/20 px-2.5 py-1 font-mono text-label-sm uppercase text-[#E9D5FF] transition-colors hover:bg-[#C084FC]/30"
+          >
+            {tag}
+          </button>
+        ) : undefined
+      }
       onClose={onClose}
     >
       <form
@@ -147,7 +165,7 @@ export function ChecklistCardView({
               ))}
             </div>
           </div>
-        ) : (
+        ) : isSpatial ? null : (
           <div className="flex items-center gap-1">
             {TAGS.map((option) => (
               <button

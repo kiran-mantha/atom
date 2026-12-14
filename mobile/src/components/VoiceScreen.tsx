@@ -191,8 +191,8 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
     </div>
   );
 
-  // 1. Orbital & Liquid Spatial Glass: Classic floating AMOLED/Spatial layout
-  if (theme.id === 'orbital' || theme.id === 'spatial') {
+  // 1. Orbital: Classic floating AMOLED layout
+  if (theme.id === 'orbital') {
     return (
       <div
         className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col justify-between bg-transparent pt-gutter-lg"
@@ -556,6 +556,89 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
             END
           </button>
         </div>
+      </div>
+    );
+  }
+
+  // 2b. Liquid Spatial (Theme 07): Prism Glass Ribbon (themes/07/voice.html)
+  if (theme.id === 'spatial') {
+    return (
+      <div
+        className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col justify-between pt-gutter-lg"
+        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 1.5rem)' }}
+      >
+        <header className="flex items-start justify-between px-gutter-md safe-top">
+          <span className="font-mono text-mono-xs tabular-nums text-[#C4B5FD]">
+            {mm}:{ss}
+          </span>
+          <span className="rounded-full border border-white/[0.16] bg-[#181224]/50 px-3 py-1 font-mono text-label-sm uppercase text-[#F472B6] backdrop-blur-md">
+            ● {state.label}
+          </span>
+          <div className="flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={app.audio.toggleMicMute}
+              aria-label={app.audio.micMuted ? 'Unmute microphone' : 'Mute microphone'}
+              className={`flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-colors ${
+                app.audio.micMuted
+                  ? 'border-[#F43F5E]/60 bg-[#F43F5E]/25 text-[#FDA4AF]'
+                  : 'border-white/[0.16] bg-[#181224]/50 text-[#E9D5FF]'
+              }`}
+            >
+              <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                {app.audio.micMuted ? 'mic_off' : 'mic'}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={app.audio.toggleSpeakerMute}
+              aria-label={app.audio.speakerMuted ? 'Unmute speaker' : 'Mute speaker'}
+              className={`flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-colors ${
+                app.audio.speakerMuted
+                  ? 'border-[#F43F5E]/60 bg-[#F43F5E]/25 text-[#FDA4AF]'
+                  : 'border-white/[0.16] bg-[#181224]/50 text-[#E9D5FF]'
+              }`}
+            >
+              <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                {app.audio.speakerMuted ? 'volume_off' : 'volume_up'}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={onMinimize}
+              aria-label="Minimize voice session"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.16] bg-[#181224]/50 text-[#E9D5FF] backdrop-blur-md"
+            >
+              <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                picture_in_picture_alt
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={end}
+              aria-label="End voice session"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#F43F5E]/60 bg-[#F43F5E]/25 text-[#FDA4AF]"
+            >
+              <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                call_end
+              </span>
+            </button>
+          </div>
+        </header>
+
+        <main className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 flex-col items-center justify-center">
+          <div className="w-full">
+            <RibbonCanvas energy={energy} active={active} themeId={themeId} />
+          </div>
+          <div className="pointer-events-auto">
+            {startOrKeyCta}
+            {errorBlock}
+          </div>
+        </main>
+
+        <footer className="relative z-10 mt-auto max-h-[26vh] overflow-y-auto px-gutter-lg text-center">
+          {transcriptList}
+        </footer>
       </div>
     );
   }

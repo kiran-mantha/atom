@@ -23,11 +23,12 @@ interface CardShellProps {
   tone?: Tone;
   title: string;
   subtitle: string;
+  headerRight?: ReactNode;
   onClose: () => void;
   children: ReactNode;
 }
 
-export function CardShell({ icon, tone = 'primary', title, subtitle, onClose, children }: CardShellProps) {
+export function CardShell({ icon, tone = 'primary', title, subtitle, headerRight, onClose, children }: CardShellProps) {
   const styles = TONE_STYLES[tone];
   const themeId =
     typeof document !== 'undefined' ? document.documentElement.dataset.theme : undefined;
@@ -172,6 +173,7 @@ export function CardShell({ icon, tone = 'primary', title, subtitle, onClose, ch
             <span className="font-mono text-label-sm uppercase text-dark-on-surface-variant">{subtitle}</span>
           </div>
         </div>
+        {headerRight}
       </header>
       {children}
     </section>
