@@ -8,3 +8,106 @@
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+
+/* Config 09 — Warm Editorial (themes/09/config_09_warm_editorial) */
+[data-theme='editorial'] header:has(button[aria-label='Back to Home']) .smoked-glass-panel,
+[data-theme='editorial'] .config-screen .smoked-glass-panel {
+  background: #211C18 !important;
+  border: 1px solid rgba(229, 169, 60, 0.20) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+}
+
+[data-theme='editorial'] .config-screen .smoked-glass-panel {
+  gap: 14px !important;
+}
+
+[data-theme='editorial'] .config-screen section > div:first-child {
+  border-bottom-color: rgba(229, 169, 60, 0.20) !important;
+  padding-bottom: 12px !important;
+}
+
+[data-theme='editorial'] .config-screen .smoked-glass-subcard {
+  background: #191512 !important;
+  border: 1px solid rgba(229, 169, 60, 0.20) !important;
+  border-radius: 10px !important;
+}
+
+[data-theme='editorial'] .config-screen .smoked-glass-panel .smoked-glass-subcard {
+  padding: 12px 14px !important;
+}
+
+[data-theme='editorial'] .config-screen .recessed-glass-input {
+  background: #191512 !important;
+  border: 1px solid rgba(229, 169, 60, 0.20) !important;
+  border-radius: 10px !important;
+  color: #F5EFE6 !important;
+}
+
+[data-theme='editorial'] .config-screen .recessed-glass-input::placeholder {
+  color: #B0A496 !important;
+}
+
+[data-theme='editorial'] .config-screen .glass-btn {
+  background: #191512 !important;
+  border: 1px solid rgba(229, 169, 60, 0.20) !important;
+  border-radius: 10px !important;
+  color: #F5EFE6 !important;
+}
+
+[data-theme='editorial'] .config-screen .glass-btn:hover:not(:disabled) {
+  background: #211A15 !important;
+  border-color: rgba(229, 169, 60, 0.45) !important;
+}
+
+[data-theme='editorial'] .config-screen .glass-btn.text-dark-secondary {
+  color: #E9C46A !important;
+}
+
+[data-theme='editorial'] .config-screen .glass-btn.text-dark-error {
+  color: #F87171 !important;
+}
+
+/* Section icon badges alternate between accent gold and accent2 terracotta */
+[data-theme='editorial'] .config-screen section:nth-of-type(odd) > div:first-child > div:first-child {
+  background: rgba(229, 169, 60, 0.16) !important;
+  border-color: rgba(229, 169, 60, 0.42) !important;
+  color: #E5A93C !important;
+}
+
+[data-theme='editorial'] .config-screen section:nth-of-type(even) > div:first-child > div:first-child {
+  background: rgba(217, 119, 87, 0.16) !important;
+  border-color: rgba(217, 119, 87, 0.42) !important;
+  color: #D97757 !important;
+}
+
+/* Fireflies toggle */
+[data-theme='editorial'] .config-screen button[role='switch'] > span:last-child {
+  width: 46px !important;
+  height: 26px !important;
+  border-radius: 9999px !important;
+  border: 1px solid rgba(229, 169, 60, 0.20) !important;
+  background: #191512 !important;
+}
+
+[data-theme='editorial'] .config-screen button[role='switch'][aria-checked='true'] > span:last-child {
+  background: #E5A93C !important;
+  border-color: #E5A93C !important;
+}
+
+[data-theme='editorial'] .config-screen button[role='switch'] > span:last-child > span {
+  width: 18px !important;
+  height: 18px !important;
+  top: 3px !important;
+  left: 3px !important;
+  background: #F5EFE6 !important;
+}
+
+[data-theme='editorial'] .config-screen button[role='switch'][aria-checked='true'] > span:last-child > span {
+  transform: translateX(20px) !important;
+  background: #161311 !important;
+}
+
+[data-theme='editorial'] .config-screen button[role='switch'][aria-checked='false'] > span:last-child > span {
+  transform: translateX(0) !important;
+}

@@ -120,6 +120,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
   const isEink = settings.themeId === 'eink';
   const isBrutalist = settings.themeId === 'brutalist';
   const isSpatial = settings.themeId === 'spatial';
+  const isEditorial = settings.themeId === 'editorial';
   const sectionTone = (fallback: string, alt = false) =>
     isNothing
       ? alt
@@ -202,7 +203,11 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
   const liveOptions = LIVE_PRESETS;
   const pendingUpdate = updater.update;
 
-  const updateBadgeTone = isEink
+  const updateBadgeTone = isEditorial
+    ? updater.status === 'error'
+      ? 'border-dark-error/50 bg-transparent text-dark-error'
+      : 'border-[#E5A93C] bg-transparent text-[#E5A93C]'
+    : isEink
     ? updater.status === 'error'
       ? 'border-dark-error bg-dark-error/10 text-dark-error'
       : updater.status === 'available'
@@ -244,6 +249,15 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             ? 'Up to date'
             : 'Not checked yet';
 
+  const editorialStatus =
+    updater.status === 'checking'
+      ? 'Checking for updates…'
+      : updater.status === 'error'
+        ? 'Update check failed'
+        : updater.status === 'available'
+          ? `v${updater.update?.version ?? ''} available`
+          : 'Up to date';
+
   return (
     <div
       className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col gap-gutter-md"
@@ -277,10 +291,15 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                   ? 'flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.18] bg-[#0E0E11] text-[#F4F4F0]'
                   : isUtility
                     ? 'flex h-9 w-9 items-center justify-center border border-[#444D40] bg-[#2A3028] text-white'
-                    : 'tray-glass-idle flex h-9 w-9 items-center justify-center rounded-full text-dark-on-surface-variant hover:text-dark-on-surface'
+                    : isEditorial
+                      ? 'flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(229,169,60,0.20)] bg-[#191512] text-[#F5EFE6] transition-colors hover:border-[#E5A93C]'
+                      : 'tray-glass-idle flex h-9 w-9 items-center justify-center rounded-full text-dark-on-surface-variant hover:text-dark-on-surface'
               }
             >
-              <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              <span
+                className={`material-symbols-outlined ${isEditorial ? 'text-[18px]' : 'text-title-sm'}`}
+                aria-hidden="true"
+              >
                 arrow_back
               </span>
             </button>
@@ -289,7 +308,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                 className={
                   isNothing
                     ? 'font-headline text-[19px] font-semibold tracking-tight text-[#F4F4F0]'
-                    : 'font-headline text-headline-md tracking-tight text-dark-on-surface'
+                    : isEditorial
+                      ? 'font-headline text-[19px] font-semibold tracking-tight text-[#F5EFE6]'
+                      : 'font-headline text-headline-md tracking-tight text-dark-on-surface'
                 }
               >
                 Configuration
@@ -314,21 +335,29 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                         ? 'border-[#D71921] bg-[#D71921] text-white'
                         : 'border-[#D71921] text-[#D71921]'
                   }`
-                : `border px-gutter-sm py-0.5 font-mono text-label-sm uppercase transition-colors ${
-                    isUtility ? 'rounded-[2px]' : 'rounded-full'
-                  } ${
-                    saved
-                      ? 'border-success/40 bg-success/20 text-success'
-                      : dirty
-                        ? 'border-dark-primary/50 bg-dark-primary-container/20 text-dark-primary'
-                        : isUtility
-                          ? 'border-[#84CC16] bg-[#252D20] text-[#84CC16]'
-                          : isEink
-                            ? 'border-[#B45309] text-[#B45309]'
-                            : isBrutalist
-                              ? 'border-[#DC2626]/50 bg-white !text-[#DC2626]'
-                              : 'border-dark-outline-variant text-dark-on-surface-variant'
-                  }`
+                : isEditorial
+                  ? `rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase transition-colors ${
+                      saved
+                        ? 'border-[#84CC16] bg-[#84CC16]/15 text-[#84CC16]'
+                        : dirty
+                          ? 'border-[#E5A93C] bg-[#E5A93C] text-[#161311]'
+                          : 'border-[#E5A93C] bg-transparent text-[#E5A93C]'
+                    }`
+                  : `border px-gutter-sm py-0.5 font-mono text-label-sm uppercase transition-colors ${
+                      isUtility ? 'rounded-[2px]' : 'rounded-full'
+                    } ${
+                      saved
+                        ? 'border-success/40 bg-success/20 text-success'
+                        : dirty
+                          ? 'border-dark-primary/50 bg-dark-primary-container/20 text-dark-primary'
+                          : isUtility
+                            ? 'border-[#84CC16] bg-[#252D20] text-[#84CC16]'
+                            : isEink
+                              ? 'border-[#B45309] text-[#B45309]'
+                              : isBrutalist
+                                ? 'border-[#DC2626]/50 bg-white !text-[#DC2626]'
+                                : 'border-dark-outline-variant text-dark-on-surface-variant'
+                    }`
             }
           >
             {saved ? 'Saved' : dirty ? 'Save' : 'Local'}
@@ -407,7 +436,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                     ? 'text-[#B45309]'
                     : isBrutalist
                       ? '!text-[#DC2626]'
-                      : ''
+                      : isEditorial
+                        ? 'text-[#E5A93C]'
+                        : ''
               }`}
               aria-hidden="true"
             >
@@ -558,10 +589,12 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                     ? 'block text-[13px] font-medium text-[#F4F4F0]'
                     : isEink
                       ? 'block font-body text-[13px] font-medium text-[#1C1917]'
-                      : 'block font-title text-title-sm text-dark-on-surface'
+                      : isEditorial
+                        ? 'block font-body text-[13px] font-medium text-[#F5EFE6]'
+                        : 'block font-title text-title-sm text-dark-on-surface'
                 }
               >
-                {isNothing || isEink ? 'Theme Selection' : 'Theme'}
+                {isNothing || isEink || isEditorial ? 'Theme Selection' : 'Theme'}
               </span>
               <span
                 className={
@@ -573,7 +606,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                         ? 'block truncate font-mono text-mono-xs !text-[#DC2626]'
                         : isSpatial
                           ? 'block truncate font-mono text-mono-xs !text-[#F472B6]'
-                          : 'block truncate font-mono text-mono-xs text-dark-on-surface-variant'
+                          : isEditorial
+                            ? 'block truncate font-mono text-[11px] text-[#E5A93C]'
+                            : 'block truncate font-mono text-mono-xs text-dark-on-surface-variant'
                 }
               >
                 {getTheme(settings.themeId).code} · {getTheme(settings.themeId).name}
@@ -607,20 +642,24 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                     ? 'block text-[13px] font-medium text-[#F4F4F0]'
                     : isEink
                       ? 'block font-body text-[13px] font-medium text-[#1C1917]'
-                      : 'block font-title text-title-sm text-dark-on-surface'
+                      : isEditorial
+                        ? 'block font-body text-[13px] font-medium text-[#F5EFE6]'
+                        : 'block font-title text-title-sm text-dark-on-surface'
                 }
               >
                 Fireflies
               </span>
-              <span
-                className={
-                  isNothing
-                    ? 'block font-mono text-[11px] text-[#8E8E93]'
-                    : 'block font-mono text-mono-xs text-dark-on-surface-variant'
-                }
-              >
-                Ambient particles · off saves battery
-              </span>
+              {!isEditorial && (
+                <span
+                  className={
+                    isNothing
+                      ? 'block font-mono text-[11px] text-[#8E8E93]'
+                      : 'block font-mono text-mono-xs text-dark-on-surface-variant'
+                  }
+                >
+                  Ambient particles · off saves battery
+                </span>
+              )}
             </span>
             <span
               aria-hidden="true"
@@ -687,7 +726,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                     ? 'block text-[13px] font-semibold text-[#F4F4F0]'
                     : isEink
                       ? 'block font-body text-[13px] font-medium text-[#1C1917]'
-                      : 'block font-title text-title-sm text-dark-on-surface'
+                      : isEditorial
+                        ? 'block font-body text-[13px] font-semibold text-[#F5EFE6]'
+                        : 'block font-title text-title-sm text-dark-on-surface'
                 }
               >
                 ATOM Mobile
@@ -706,16 +747,26 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
               className={
                 isNothing
                   ? 'shrink-0 rounded-full border border-[#D71921] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#D71921]'
-                  : `shrink-0 rounded-full border px-gutter-sm py-0.5 font-mono text-label-sm uppercase ${updateBadgeTone}`
+                  : isEditorial
+                    ? `shrink-0 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase ${updateBadgeTone}`
+                    : `shrink-0 rounded-full border px-gutter-sm py-0.5 font-mono text-label-sm uppercase ${updateBadgeTone}`
               }
             >
-              {updateBadgeLabel}
+              {isEditorial && updater.status === 'idle' ? 'Current' : updateBadgeLabel}
             </span>
           </div>
 
-          {(isNothing || isEink) && (
-            <p className={`text-[12px] font-medium ${isNothing ? 'text-[#D71921]' : 'text-[#B45309]'}`}>
-              {nothingStatus}
+          {(isNothing || isEink || isEditorial) && (
+            <p
+              className={`text-[12px] font-medium ${
+                isNothing
+                  ? 'text-[#D71921]'
+                  : isEink
+                    ? 'text-[#B45309]'
+                    : 'text-[#E5A93C]'
+              }`}
+            >
+              {isEditorial ? editorialStatus : nothingStatus}
             </p>
           )}
 

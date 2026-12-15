@@ -73,6 +73,8 @@ export function ChatCardView({
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'eink';
   const isMaterial =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'material';
+  const isEditorial =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'editorial';
 
   const submit = () => {
     const value = draft.trim();
@@ -88,6 +90,8 @@ export function ChatCardView({
         icon="chat_bubble"
         title="Atom Chat"
         subtitle={hasApiKey ? model : 'No API key set'}
+        minimalEditorial={isEditorial}
+        minimalEditorialSubtitle={isEditorial}
         headerRight={
           isSpatial && hasApiKey ? (
             <button
@@ -96,6 +100,17 @@ export function ChatCardView({
               className="inline-flex items-center gap-1.5 rounded-full bg-[#C084FC] px-3.5 py-2 font-body text-body-sm font-medium text-[#1E0B36] transition-opacity hover:opacity-90"
             >
               <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                add
+              </span>
+              <span>New chat</span>
+            </button>
+          ) : isEditorial && hasApiKey ? (
+            <button
+              type="button"
+              onClick={onNewChat}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-[#D4A373] px-3.5 py-2 font-body text-body-sm font-medium text-[#161311] transition-colors hover:bg-[#E0B184]"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 add
               </span>
               <span>New chat</span>
@@ -124,7 +139,7 @@ export function ChatCardView({
           </div>
         ) : (
           <>
-            {!isSpatial && (
+            {!isSpatial && !isEditorial && (
               <div
                 className={
                   isTerminal
@@ -212,6 +227,20 @@ export function ChatCardView({
                       Tap + NEW_SESSION or enter a prompt below to start.
                     </p>
                   </div>
+                ) : isEditorial ? (
+                  <div className="flex flex-1 min-h-[210px] flex-col items-center justify-center gap-3 px-4 text-center">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#382F29] bg-[#26201C] text-[#D4A373]">
+                      <span
+                        className="material-symbols-outlined text-title-md"
+                        aria-hidden="true"
+                      >
+                        chat_bubble_outline
+                      </span>
+                    </div>
+                    <p className="max-w-[240px] font-body text-body-sm text-[#A89B8E]">
+                      No chats yet. Tap "New chat" to start a conversation.
+                    </p>
+                  </div>
                 ) : (
                   <p className={
                     isNothing
@@ -282,6 +311,8 @@ export function ChatCardView({
       icon="chat_bubble"
       title={activeSession?.title ?? 'Chat'}
       subtitle={hasApiKey ? model : 'No API key set'}
+      minimalEditorial={isEditorial}
+      minimalEditorialSubtitle={isEditorial}
       headerRight={
         <button
           type="button"
@@ -292,7 +323,9 @@ export function ChatCardView({
               ? 'inline-flex shrink-0 items-center gap-1 border border-[#10B981]/40 bg-[#030604] px-2 py-0.5 font-mono text-[11px] uppercase text-[#34D399] transition-colors hover:border-[#34D399]'
               : isEink
                 ? 'inline-flex shrink-0 items-center gap-1 rounded-xl border border-[#C6BEB0] bg-[#E7E1D4] px-3 py-1 font-body text-[12px] font-medium text-[#1C1917]'
-                : 'inline-flex shrink-0 items-center gap-1 rounded-full border border-dark-outline-variant/60 px-2.5 py-1 font-mono text-label-sm text-dark-on-surface-variant transition-colors hover:text-dark-on-surface'
+                : isEditorial
+                  ? 'inline-flex shrink-0 items-center gap-1.5 rounded-md bg-[#D4A373] px-3.5 py-2 font-body text-body-sm font-medium text-[#161311] transition-colors hover:bg-[#E0B184]'
+                  : 'inline-flex shrink-0 items-center gap-1 rounded-full border border-dark-outline-variant/60 px-2.5 py-1 font-mono text-label-sm text-dark-on-surface-variant transition-colors hover:text-dark-on-surface'
           }
         >
           <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
@@ -410,7 +443,9 @@ export function ChatCardView({
                 ? 'mt-auto flex items-center gap-2 border border-[#10B981]/35 bg-[#030604] px-2.5 py-1.5'
                 : isNothing
                   ? 'mt-auto flex items-center gap-2 border-t border-dashed border-white/[0.15] pt-gutter-sm'
-                  : 'mt-auto flex items-center gap-gutter-sm border-t border-dark-outline-variant/60 pt-gutter-sm'
+                  : isEditorial
+                    ? 'mt-auto flex items-center gap-gutter-sm border-t border-[#382F29] pt-2'
+                    : 'mt-auto flex items-center gap-gutter-sm border-t border-dark-outline-variant/60 pt-gutter-sm'
             }
             onSubmit={(event) => {
               event.preventDefault();
@@ -443,7 +478,9 @@ export function ChatCardView({
                     ? 'flex-1 rounded-xl bg-[#0D0D0F] border border-white/15 px-3.5 py-2.5 font-body text-body-sm text-[#F4F4F0] placeholder:text-[#71717A] focus:border-[#D71921] focus:ring-0 disabled:opacity-60'
                     : isMaterial
                       ? 'flex-1 rounded-full border border-[#49454F] bg-[#2B2930] px-4 py-2.5 text-body-sm text-[#E6E0E9] placeholder:text-[#CAC4D0]/70 focus:border-[#D0BCFF] focus:outline-none disabled:opacity-60'
-                      : 'recessed-glass-input flex-1 rounded-sm px-gutter-md py-gutter-sm text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none disabled:opacity-60'
+                      : isEditorial
+                        ? 'recessed-glass-input flex-1 rounded-md px-gutter-md py-gutter-sm text-body-sm text-dark-on-surface focus:border-[#D4A373] focus:outline-none disabled:opacity-60'
+                        : 'recessed-glass-input flex-1 rounded-sm px-gutter-md py-gutter-sm text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none disabled:opacity-60'
               }
             />
             <button
@@ -459,7 +496,9 @@ export function ChatCardView({
                       ? 'w-11 h-11 shrink-0 rounded-xl bg-[#D71921] text-white flex items-center justify-center transition-colors hover:bg-[#D71921]/90 disabled:opacity-50'
                       : isMaterial
                         ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#D0BCFF] text-[#381E72] transition-opacity hover:opacity-90 disabled:opacity-40'
-                        : 'flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-dark-primary-container text-dark-on-primary-container transition-colors hover:bg-dark-primary disabled:opacity-40'
+                        : isEditorial
+                          ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#D4A373] text-[#161311] transition-colors hover:bg-[#E0B184] disabled:opacity-40'
+                          : 'flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-dark-primary-container text-dark-on-primary-container transition-colors hover:bg-dark-primary disabled:opacity-40'
               }
             >
               {isTerminal ? (

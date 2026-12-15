@@ -24,15 +24,40 @@ interface CardShellProps {
   title: string;
   subtitle: string;
   headerRight?: ReactNode;
+  minimalEditorial?: boolean;
+  minimalEditorialSubtitle?: boolean;
   onClose: () => void;
   children: ReactNode;
 }
 
-export function CardShell({ icon, tone = 'primary', title, subtitle, headerRight, onClose, children }: CardShellProps) {
+export function CardShell({ icon, tone = 'primary', title, subtitle, headerRight, minimalEditorial = false, minimalEditorialSubtitle = false, onClose, children }: CardShellProps) {
   const styles = TONE_STYLES[tone];
   const themeId =
     typeof document !== 'undefined' ? document.documentElement.dataset.theme : undefined;
   const theme = getTheme(themeId);
+
+  if (theme.id === 'editorial' && minimalEditorial) {
+    return (
+      <section className="smoked-glass-panel card-expand-anim flex flex-1 min-h-0 flex-col gap-gutter-md rounded-lg p-gutter-md">
+        <div
+          className={`flex justify-between gap-gutter-sm ${
+            minimalEditorialSubtitle ? 'items-start' : 'items-baseline'
+          }`}
+        >
+          <div>
+            <h2 className="font-headline text-headline-lg text-dark-on-surface">{title}</h2>
+            {minimalEditorialSubtitle && (
+              <span className="block font-mono text-mono-xs uppercase text-[#A89B8E]">
+                {subtitle}
+              </span>
+            )}
+          </div>
+          {headerRight}
+        </div>
+        {children}
+      </section>
+    );
+  }
 
   if (theme.id === 'niagara' || theme.id === 'eink') {
     return (

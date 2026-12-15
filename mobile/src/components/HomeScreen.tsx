@@ -1,6 +1,7 @@
-import { useRef, type Dispatch, type SetStateAction } from 'react';
+import { useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import type { AtomApp } from '../hooks/useAtomApp';
 import { getTheme } from '../lib/themes';
+import type { ChecklistTag } from '../lib/types';
 import { AgendaCardView } from './cards/AgendaCardView';
 import { ChatCardView } from './cards/ChatCardView';
 import { ChecklistCardView } from './cards/ChecklistCardView';
@@ -8,6 +9,8 @@ import { LogsCardView } from './cards/LogsCardView';
 import { NotesCardView } from './cards/NotesCardView';
 
 export type CardId = 'checklist' | 'logs' | 'notes' | 'agenda' | 'chat';
+
+const CHECKLIST_TAGS: ChecklistTag[] = ['today', 'work', 'errands'];
 
 const TRAY: Array<{ id: CardId; icon: string; label: string; shortLabel: string }> = [
   { id: 'checklist', icon: 'checklist', label: 'Daily Tasks', shortLabel: 'Tasks' },
@@ -62,6 +65,7 @@ export function HomeScreen({
   voiceMinimized = false
 }: HomeScreenProps) {
   const { data } = app.store;
+  const [checklistTag, setChecklistTag] = useState<ChecklistTag>('today');
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -89,6 +93,7 @@ export function HomeScreen({
   const isNiagara = theme.id === 'niagara';
   const isUtility = theme.id === 'utility';
   const isNothing = theme.id === 'nothing';
+  const isEditorial = theme.id === 'editorial';
   const status = STATUS[app.status] ?? STATUS.idle;
   const hasApiKey = app.hasApiKey;
 
@@ -96,6 +101,13 @@ export function HomeScreen({
   const upcomingEvents = data.agenda.filter(
     (event) => new Date(event.startIso).getTime() >= Date.now()
   ).length;
+
+  const cycleChecklistTag = () => {
+    setChecklistTag((current) => {
+      const idx = CHECKLIST_TAGS.indexOf(current);
+      return CHECKLIST_TAGS[(idx + 1) % CHECKLIST_TAGS.length];
+    });
+  };
 
   const headerOuterClass = isNothing
     ? `relative z-30 shrink-0 px-gutter-md pb-2 ${voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'}`
@@ -119,9 +131,11 @@ export function HomeScreen({
           }`
         : isNiagara
           ? 'flex items-center justify-between gap-gutter-sm px-2 py-2.5'
-          : theme.headerStyle === 'minimal-rule'
-            ? 'flex items-center justify-between gap-gutter-sm border-b border-dark-outline-variant/60 px-2 py-2.5'
-            : 'smoked-glass-panel flex items-center justify-between gap-gutter-sm rounded-lg px-gutter-md py-gutter-sm';
+          : theme.id === 'editorial'
+            ? 'flex items-center justify-between gap-gutter-sm px-2 py-2'
+            : theme.headerStyle === 'minimal-rule'
+              ? 'flex items-center justify-between gap-gutter-sm border-b border-dark-outline-variant/60 px-2 py-2.5'
+              : 'smoked-glass-panel flex items-center justify-between gap-gutter-sm rounded-lg px-gutter-md py-gutter-sm';
 
   const isDockedNav = theme.navStyle === 'docked-grid' || theme.navStyle === 'minimal-rail';
   const navWrapperClass = isNothing
@@ -155,10 +169,7 @@ export function HomeScreen({
           ? 'atom-nav-dock flex items-center justify-around rounded-sm px-2 py-2'
           : 'atom-nav-dock flex items-center justify-around rounded-full px-3 py-2';
 
-  const showTelemetryBar =
-    theme.id === 'cockpit' ||
-    theme.id === 'cyberpunk' ||
-    theme.id === 'editorial';
+  const showTelemetryBar = theme.id === 'cockpit' || theme.id === 'cyberpunk';
 
   const brandLabel =
     theme.id === 'nothing'
@@ -167,7 +178,9 @@ export function HomeScreen({
         ? 'ATOM-01'
         : theme.id === 'terminal'
           ? '[ATOM_OS]'
-          : 'ATOM';
+          : isEditorial
+            ? 'Atom'
+            : 'ATOM';
 
   return (
     <div
@@ -217,21 +230,31 @@ export function HomeScreen({
                   auto_awesome
                 </span>
               </span>
-            ) : theme.id === 'eink' || theme.id === 'terminal' ? null : (
+            ) : theme.id === 'eink' || theme.id === 'terminal' || isEditorial ? null : (
               <img
                 src="/atom.svg"
                 alt="ATOM logo"
                 className="h-9 w-9 shrink-0 rounded-sm shadow-[0_0_14px_rgb(var(--c-primary)/0.25)]"
               />
             )}
-            <div className={isUtility ? 'flex flex-col' : 'flex items-center gap-gutter-xs'}>
+            <div
+              className={
+                isUtility
+                  ? 'flex flex-col'
+                  : isEditorial
+                    ? 'flex items-center gap-gutter-sm'
+                    : 'flex items-center gap-gutter-xs'
+              }
+            >
               <span
                 className={
                   isNothing
                     ? 'font-headline text-headline-md uppercase tracking-wider text-[#F4F4F0]'
                     : theme.id === 'terminal'
                       ? 'font-mono text-body-md font-bold text-[#34D399]'
-                      : 'font-headline text-headline-md tracking-tight text-dark-on-surface'
+                      : isEditorial
+                        ? 'font-headline text-headline-lg text-[#EFE7DE]'
+                        : 'font-headline text-headline-md tracking-tight text-dark-on-surface'
                 }
               >
                 {isUtility ? 'ATOM Mobile' : theme.id === 'terminal' ? 'root@ATOM:~#' : brandLabel}
@@ -250,6 +273,10 @@ export function HomeScreen({
                 </span>
               ) : isNothing ? (
                 <span className="rounded-full border border-white/[0.20] px-2 py-0.5 font-mono text-[11px] text-[#A1A1AA]">
+                  {status.label}
+                </span>
+              ) : isEditorial ? (
+                <span className="rounded-full bg-[#26201C] px-2 py-0.5 font-mono text-mono-xs uppercase text-[#D4A373]">
                   {status.label}
                 </span>
               ) : (
@@ -311,16 +338,23 @@ export function HomeScreen({
                       ? 'border border-white/[0.15]'
                       : isNiagara
                         ? ''
-                        : 'tray-glass-idle'
+                        : isEditorial
+                          ? 'bg-[#241E1A] text-[#C8BEB4] hover:bg-[#2E2722] hover:text-[#EFE7DE]'
+                          : 'tray-glass-idle'
                   } ${
                     hasApiKey
                       ? isNothing
                         ? 'text-[#F4F4F0]'
-                        : 'text-dark-on-surface-variant'
+                        : isEditorial
+                          ? 'text-[#C8BEB4]'
+                          : 'text-dark-on-surface-variant'
                       : 'text-warning'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-[19px]" aria-hidden="true">
+                  <span
+                    className={`material-symbols-outlined ${isEditorial ? 'text-[16px]' : 'text-[19px]'}`}
+                    aria-hidden="true"
+                  >
                     tune
                   </span>
                   {!hasApiKey && (
@@ -335,10 +369,15 @@ export function HomeScreen({
                     className={
                       isNothing
                         ? 'inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.30] bg-[#18181B] text-[#F4F4F0] transition-colors hover:text-dark-on-surface'
-                        : 'tray-glass-active inline-flex h-9 w-9 items-center justify-center rounded-full text-dark-primary transition-colors hover:text-dark-on-surface'
+                        : isEditorial
+                          ? 'inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#D4A373] text-[#161311] transition-colors hover:bg-[#E0B184]'
+                          : 'tray-glass-active inline-flex h-9 w-9 items-center justify-center rounded-full text-dark-primary transition-colors hover:text-dark-on-surface'
                     }
                   >
-                    <span className="material-symbols-outlined text-[19px]" aria-hidden="true">
+                    <span
+                      className={`material-symbols-outlined ${isEditorial ? 'text-[16px]' : 'text-[19px]'}`}
+                      aria-hidden="true"
+                    >
                       graphic_eq
                     </span>
                   </button>
@@ -356,6 +395,31 @@ export function HomeScreen({
           isUtility ? 'px-0 pt-0' : isNothing ? 'px-gutter-md pt-1' : 'px-2.5 pt-1'
         }`}
       >
+        {isEditorial && activeCard === 'checklist' && (
+          <section className="mb-gutter-sm grid grid-cols-2 gap-gutter-sm">
+            <div className="flex flex-col justify-between gap-2 rounded-lg border border-[#382F29] bg-[#221D1A] p-gutter-md">
+              <span className="font-mono text-mono-xs uppercase text-[#A89B8E]">
+                ACTIVE TASKS
+              </span>
+              <span className="font-display text-display-lg-mobile text-[#D4A373]">
+                {String(activeTasks).padStart(2, '0')}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={cycleChecklistTag}
+              aria-label={`Change task category, current ${checklistTag}`}
+              className="flex flex-col justify-between gap-2 rounded-lg border border-[#382F29] bg-[#221D1A] p-gutter-md text-left transition-colors hover:bg-[#27211D]"
+            >
+              <span className="font-mono text-mono-xs uppercase text-[#A89B8E]">
+                CATEGORY
+              </span>
+              <span className="font-display text-headline-md uppercase text-[#EFE7DE]">
+                {checklistTag}
+              </span>
+            </button>
+          </section>
+        )}
         {showTelemetryBar && (
           <div className="mb-gutter-sm grid grid-cols-3 gap-gutter-xs">
             <button
@@ -471,6 +535,8 @@ export function HomeScreen({
             {activeCard === 'checklist' && (
               <ChecklistCardView
                 items={data.checklist}
+                tag={checklistTag}
+                onTagChange={setChecklistTag}
                 onAdd={app.addTask}
                 onToggle={app.toggleTask}
                 onDelete={app.deleteTask}
@@ -727,17 +793,23 @@ export function HomeScreen({
                       ? 'h-10 w-10 rounded-sm'
                       : isNothing
                         ? 'h-10 w-10 rounded-full'
-                        : 'h-11 w-11 rounded-full'
+                        : isEditorial
+                          ? 'h-10 w-10 rounded-full'
+                          : 'h-11 w-11 rounded-full'
                   } ${
                     isNothing
                       ? isActive
                         ? 'bg-[#F4F4F0] text-[#0D0D0F]'
                         : 'text-[#A1A1AA]'
-                      : isActive
-                        ? theme.id === 'orbital' || theme.id === 'spatial' || isTactile
-                          ? 'tray-glass-active -translate-y-0.5 text-dark-primary'
-                          : 'bg-dark-primary text-dark-on-primary -translate-y-0.5'
-                        : 'tray-glass-idle text-dark-on-surface-variant hover:text-dark-on-surface'
+                      : isEditorial
+                        ? isActive
+                          ? 'bg-[#D4A373] text-[#161311]'
+                          : 'text-[#A89B8E] hover:text-[#EFE7DE]'
+                        : isActive
+                          ? theme.id === 'orbital' || theme.id === 'spatial' || isTactile
+                            ? 'tray-glass-active -translate-y-0.5 text-dark-primary'
+                            : 'bg-dark-primary text-dark-on-primary -translate-y-0.5'
+                          : 'tray-glass-idle text-dark-on-surface-variant hover:text-dark-on-surface'
                   }`}
                 >
                   <span

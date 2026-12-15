@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { AtomApp } from '../hooks/useAtomApp';
 import { getTheme } from '../lib/themes';
+import { EditorialHalo } from './EditorialHalo';
 import { RibbonCanvas } from './RibbonCanvas';
 
 const VOICE_STATE: Record<string, { label: string; dot: string; text: string; energy: number }> = {
@@ -190,6 +191,103 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
       )}
     </div>
   );
+
+  // 0. Warm Editorial (Theme 09): Gold halo visualizer + centered quote + pill footer
+  if (theme.id === 'editorial') {
+    return (
+      <div
+        className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col justify-between px-gutter-lg pt-gutter-lg"
+        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 1.5rem)' }}
+      >
+        <header className="flex items-center justify-between safe-top">
+          <span className="font-display text-headline-md text-[#EFE7DE]">Atom</span>
+          <button
+            type="button"
+            onClick={app.triggerBargeIn}
+            className="rounded-full bg-[#26201C] px-3 py-1 font-mono text-mono-xs tabular-nums text-[#D4A373]"
+          >
+            {mm}:{ss} · {state.label}
+          </button>
+        </header>
+
+        <main className="flex flex-1 flex-col items-center justify-center gap-gutter-lg">
+          <EditorialHalo energy={energy} active={active} />
+          <div className="flex max-w-xs flex-col items-center gap-gutter-sm text-center">
+            {app.liveModelText ? (
+              <p className="font-display text-headline-md leading-snug text-[#EFE7DE]">
+                “{app.liveModelText}”
+              </p>
+            ) : (
+              !active &&
+              !app.liveUserText && (
+                <p className="font-body text-body-sm leading-relaxed text-[#A89B8E]">
+                  Tap Start Voice Session for a live, hands-free conversation.
+                </p>
+              )
+            )}
+            {app.liveUserText && (
+              <p className="font-body text-body-sm italic leading-relaxed text-[#A89B8E]">
+                {app.liveUserText}
+              </p>
+            )}
+          </div>
+          {startOrKeyCta}
+          {errorBlock}
+        </main>
+
+        <footer className="flex items-center justify-around rounded-full border border-[#382F29] bg-[#221D1A] p-2.5">
+          <button
+            type="button"
+            onClick={app.audio.toggleMicMute}
+            aria-label={app.audio.micMuted ? 'Unmute microphone' : 'Mute microphone'}
+            className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors ${
+              app.audio.micMuted
+                ? 'bg-[#7F1D1D] text-white'
+                : 'bg-[#D4A373] text-[#161311] hover:bg-[#E0B184]'
+            }`}
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              {app.audio.micMuted ? 'mic_off' : 'mic'}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={app.audio.toggleSpeakerMute}
+            aria-label={app.audio.speakerMuted ? 'Unmute speaker' : 'Mute speaker'}
+            className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors ${
+              app.audio.speakerMuted
+                ? 'text-[#8A7D70] hover:text-[#C8BEB4]'
+                : 'text-[#C8BEB4] hover:text-[#EFE7DE]'
+            }`}
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              {app.audio.speakerMuted ? 'volume_off' : 'volume_up'}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={onMinimize}
+            aria-label="Minimize voice session"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-[#C8BEB4] transition-colors hover:text-[#EFE7DE]"
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              picture_in_picture_alt
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={end}
+            aria-label="End voice session"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-[#7F1D1D] text-white transition-colors hover:bg-[#991B1B]"
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              call_end
+            </span>
+          </button>
+        </footer>
+      </div>
+    );
+  }
 
   // 1. Orbital: Classic floating AMOLED layout
   if (theme.id === 'orbital') {

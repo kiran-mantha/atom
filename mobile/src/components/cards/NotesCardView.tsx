@@ -149,6 +149,8 @@ export function NotesCardView({
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'terminal';
   const isEink =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'eink';
+  const isEditorial =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'editorial';
 
   const openNew = () => {
     const id = onAdd('', '');
@@ -310,6 +312,8 @@ export function NotesCardView({
           ? `${notes.length}_DOCS`
           : `${notes.length} Document${notes.length === 1 ? '' : 's'} · Markdown`
       }
+      minimalEditorial={isEditorial}
+      minimalEditorialSubtitle={isEditorial}
       headerRight={
         isSpatial ? (
           <button
@@ -322,11 +326,22 @@ export function NotesCardView({
             </span>
             <span>New note</span>
           </button>
+        ) : isEditorial ? (
+          <button
+            type="button"
+            onClick={openNew}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-[#D4A373] px-3.5 py-2 font-body text-body-sm font-medium text-[#161311] transition-colors hover:bg-[#E0B184]"
+          >
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+              add
+            </span>
+            <span>New note</span>
+          </button>
         ) : undefined
       }
       onClose={onClose}
     >
-      {!isSpatial && (
+      {!isSpatial && !isEditorial && (
         <div
           className={
             isTerminal
@@ -404,6 +419,17 @@ export function NotesCardView({
               <span className="font-mono text-title-sm font-bold text-[#34D399]">[EMPTY_DIR]</span>
               <p className="max-w-[260px] font-mono text-[11px] text-[#34D399]/80">
                 No markdown documents found. Run + NEW_NOTE.MD to create one.
+              </p>
+            </div>
+          ) : isEditorial ? (
+            <div className="flex flex-1 min-h-[260px] flex-col items-center justify-center gap-3 px-4 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#382F29] bg-[#26201C] text-[#D4A373]">
+                <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                  description
+                </span>
+              </div>
+              <p className="max-w-[240px] font-body text-body-sm text-[#A89B8E]">
+                No notes yet. Tap New note to create a markdown document.
               </p>
             </div>
           ) : (

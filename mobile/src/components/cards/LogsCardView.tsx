@@ -77,6 +77,8 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'material';
   const isTerminal =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'terminal';
+  const isEditorial =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'editorial';
 
   const shiftMonth = (delta: number) => {
     setCalMonth(({ year, month }) => {
@@ -112,6 +114,7 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
           ? `${visibleLogs.length}_${selectedDate === todayIso ? 'TODAY' : selectedDate === yesterdayIso ? 'YESTERDAY' : selectedDate}`
           : `${visibleLogs.length} Entr${visibleLogs.length === 1 ? 'y' : 'ies'} · ${selectedDate === todayIso ? 'Today' : selectedDate === yesterdayIso ? 'Yesterday' : selectedDate}`
       }
+      minimalEditorial={isEditorial}
       headerRight={
         isSpatial ? (
           <button
@@ -123,6 +126,15 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
           >
             {selectedDate}
           </button>
+        ) : isEditorial ? (
+          <span className="font-mono text-mono-xs uppercase text-[#D4A373]">
+            {visibleLogs.length} Entr{visibleLogs.length === 1 ? 'y' : 'ies'} ·{' '}
+            {selectedDate === todayIso
+              ? 'Today'
+              : selectedDate === yesterdayIso
+                ? 'Yesterday'
+                : selectedDate}
+          </span>
         ) : undefined
       }
       onClose={onClose}
@@ -178,7 +190,13 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                                 ? 'bg-[#4F378B]/50 border-[#D0BCFF]/50 text-[#EADDFF]'
                                 : 'bg-[#2B2930] border-white/10 text-[#CAC4D0]'
                             }`
-                          : `rounded-full px-3 py-1 font-label text-label-sm transition-colors ${
+                          : isEditorial
+                            ? `rounded-full px-3 py-1 font-mono text-mono-xs transition-colors ${
+                                active
+                                  ? 'bg-[#D4A373] text-[#161311]'
+                                  : 'bg-[#26201C] text-[#A89B8E]'
+                              }`
+                            : `rounded-full px-3 py-1 font-label text-label-sm transition-colors ${
                           active
                             ? 'bg-dark-secondary/25 text-dark-secondary border border-dark-secondary/40'
                             : 'bg-dark-surface-container-low text-dark-on-surface-variant border border-dark-outline-variant/50'
@@ -206,14 +224,16 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                         ? 'bg-[#252D20] border-[#84CC16] text-[#A3E635]'
                         : 'bg-[#1B1F1A] border-[#333A31] text-[#A3B19B]'
                     }`
-                  : `flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-mono-xs transition-colors ${
-                      calendarOpen
-                        ? 'bg-dark-primary-container/25 text-dark-primary border border-dark-primary/40'
-                        : 'bg-dark-surface-container-low text-dark-on-surface-variant border border-dark-outline-variant/50'
-                    }`
+                  : isEditorial
+                    ? 'font-mono text-mono-xs text-[#A89B8E] transition-colors hover:text-[#EFE7DE]'
+                    : `flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-mono-xs transition-colors ${
+                        calendarOpen
+                          ? 'bg-dark-primary-container/25 text-dark-primary border border-dark-primary/40'
+                          : 'bg-dark-surface-container-low text-dark-on-surface-variant border border-dark-outline-variant/50'
+                      }`
             }
           >
-            {!isTerminal && (
+            {!isTerminal && !isEditorial && (
               <span
                 className={`material-symbols-outlined text-[15px] ${isUtility ? 'text-[#84CC16]' : ''}`}
                 aria-hidden="true"
@@ -327,7 +347,9 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
               ? 'flex-1 border-0 bg-transparent p-0 font-mono text-body-sm text-[#A7F3D0] placeholder:text-[#065F46] focus:outline-none'
               : isUtility
                 ? 'flex-1 rounded-none border border-[#384036] bg-[#0D0F0C] px-3 py-2 text-body-sm text-white placeholder:text-[#6B7266] focus:border-[#84CC16] focus:outline-none'
-                : 'recessed-glass-input flex-1 rounded-sm px-gutter-md py-gutter-sm text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none'
+                : isEditorial
+                  ? 'recessed-glass-input flex-1 rounded-md px-gutter-md py-gutter-sm text-body-sm text-dark-on-surface focus:border-[#D4A373] focus:outline-none'
+                  : 'recessed-glass-input flex-1 rounded-sm px-gutter-md py-gutter-sm text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none'
           }
         />
         <button
@@ -339,7 +361,9 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
               ? 'shrink-0 font-mono text-[11px] font-bold text-[#34D399] disabled:opacity-40'
               : isUtility
                 ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-none border border-[#84CC16] bg-[#252D20] font-mono text-[18px] font-bold text-[#A3E635] disabled:opacity-40'
-                : 'flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-dark-secondary/25 text-dark-secondary transition-colors hover:bg-dark-secondary/40 disabled:opacity-40'
+                : isEditorial
+                  ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#D4A373] text-[#161311] transition-colors hover:bg-[#E0B184] disabled:opacity-40'
+                  : 'flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-dark-secondary/25 text-dark-secondary transition-colors hover:bg-dark-secondary/40 disabled:opacity-40'
           }
         >
           {isTerminal ? (
@@ -365,12 +389,16 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
         {visibleLogs.map((entry, idx) => (
           <div
             key={entry.id}
-            className={`flex items-start gap-gutter-sm ${
+            className={`flex items-start ${
+              isEditorial ? 'gap-3' : 'gap-gutter-sm'
+            } ${
               isTerminal
                 ? 'border border-[#10B981]/20 bg-[#09130C] p-2.5'
                 : isUtility
                   ? 'px-gutter-md py-3.5'
-                  : 'smoked-glass-subcard rounded-sm p-gutter-md'
+                  : isEditorial
+                    ? 'smoked-glass-subcard !border-0 rounded-md p-3'
+                    : 'smoked-glass-subcard rounded-sm p-gutter-md'
             }`}
           >
             {!isTerminal && (
@@ -380,7 +408,9 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                     ? 'text-[#84CC16]'
                     : isNiagara
                       ? 'text-[#FB923C]'
-                      : 'text-dark-secondary'
+                      : isEditorial
+                        ? 'text-[#D4A373]'
+                        : 'text-dark-secondary'
                 }`}
                 aria-hidden="true"
               >
@@ -392,7 +422,9 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                 className={
                   isTerminal
                     ? 'font-mono text-body-sm text-[#D1FAE5]'
-                    : 'font-body text-body-sm text-dark-on-surface'
+                    : isEditorial
+                      ? 'font-body text-body-md text-[#EFE7DE]'
+                      : 'font-body text-body-sm text-dark-on-surface'
                 }
               >
                 {entry.text}
@@ -402,7 +434,11 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                   isTerminal
                     ? `font-mono text-[10px] ${idx === 0 ? 'text-[#FBBF24]' : 'text-[#34D399]'}`
                     : `font-mono text-mono-xs uppercase ${
-                        isUtility ? 'text-[#EAB308]' : 'text-dark-on-surface-variant'
+                        isUtility
+                          ? 'text-[#EAB308]'
+                          : isEditorial
+                            ? 'text-[#A89B8E]'
+                            : 'text-dark-on-surface-variant'
                       }`
                 }
               >

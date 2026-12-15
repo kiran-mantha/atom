@@ -14,6 +14,14 @@ function formatTime(iso: string): string {
   return date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }).toLowerCase();
 }
 
+function formatEditorialDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  const weekday = date.toLocaleDateString(undefined, { weekday: 'short' }).toUpperCase();
+  const month = date.toLocaleDateString(undefined, { month: 'short' }).toUpperCase();
+  return `${weekday}, ${date.getDate()} ${month}`;
+}
+
 function formatEnd(iso: string, durationMinutes: number): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
@@ -74,6 +82,8 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'eink';
   const isMaterial =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'material';
+  const isEditorial =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'editorial';
   const monthBadge = (sorted[0] ? new Date(sorted[0].startIso) : new Date())
     .toLocaleString(undefined, { month: 'short' })
     .toUpperCase();
@@ -94,10 +104,15 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
       tone="secondary"
       title="Agenda & Events"
       subtitle={`${upcoming.length} Upcoming`}
+      minimalEditorial={isEditorial}
       headerRight={
         isSpatial ? (
           <span className="rounded-full border border-[#C084FC]/40 bg-[#C084FC]/20 px-2.5 py-1 font-mono text-label-sm uppercase text-[#E9D5FF]">
             {monthBadge}
+          </span>
+        ) : isEditorial ? (
+          <span className="font-mono text-mono-xs uppercase text-[#D4A373]">
+            {upcoming.length} Upcoming
           </span>
         ) : undefined
       }
@@ -254,14 +269,19 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                   ? 'recessed-glass-input flex w-full items-center justify-center gap-gutter-sm rounded-sm py-2.5 font-label text-label-lg text-dark-on-surface-variant transition-colors hover:border-dark-secondary hover:text-dark-secondary'
                   : isBrutalist
                     ? 'flex items-center justify-center gap-gutter-sm rounded-sm border-2 border-dashed border-[#111111] bg-[#FFF8EE] py-2.5 font-label text-label-lg text-[#111111] transition-colors hover:bg-[#FDE047]/30'
-                    : 'flex items-center justify-center gap-gutter-sm rounded-sm border border-dashed border-dark-outline-variant py-2.5 font-label text-label-lg text-dark-on-surface-variant transition-colors hover:border-dark-secondary hover:text-dark-secondary'
+                    : isEditorial
+                      ? 'flex w-full items-center justify-center gap-2 rounded-md border border-dashed border-[#6B5A4E] bg-[#14100E] px-4 py-2.5 text-body-sm text-[#D4A373] transition-colors hover:border-[#D4A373]'
+                      : 'flex items-center justify-center gap-gutter-sm rounded-sm border border-dashed border-dark-outline-variant py-2.5 font-label text-label-lg text-dark-on-surface-variant transition-colors hover:border-dark-secondary hover:text-dark-secondary'
           }
         >
           {isTerminal ? (
             '[+ SCHEDULE_BLOCK]'
           ) : (
             <>
-              <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              <span
+                className={`material-symbols-outlined ${isEditorial ? 'text-[18px]' : 'text-title-sm'}`}
+                aria-hidden="true"
+              >
                 add
               </span>
               Schedule a block
@@ -294,7 +314,7 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
               className={`${
                 isNothing
                   ? 'flex items-center justify-between gap-3 rounded-xl border border-dashed border-white/[0.15] bg-[#161618] p-4'
-                  : `flex gap-gutter-sm ${
+                  : `flex ${isEditorial ? 'items-center gap-3' : 'gap-gutter-sm'} ${
                       isTerminal
                         ? 'items-center gap-3 border border-[#10B981]/20 bg-[#09130C] p-2.5'
                         : isUtility
@@ -305,7 +325,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                               ? 'smoked-glass-subcard eink-agenda-card items-center gap-3 rounded-md p-3.5'
                               : isEink
                                 ? 'smoked-glass-subcard eink-agenda-card items-center gap-4 rounded-md px-4 py-3.5'
-                                : 'smoked-glass-subcard eink-agenda-card items-start rounded-sm p-gutter-md'
+                                : isEditorial
+                                  ? 'smoked-glass-subcard eink-agenda-card !border-0 rounded-md p-3'
+                                  : 'smoked-glass-subcard eink-agenda-card items-start rounded-sm p-gutter-md'
                     }`
               } ${isPast ? 'opacity-55' : ''}`}
             >
@@ -346,7 +368,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                               ? 'w-14 items-center rounded-lg border border-white/10 bg-white/5 py-1.5'
                               : isEink || isMaterial
                                 ? 'w-14 items-end text-right'
-                                : 'w-14 items-center'
+                                : isEditorial
+                                  ? 'w-14 items-center rounded-md border border-[#382F29] bg-[#161311] py-1.5'
+                                  : 'w-14 items-center'
                     }`}
                   >
                     <span
@@ -357,7 +381,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                             ? 'text-[9px] text-[#C4B5FD]'
                             : isEink
                               ? 'text-[10px] tracking-wider text-[#78716C]'
-                              : 'text-mono-xs text-dark-on-surface-variant'
+                              : isEditorial
+                                ? 'text-[9px] text-[#A89B8E]'
+                                : 'text-mono-xs text-dark-on-surface-variant'
                       }`}
                     >
                       {formatDay(event.startIso).split(',')[0]}
@@ -406,6 +432,17 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                           </span>
                         )}
                       </>
+                    ) : isEditorial ? (
+                      <>
+                        <span className="font-mono text-body-sm font-semibold tabular-nums text-[#D4A373]">
+                          {formatTime(event.startIso).split(' ')[0]}
+                        </span>
+                        {formatTime(event.startIso).split(' ')[1] && (
+                          <span className="font-mono text-[9px] uppercase text-[#A89B8E]">
+                            {formatTime(event.startIso).split(' ')[1]}
+                          </span>
+                        )}
+                      </>
                     ) : (
                       <span
                         className={`w-full font-body text-title-sm font-bold tabular-nums ${
@@ -427,7 +464,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                       className={
                         isTerminal
                           ? 'font-mono text-body-sm text-[#D1FAE5]'
-                          : 'font-body text-body-md text-dark-on-surface'
+                          : isEditorial
+                            ? 'font-body text-body-md text-[#EFE7DE]'
+                            : 'font-body text-body-md text-dark-on-surface'
                       }
                     >
                       {event.title}
@@ -438,23 +477,36 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                           ? 'text-[10px] text-[#34D399]'
                           : isUtility
                             ? 'text-label-sm uppercase text-[#EAB308]'
-                            : 'text-label-sm uppercase text-dark-on-surface-variant'
+                            : isEditorial
+                              ? 'text-mono-xs uppercase text-[#A89B8E]'
+                              : 'text-label-sm uppercase text-dark-on-surface-variant'
                       }`}
                     >
                       {isTerminal
                         ? `--date=${event.startIso.slice(0, 10)} --dur=${event.durationMinutes}m`
-                        : `${formatDay(event.startIso)} · ${event.durationMinutes} min${
-                            event.location ? ` · ${event.location}` : ''
-                          }`}
+                        : isEditorial
+                          ? `${formatEditorialDate(event.startIso)} · ${event.durationMinutes} min${
+                              event.location ? ` · ${event.location}` : ''
+                            }`
+                          : `${formatDay(event.startIso)} · ${event.durationMinutes} min${
+                              event.location ? ` · ${event.location}` : ''
+                            }`}
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => onDelete(event.id)}
                     aria-label={`Delete ${event.title}`}
-                    className="mt-0.5 text-dark-on-surface-variant hover:text-dark-error"
+                    className={
+                      isEditorial
+                        ? 'p-1 text-[#8A7D70] hover:text-[#EFE7DE]'
+                        : 'mt-0.5 text-dark-on-surface-variant hover:text-dark-error'
+                    }
                   >
-                    <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                    <span
+                      className={`material-symbols-outlined ${isEditorial ? 'text-[18px]' : 'text-title-sm'}`}
+                      aria-hidden="true"
+                    >
                       delete
                     </span>
                   </button>
