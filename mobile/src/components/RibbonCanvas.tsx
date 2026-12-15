@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { getTheme, type ThemeId } from '../lib/themes';
 
-type VizMode = 'ribbon' | 'prism-ribbon' | 'bars' | 'brutalist-bars' | 'phosphor-spectrum' | 'ink-wave' | 'ink-ripples' | 'm3-blob' | 'oscilloscope' | 'dot-matrix';
+type VizMode = 'ribbon' | 'prism-ribbon' | 'bars' | 'brutalist-bars' | 'phosphor-spectrum' | 'ink-wave' | 'ink-ripples' | 'm3-blob' | 'oscilloscope' | 'dot-matrix' | 'cockpit-wave';
 
 function getVizMode(themeId: ThemeId): VizMode {
   switch (themeId) {
@@ -9,9 +9,10 @@ function getVizMode(themeId: ThemeId): VizMode {
       return 'ribbon';
     case 'nothing':
       return 'dot-matrix';
+    case 'cockpit':
+      return 'cockpit-wave';
     case 'synth':
     case 'utility':
-    case 'cockpit':
     case 'cyberpunk':
       return 'bars';
     case 'brutalist':
@@ -134,7 +135,14 @@ export function RibbonCanvas({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalCompositeOperation = 'source-over';
       ctx.filter = 'none';
-      if (viz === 'dot-matrix' || viz === 'm3-blob' || viz === 'brutalist-bars' || viz === 'prism-ribbon' || viz === 'phosphor-spectrum') {
+      if (
+        viz === 'dot-matrix' ||
+        viz === 'm3-blob' ||
+        viz === 'brutalist-bars' ||
+        viz === 'prism-ribbon' ||
+        viz === 'phosphor-spectrum' ||
+        viz === 'cockpit-wave'
+      ) {
         ctx.clearRect(0, 0, width, height);
       } else {
         ctx.fillStyle = bgColor;
@@ -233,6 +241,41 @@ export function RibbonCanvas({
             ctx.fill();
           }
         }
+      } else if (viz === 'cockpit-wave') {
+        // Cockpit HUD horizon: amber + green sine traces around a center line.
+        const amp = height / 176;
+        ctx.strokeStyle = '#232A27';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, centerY);
+        ctx.lineTo(width, centerY);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#F59E0B';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let x = 0; x <= width; x += 3) {
+          const env = Math.sin((x / width) * Math.PI);
+          const y =
+            centerY +
+            (Math.sin(x * 0.05 + time * 1.8) * 34 + Math.cos(x * 0.11 - time * 2.7) * 14) *
+              env *
+              amp;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = '#10B981';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let x = 0; x <= width; x += 3) {
+          const env = Math.sin((x / width) * Math.PI);
+          const y = centerY - Math.sin(x * 0.04 - time * 2.2) * 22 * env * amp;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
       } else if (viz === 'bars') {
         const count = 28;
         const padX = 20;
@@ -463,7 +506,11 @@ export function RibbonCanvas({
       ref={canvasRef}
       aria-label="Voice timeline flow"
       className={
-        activeTheme.id === 'nothing' ? 'block h-60 w-60' : 'block h-52 w-full'
+        activeTheme.id === 'nothing'
+          ? 'block h-60 w-60'
+          : activeTheme.id === 'cockpit'
+            ? 'block h-44 w-full'
+            : 'block h-52 w-full'
       }
     />
   );

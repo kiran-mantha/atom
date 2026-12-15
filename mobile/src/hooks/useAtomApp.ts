@@ -134,7 +134,13 @@ export function useAtomApp() {
   );
 
   const newChat = useCallback(() => {
-    update((data) => D.createSession(data));
+    let createdId = '';
+    update((data) => {
+      const next = D.createSession(data);
+      createdId = next.settings.activeSessionId ?? '';
+      return next;
+    });
+    return createdId;
   }, [update]);
 
   const deleteChat = useCallback(

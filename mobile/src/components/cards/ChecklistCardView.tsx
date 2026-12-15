@@ -14,6 +14,12 @@ const TAG_TEXT: Record<ChecklistTag, string> = {
   errands: 'text-dark-primary'
 };
 
+const COCKPIT_TAG: Record<ChecklistTag, { border: string; text: string; bg: string }> = {
+  today: { border: 'border-[#10B981]', text: 'text-[#10B981]', bg: 'bg-[#10B981]' },
+  work: { border: 'border-[#F59E0B]', text: 'text-[#F59E0B]', bg: 'bg-[#F59E0B]' },
+  errands: { border: 'border-[#38BDF8]', text: 'text-[#38BDF8]', bg: 'bg-[#38BDF8]' }
+};
+
 interface ChecklistCardViewProps {
   items: ChecklistItem[];
   tag: ChecklistTag;
@@ -48,6 +54,8 @@ export function ChecklistCardView({
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'terminal';
   const isEditorial =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'editorial';
+  const isCockpit =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'cockpit';
   const cycleTag = () => {
     const idx = TAGS.findIndex((t) => t.value === tag);
     onTagChange(TAGS[(idx + 1) % TAGS.length].value);
@@ -69,9 +77,10 @@ export function ChecklistCardView({
   return (
     <CardShell
       icon="checklist"
-      title="Daily Tasks"
+      title={isCockpit ? 'Daily Checklist' : 'Daily Tasks'}
       subtitle={`${active} Active`}
       minimalEditorial={isEditorial}
+      minimalCockpit={isCockpit}
       headerRight={
         isSpatial ? (
           <button
@@ -82,12 +91,21 @@ export function ChecklistCardView({
           >
             {tag}
           </button>
+        ) : isCockpit ? (
+          <button
+            type="button"
+            onClick={cycleTag}
+            aria-label={`Change task category, current ${tag}`}
+            className="font-mono text-[10px] uppercase text-[#F59E0B] transition-colors hover:text-[#FBBF24]"
+          >
+            MODE: {tag}
+          </button>
         ) : undefined
       }
       onClose={onClose}
     >
       <form
-        className={`flex flex-col ${isUtility ? '' : 'gap-gutter-sm'}`}
+        className={`flex flex-col ${isUtility ? '' : isCockpit ? 'gap-gutter-xs' : 'gap-gutter-sm'}`}
         onSubmit={(event) => {
           event.preventDefault();
           submit();
@@ -120,7 +138,7 @@ export function ChecklistCardView({
             className={
               isNothing
                 ? 'flex items-center gap-2'
-                : `flex items-center gap-gutter-sm ${
+                : `flex items-center ${isCockpit ? 'gap-gutter-xs' : 'gap-gutter-sm'} ${
                     isUtility ? '-mx-gutter-md -mt-gutter-md border-b border-[#2B3129] bg-[#141713] p-gutter-md' : ''
                   }`
             }
@@ -129,10 +147,12 @@ export function ChecklistCardView({
               type="text"
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
-              placeholder="Add task..."
+              placeholder={isCockpit ? 'ENTER DIRECTIVE...' : 'Add task...'}
               maxLength={120}
               className={
-                isUtility
+                isCockpit
+                  ? 'flex-1 rounded-none border border-[#232A27] bg-[#0B0E0D] px-3 py-2 font-mono text-body-sm text-white placeholder:text-[#4B5563] focus:border-[#F59E0B] focus:outline-none'
+                  : isUtility
                   ? 'flex-1 rounded-none border border-[#384036] bg-[#0D0F0C] px-3 py-2 text-body-sm text-white placeholder:text-[#6B7266] focus:border-[#84CC16] focus:outline-none'
                   : isNothing
                     ? 'flex-1 rounded-xl border border-white/[0.15] bg-[#0D0D0F] px-3.5 py-2.5 font-body text-body-sm text-[#F4F4F0] placeholder:text-[#71717A] focus:border-[#D71921] focus:outline-none'
@@ -146,7 +166,9 @@ export function ChecklistCardView({
               aria-label="Add task"
               disabled={!draft.trim()}
               className={
-                isUtility
+                isCockpit
+                  ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-none bg-[#F59E0B] text-[#0B0E0D] transition-colors hover:bg-[#D98E0A] disabled:opacity-40'
+                  : isUtility
                   ? 'shrink-0 rounded-none bg-[#65A30D] px-4 py-2 font-label text-label-lg font-bold text-[#0A0E08] disabled:opacity-40'
                   : isNothing
                     ? 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/[0.15] bg-[#27272A] text-[#F4F4F0] disabled:opacity-40'
@@ -165,7 +187,7 @@ export function ChecklistCardView({
             </button>
           </div>
         )}
-        {isUtility ? (
+        {isCockpit ? null : isUtility ? (
           <div className="-mx-gutter-md grid grid-cols-3 border-b border-[#2B3129] bg-[#181B17]">
             {TAGS.map((option) => (
               <button
@@ -244,9 +266,11 @@ export function ChecklistCardView({
         className={`no-scrollbar flex flex-1 min-h-0 flex-col overflow-y-auto ${
           isUtility
             ? '-mx-gutter-md divide-y divide-[#2B3129]'
-            : isNothing
-              ? 'gap-2.5'
-              : 'gap-gutter-sm'
+            : isCockpit
+              ? 'gap-gutter-xs'
+              : isNothing
+                ? 'gap-2.5'
+                : 'gap-gutter-sm'
         }`}
       >
         {items.length === 0 && (
@@ -258,7 +282,9 @@ export function ChecklistCardView({
           <div
             key={item.id}
             className={
-              isNothing
+              isCockpit
+                ? `flex items-start gap-3 border-l-2 bg-[#161D1A] p-3 ${COCKPIT_TAG[item.tag].border}`
+                : isNothing
                 ? 'flex items-start gap-3 rounded-xl border border-dashed border-white/[0.15] bg-[#161618] p-3.5'
                 : isTerminal
                   ? 'flex items-start gap-2.5 border border-[#10B981]/20 bg-[#09130C] p-2.5'
@@ -289,31 +315,42 @@ export function ChecklistCardView({
                 aria-checked={item.completed}
                 aria-label={item.completed ? `Reopen ${item.title}` : `Complete ${item.title}`}
                 onClick={() => onToggle(item.id, !item.completed)}
-                className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center border transition-colors ${
-                  isUtility
-                    ? 'rounded-none'
-                    : isNothing || isNiagara || isEditorial
-                      ? 'rounded-full'
-                      : 'rounded'
+                className={`mt-0.5 flex shrink-0 items-center justify-center border transition-colors ${
+                  isCockpit
+                    ? 'h-4 w-4 rounded-none'
+                    : `h-5 w-5 ${
+                        isUtility
+                          ? 'rounded-none'
+                          : isNothing || isNiagara || isEditorial
+                            ? 'rounded-full'
+                            : 'rounded'
+                      }`
                 } ${
                   item.completed
-                    ? isUtility
-                      ? 'border-[#84CC16] bg-[#84CC16] text-[#0A0E08]'
-                      : isNothing
-                        ? 'border-[#F4F4F0] bg-[#F4F4F0] text-[#0D0D0F]'
-                        : isNiagara
-                          ? 'border-[#86EFAC] bg-[#86EFAC] text-[#052E16]'
-                          : 'border-dark-primary-container bg-dark-primary-container text-dark-on-primary-container'
-                    : isUtility
-                      ? 'border-[#525D4F] bg-[#0D0F0C] text-transparent'
-                      : isNothing
-                        ? 'border-white/40 bg-transparent text-transparent'
-                        : isNiagara
-                          ? 'border-white/30 bg-transparent text-transparent'
-                          : 'border-dark-outline bg-transparent text-transparent'
+                    ? isCockpit
+                      ? `${COCKPIT_TAG[item.tag].border} ${COCKPIT_TAG[item.tag].bg} text-[#0B0E0D]`
+                      : isUtility
+                        ? 'border-[#84CC16] bg-[#84CC16] text-[#0A0E08]'
+                        : isNothing
+                          ? 'border-[#F4F4F0] bg-[#F4F4F0] text-[#0D0D0F]'
+                          : isNiagara
+                            ? 'border-[#86EFAC] bg-[#86EFAC] text-[#052E16]'
+                            : 'border-dark-primary-container bg-dark-primary-container text-dark-on-primary-container'
+                    : isCockpit
+                      ? 'border-[#4B5563] bg-transparent text-transparent'
+                      : isUtility
+                        ? 'border-[#525D4F] bg-[#0D0F0C] text-transparent'
+                        : isNothing
+                          ? 'border-white/40 bg-transparent text-transparent'
+                          : isNiagara
+                            ? 'border-white/30 bg-transparent text-transparent'
+                            : 'border-dark-outline bg-transparent text-transparent'
                 }`}
               >
-                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                <span
+                  className={`material-symbols-outlined ${isCockpit ? 'text-[12px]' : 'text-[16px]'}`}
+                  aria-hidden="true"
+                >
                   check
                 </span>
               </button>
@@ -321,49 +358,61 @@ export function ChecklistCardView({
             <div className="flex min-w-0 flex-1 flex-col gap-gutter-xs">
               <span
                 className={
-                  isNothing
-                    ? `font-body text-body-sm ${
-                        item.completed ? 'text-[#71717A] line-through' : 'text-[#F4F4F0]'
+                  isCockpit
+                    ? `font-body text-body-sm text-[#E5E7EB] ${
+                        item.completed ? 'line-through opacity-50' : ''
                       }`
-                    : isTerminal
-                      ? `font-mono text-body-sm text-[#D1FAE5] ${
-                          item.completed ? 'line-through opacity-50' : ''
+                    : isNothing
+                      ? `font-body text-body-sm ${
+                          item.completed ? 'text-[#71717A] line-through' : 'text-[#F4F4F0]'
                         }`
-                      : `font-body text-body-md text-dark-on-surface ${
-                          item.completed ? 'line-through opacity-50' : ''
-                        }`
+                      : isTerminal
+                        ? `font-mono text-body-sm text-[#D1FAE5] ${
+                            item.completed ? 'line-through opacity-50' : ''
+                          }`
+                        : `font-body text-body-md text-dark-on-surface ${
+                            item.completed ? 'line-through opacity-50' : ''
+                          }`
                 }
               >
                 {item.title}
               </span>
               <span
                 className={
-                  isNothing
-                    ? 'font-mono text-[10px] uppercase text-[#D71921]'
-                    : isTerminal
-                      ? `font-mono text-[10px] ${
-                          item.tag === 'work' ? 'text-[#FBBF24]' : 'text-[#34D399]'
-                        }`
-                      : `font-mono text-label-sm uppercase ${TAG_TEXT[item.tag]}`
+                  isCockpit
+                    ? `font-mono text-[10px] uppercase ${COCKPIT_TAG[item.tag].text}`
+                    : isNothing
+                      ? 'font-mono text-[10px] uppercase text-[#D71921]'
+                      : isTerminal
+                        ? `font-mono text-[10px] ${
+                            item.tag === 'work' ? 'text-[#FBBF24]' : 'text-[#34D399]'
+                          }`
+                        : `font-mono text-label-sm uppercase ${TAG_TEXT[item.tag]}`
                 }
               >
-                {isTerminal ? `--tag=${item.tag.toUpperCase()}` : item.tag}
+                {isCockpit
+                  ? `${item.tag.toUpperCase()} // ${item.createdAt.slice(0, 10)}`
+                  : isTerminal
+                    ? `--tag=${item.tag.toUpperCase()}`
+                    : item.tag}
               </span>
             </div>
-            <button
-              type="button"
-              onClick={() => onDelete(item.id)}
-              aria-label={`Delete ${item.title}`}
-              className={
-                isNothing
-                  ? 'mt-0.5 text-[#71717A] hover:text-[#D71921]'
-                  : 'mt-0.5 text-dark-on-surface-variant hover:text-dark-error'
-              }
-            >
-              <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
-                delete
-              </span>
-            </button>
+            {!isCockpit && (
+              <button
+                type="button"
+                onClick={() => onDelete(item.id)}
+                aria-label={`Delete ${item.title}`}
+                className={
+                  isNothing
+                    ? 'mt-0.5 text-[#71717A] hover:text-[#D71921]'
+                    : 'mt-0.5 text-dark-on-surface-variant hover:text-dark-error'
+                }
+              >
+                <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                  delete
+                </span>
+              </button>
+            )}
           </div>
         ))}
       </div>

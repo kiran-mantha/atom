@@ -94,6 +94,7 @@ export function HomeScreen({
   const isUtility = theme.id === 'utility';
   const isNothing = theme.id === 'nothing';
   const isEditorial = theme.id === 'editorial';
+  const isCockpit = theme.id === 'cockpit';
   const status = STATUS[app.status] ?? STATUS.idle;
   const hasApiKey = app.hasApiKey;
 
@@ -113,29 +114,33 @@ export function HomeScreen({
     ? `relative z-30 shrink-0 px-gutter-md pb-2 ${voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'}`
     : theme.id === 'terminal'
       ? `relative z-30 shrink-0 px-2.5 pb-1 ${voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'}`
-      : theme.headerStyle === 'flat-bordered'
-        ? `relative z-30 shrink-0 ${isUtility ? 'pb-0' : 'pb-1'} ${voiceMinimized ? 'pt-0' : 'safe-top'}`
-        : `relative z-30 shrink-0 px-2.5 pb-1 ${voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'}`;
+      : isCockpit
+        ? `relative z-30 shrink-0 px-gutter-md ${voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'}`
+        : theme.headerStyle === 'flat-bordered'
+          ? `relative z-30 shrink-0 ${isUtility ? 'pb-0' : 'pb-1'} ${voiceMinimized ? 'pt-0' : 'safe-top'}`
+          : `relative z-30 shrink-0 px-2.5 pb-1 ${voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'}`;
 
   const headerInnerClass = isNothing
     ? 'flex items-center justify-between gap-gutter-sm rounded-full border border-white/[0.15] bg-[#18181B] px-gutter-md py-2.5'
     : theme.id === 'terminal'
       ? 'flex items-center justify-between gap-2 border border-[#10B981]/40 bg-[#08120B] px-3 py-2'
-      : theme.headerStyle === 'floating-pill'
-      ? 'smoked-glass-panel flex items-center justify-between gap-gutter-sm rounded-full px-gutter-md py-2'
-      : theme.headerStyle === 'flat-bordered'
-        ? `flex items-center justify-between gap-gutter-sm bg-dark-surface-container px-gutter-md py-2.5 ${
-            theme.id === 'swiss' || theme.id === 'cyberpunk'
-              ? 'border-b-2 border-dark-outline'
-              : 'border-b border-dark-outline-variant'
-          }`
-        : isNiagara
-          ? 'flex items-center justify-between gap-gutter-sm px-2 py-2.5'
-          : theme.id === 'editorial'
-            ? 'flex items-center justify-between gap-gutter-sm px-2 py-2'
-            : theme.headerStyle === 'minimal-rule'
-              ? 'flex items-center justify-between gap-gutter-sm border-b border-dark-outline-variant/60 px-2 py-2.5'
-              : 'smoked-glass-panel flex items-center justify-between gap-gutter-sm rounded-lg px-gutter-md py-gutter-sm';
+      : isCockpit
+        ? 'flex items-center justify-between gap-gutter-sm border border-[#232A27] bg-[#101513] px-gutter-md py-2.5'
+        : theme.headerStyle === 'floating-pill'
+          ? 'smoked-glass-panel flex items-center justify-between gap-gutter-sm rounded-full px-gutter-md py-2'
+          : theme.headerStyle === 'flat-bordered'
+            ? `flex items-center justify-between gap-gutter-sm bg-dark-surface-container px-gutter-md py-2.5 ${
+                theme.id === 'swiss' || theme.id === 'cyberpunk'
+                  ? 'border-b-2 border-dark-outline'
+                  : 'border-b border-dark-outline-variant'
+              }`
+            : isNiagara
+              ? 'flex items-center justify-between gap-gutter-sm px-2 py-2.5'
+              : theme.id === 'editorial'
+                ? 'flex items-center justify-between gap-gutter-sm px-2 py-2'
+                : theme.headerStyle === 'minimal-rule'
+                  ? 'flex items-center justify-between gap-gutter-sm border-b border-dark-outline-variant/60 px-2 py-2.5'
+                  : 'smoked-glass-panel flex items-center justify-between gap-gutter-sm rounded-lg px-gutter-md py-gutter-sm';
 
   const isDockedNav = theme.navStyle === 'docked-grid' || theme.navStyle === 'minimal-rail';
   const navWrapperClass = isNothing
@@ -149,7 +154,11 @@ export function HomeScreen({
     : { bottom: 'calc(env(safe-area-inset-bottom, 0px) + 1rem)' };
 
   const navInnerStyle = isDockedNav
-    ? { paddingBottom: 'env(safe-area-inset-bottom, 0px)' }
+    ? {
+        paddingBottom: isCockpit
+          ? 'calc(env(safe-area-inset-bottom, 0px) + 8px)'
+          : 'env(safe-area-inset-bottom, 0px)'
+      }
     : undefined;
 
   const navInnerClass =
@@ -157,11 +166,13 @@ export function HomeScreen({
       ? `atom-nav-dock grid grid-cols-5 border-t ${
           theme.id === 'terminal'
             ? 'border-t border-[#10B981]/40 bg-[#08120B] px-2 py-2'
-            : theme.id === 'swiss'
-              ? 'border-t-2 border-dark-outline divide-x divide-dark-outline'
-              : theme.id === 'cyberpunk'
-                ? 'border-t-2 border-dark-primary'
-                : 'border-dark-outline-variant'
+            : isCockpit
+              ? 'border-t border-[#232A27] bg-[#101513] px-2 py-2'
+              : theme.id === 'swiss'
+                ? 'border-t-2 border-dark-outline divide-x divide-dark-outline'
+                : theme.id === 'cyberpunk'
+                  ? 'border-t-2 border-dark-primary'
+                  : 'border-dark-outline-variant'
         }`
       : theme.navStyle === 'minimal-rail'
         ? 'atom-nav-dock grid grid-cols-5 border-t border-dark-outline-variant/60 px-1 py-1.5'
@@ -169,7 +180,7 @@ export function HomeScreen({
           ? 'atom-nav-dock flex items-center justify-around rounded-sm px-2 py-2'
           : 'atom-nav-dock flex items-center justify-around rounded-full px-3 py-2';
 
-  const showTelemetryBar = theme.id === 'cockpit' || theme.id === 'cyberpunk';
+  const showTelemetryBar = theme.id === 'cyberpunk';
 
   const brandLabel =
     theme.id === 'nothing'
@@ -198,6 +209,7 @@ export function HomeScreen({
           }`}
         >
           <div className="flex items-center gap-gutter-sm">
+            {isCockpit && <span className="h-6 w-1.5 shrink-0 bg-[#F59E0B]" />}
             {isNiagara ? (
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#86EFAC]/40 bg-[#86EFAC]/15 text-[#86EFAC]">
                 <span className="material-symbols-outlined flex items-center justify-center text-[16px]" aria-hidden="true">
@@ -230,7 +242,7 @@ export function HomeScreen({
                   auto_awesome
                 </span>
               </span>
-            ) : theme.id === 'eink' || theme.id === 'terminal' || isEditorial ? null : (
+            ) : theme.id === 'eink' || theme.id === 'terminal' || isEditorial || isCockpit ? null : (
               <img
                 src="/atom.svg"
                 alt="ATOM logo"
@@ -239,27 +251,41 @@ export function HomeScreen({
             )}
             <div
               className={
-                isUtility
+                isCockpit
                   ? 'flex flex-col'
-                  : isEditorial
-                    ? 'flex items-center gap-gutter-sm'
-                    : 'flex items-center gap-gutter-xs'
+                  : isUtility
+                    ? 'flex flex-col'
+                    : isEditorial
+                      ? 'flex items-center gap-gutter-sm'
+                      : 'flex items-center gap-gutter-xs'
               }
             >
               <span
                 className={
-                  isNothing
-                    ? 'font-headline text-headline-md uppercase tracking-wider text-[#F4F4F0]'
-                    : theme.id === 'terminal'
-                      ? 'font-mono text-body-md font-bold text-[#34D399]'
-                      : isEditorial
-                        ? 'font-headline text-headline-lg text-[#EFE7DE]'
-                        : 'font-headline text-headline-md tracking-tight text-dark-on-surface'
+                  isCockpit
+                    ? 'block font-headline text-title-sm uppercase leading-none tracking-widest text-white'
+                    : isNothing
+                      ? 'font-headline text-headline-md uppercase tracking-wider text-[#F4F4F0]'
+                      : theme.id === 'terminal'
+                        ? 'font-mono text-body-md font-bold text-[#34D399]'
+                        : isEditorial
+                          ? 'font-headline text-headline-lg text-[#EFE7DE]'
+                          : 'font-headline text-headline-md tracking-tight text-dark-on-surface'
                 }
               >
-                {isUtility ? 'ATOM Mobile' : theme.id === 'terminal' ? 'root@ATOM:~#' : brandLabel}
+                {isUtility
+                  ? 'ATOM Mobile'
+                  : theme.id === 'terminal'
+                    ? 'root@ATOM:~#'
+                    : isCockpit
+                      ? 'ATOM HUD'
+                      : brandLabel}
               </span>
-              {isNiagara ? (
+              {isCockpit ? (
+                <span className="font-mono text-[10px] text-[#F59E0B]">
+                  SYS // {status.label} · SYNC OK
+                </span>
+              ) : isNiagara ? (
                 <span className="font-mono text-mono-xs uppercase text-[#86EFAC]">
                   · {status.label}
                 </span>
@@ -333,26 +359,34 @@ export function HomeScreen({
                   type="button"
                   onClick={onOpenConfig}
                   aria-label="Open Configuration"
-                  className={`relative inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:text-dark-on-surface ${
-                    isNothing
-                      ? 'border border-white/[0.15]'
-                      : isNiagara
-                        ? ''
-                        : isEditorial
-                          ? 'bg-[#241E1A] text-[#C8BEB4] hover:bg-[#2E2722] hover:text-[#EFE7DE]'
-                          : 'tray-glass-idle'
+                  className={`relative inline-flex h-9 w-9 items-center justify-center transition-colors ${
+                    isCockpit
+                      ? 'border border-[#232A27] bg-[#161D1A] text-[#9CA3AF] hover:text-white'
+                      : `rounded-full hover:text-dark-on-surface ${
+                          isNothing
+                            ? 'border border-white/[0.15]'
+                            : isNiagara
+                              ? ''
+                              : isEditorial
+                                ? 'bg-[#241E1A] text-[#C8BEB4] hover:bg-[#2E2722] hover:text-[#EFE7DE]'
+                                : 'tray-glass-idle'
+                        }`
                   } ${
                     hasApiKey
-                      ? isNothing
-                        ? 'text-[#F4F4F0]'
-                        : isEditorial
-                          ? 'text-[#C8BEB4]'
-                          : 'text-dark-on-surface-variant'
+                      ? isCockpit
+                        ? 'text-[#9CA3AF]'
+                        : isNothing
+                          ? 'text-[#F4F4F0]'
+                          : isEditorial
+                            ? 'text-[#C8BEB4]'
+                            : 'text-dark-on-surface-variant'
                       : 'text-warning'
                   }`}
                 >
                   <span
-                    className={`material-symbols-outlined ${isEditorial ? 'text-[16px]' : 'text-[19px]'}`}
+                    className={`material-symbols-outlined ${
+                      isEditorial ? 'text-[16px]' : isCockpit ? 'text-[18px]' : 'text-[19px]'
+                    }`}
                     aria-hidden="true"
                   >
                     tune
@@ -367,15 +401,19 @@ export function HomeScreen({
                     onClick={onOpenVoice}
                     aria-label="Open Voice Mode"
                     className={
-                      isNothing
-                        ? 'inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.30] bg-[#18181B] text-[#F4F4F0] transition-colors hover:text-dark-on-surface'
-                        : isEditorial
-                          ? 'inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#D4A373] text-[#161311] transition-colors hover:bg-[#E0B184]'
-                          : 'tray-glass-active inline-flex h-9 w-9 items-center justify-center rounded-full text-dark-primary transition-colors hover:text-dark-on-surface'
+                      isCockpit
+                        ? 'inline-flex h-9 w-9 items-center justify-center border border-[#F59E0B]/60 bg-[#F59E0B]/20 text-[#F59E0B] transition-colors hover:bg-[#F59E0B]/30'
+                        : isNothing
+                          ? 'inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.30] bg-[#18181B] text-[#F4F4F0] transition-colors hover:text-dark-on-surface'
+                          : isEditorial
+                            ? 'inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#D4A373] text-[#161311] transition-colors hover:bg-[#E0B184]'
+                            : 'tray-glass-active inline-flex h-9 w-9 items-center justify-center rounded-full text-dark-primary transition-colors hover:text-dark-on-surface'
                     }
                   >
                     <span
-                      className={`material-symbols-outlined ${isEditorial ? 'text-[16px]' : 'text-[19px]'}`}
+                      className={`material-symbols-outlined ${
+                        isEditorial ? 'text-[16px]' : isCockpit ? 'text-[18px]' : 'text-[19px]'
+                      }`}
                       aria-hidden="true"
                     >
                       graphic_eq
@@ -392,7 +430,13 @@ export function HomeScreen({
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         className={`flex min-h-0 flex-1 flex-col ${
-          isUtility ? 'px-0 pt-0' : isNothing ? 'px-gutter-md pt-1' : 'px-2.5 pt-1'
+          isUtility
+            ? 'px-0 pt-0'
+            : isCockpit
+              ? 'px-gutter-md pt-gutter-md'
+              : isNothing
+                ? 'px-gutter-md pt-1'
+                : 'px-2.5 pt-1'
         }`}
       >
         {isEditorial && activeCard === 'checklist' && (
@@ -694,14 +738,18 @@ export function HomeScreen({
                   aria-label={item.label}
                   aria-expanded={isActive}
                   onClick={() => setActiveCard(item.id)}
-                  className={`flex flex-col items-center justify-center gap-0.5 border-t-2 py-2 transition-colors ${
+                  className={`flex flex-col items-center justify-center border-t-2 transition-colors ${
+                    isCockpit ? 'py-1.5' : 'gap-0.5 py-2'
+                  } ${
                     isActive
                       ? 'border-dark-primary text-dark-primary'
-                      : 'border-transparent text-dark-on-surface-variant hover:text-dark-on-surface'
+                      : isCockpit
+                        ? 'border-transparent text-[#6B7280] hover:text-[#9CA3AF]'
+                        : 'border-transparent text-dark-on-surface-variant hover:text-dark-on-surface'
                   }`}
                 >
                   <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
-                    {item.icon}
+                    {isCockpit && item.id === 'chat' ? 'chat_bubble_outline' : item.icon}
                   </span>
                   {theme.showNavLabels && (
                     <span className="font-mono text-[10px] uppercase tracking-wider">

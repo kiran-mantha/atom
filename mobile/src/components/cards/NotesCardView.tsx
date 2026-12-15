@@ -151,6 +151,8 @@ export function NotesCardView({
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'eink';
   const isEditorial =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'editorial';
+  const isCockpit =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'cockpit';
 
   const openNew = () => {
     const id = onAdd('', '');
@@ -165,6 +167,8 @@ export function NotesCardView({
         tone="primary"
         title="Notes"
         subtitle={formatStamp(activeNote.updatedAt) || 'Document'}
+        minimalCockpit={isCockpit}
+        minimalCockpitSubtitle={isCockpit}
         onClose={onClose}
       >
         {/* Top bar: Back, Edit/Preview toggle, and Delete at top-right */}
@@ -175,9 +179,11 @@ export function NotesCardView({
               : `flex items-center justify-between gap-gutter-sm pb-gutter-sm ${
                   isUtility
                     ? '-mx-gutter-md -mt-gutter-md border-b border-[#2B3129] bg-[#141713] p-gutter-md'
-                    : isNiagara
-                      ? 'border-b border-white/10'
-                      : 'border-b border-dark-outline-variant/60'
+                    : isCockpit
+                      ? 'border-b border-[#232A27]'
+                      : isNiagara
+                        ? 'border-b border-white/10'
+                        : 'border-b border-dark-outline-variant/60'
                 }`
           }
         >
@@ -187,6 +193,8 @@ export function NotesCardView({
             className={
               isNothing
                 ? 'flex items-center gap-1 rounded-full border border-white/[0.15] px-3 py-1.5 font-mono text-[10px] uppercase text-[#A1A1AA]'
+                : isCockpit
+                  ? 'flex items-center gap-1 rounded-none border border-[#232A27] bg-[#161D1A] px-2.5 py-1.5 font-mono text-[10px] uppercase text-[#F59E0B] transition-colors hover:border-[#F59E0B]/60 hover:text-[#FBBF24]'
                 : isUtility
                   ? 'flex items-center gap-1 rounded-none border border-[#444D40] bg-[#2A3028] px-2.5 py-1.5 font-mono text-label-sm text-white'
                   : isNiagara
@@ -194,7 +202,10 @@ export function NotesCardView({
                     : 'glass-btn flex items-center gap-1 rounded-sm px-gutter-sm py-1.5 font-label text-label-sm text-dark-on-surface'
             }
           >
-            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+            <span
+              className={`material-symbols-outlined text-[16px] ${isCockpit ? 'text-[#F59E0B]' : ''}`}
+              aria-hidden="true"
+            >
               arrow_back
             </span>
             All Notes
@@ -207,6 +218,8 @@ export function NotesCardView({
               className={
                 isNothing
                   ? 'rounded-full border border-white/[0.15] bg-[#27272A] px-3 py-1.5 font-mono text-[10px] uppercase text-[#F4F4F0]'
+                  : isCockpit
+                    ? 'rounded-none border border-[#F59E0B]/50 bg-[#F59E0B]/15 px-2.5 py-1.5 font-mono text-[10px] uppercase text-[#F59E0B] transition-colors hover:bg-[#F59E0B]/25'
                   : isUtility
                     ? 'rounded-none border border-[#84CC16] bg-[#252D20] px-3 py-1.5 font-mono text-label-sm font-bold text-[#A3E635]'
                     : isNiagara
@@ -226,6 +239,8 @@ export function NotesCardView({
               className={
                 isNothing
                   ? 'flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.10] text-[#71717A] transition-colors hover:text-[#D71921]'
+                  : isCockpit
+                    ? 'flex h-8 w-8 items-center justify-center rounded-none border border-[#232A27] bg-[#161D1A] text-[#9CA3AF] transition-colors hover:text-[#EF4444]'
                   : isUtility
                     ? 'flex h-8 w-8 items-center justify-center rounded-none border border-[#333A31] bg-[#181B17] text-dark-error'
                     : isNiagara
@@ -248,6 +263,8 @@ export function NotesCardView({
           className={
             isNothing
               ? 'rounded-xl border border-white/[0.15] bg-[#0D0D0F] px-3.5 py-2.5 font-body text-title-sm text-[#F4F4F0] placeholder:text-[#71717A] focus:border-[#D71921] focus:outline-none'
+              : isCockpit
+                ? 'rounded-none border border-[#232A27] bg-[#0B0E0D] px-3 py-2 font-headline text-title-sm text-white placeholder:text-[#4B5563] focus:border-[#F59E0B] focus:outline-none'
               : isUtility
                 ? 'rounded-none border border-[#384036] bg-[#0D0F0C] px-3 py-2 font-title text-title-sm text-white placeholder:text-[#6B7266] focus:border-[#84CC16] focus:outline-none'
                 : isNiagara
@@ -261,6 +278,8 @@ export function NotesCardView({
             className={
               isNothing
                 ? 'no-scrollbar flex-1 min-h-0 overflow-y-auto rounded-xl border border-dashed border-white/[0.15] bg-[#161618] p-3.5'
+                : isCockpit
+                  ? 'no-scrollbar flex-1 min-h-0 overflow-y-auto rounded-none border border-[#232A27] bg-[#0B0E0D] p-gutter-md'
                 : isUtility
                   ? 'no-scrollbar flex-1 min-h-0 overflow-y-auto rounded-none border border-[#333A31] bg-[#0D0F0C] p-gutter-md'
                   : isNiagara
@@ -290,6 +309,8 @@ export function NotesCardView({
             className={
               isNothing
                 ? 'no-scrollbar flex-1 min-h-0 w-full resize-none rounded-xl border border-dashed border-white/[0.15] bg-[#161618] p-3.5 font-body text-body-sm text-[#F4F4F0] placeholder:text-[#71717A] focus:border-[#D71921] focus:outline-none'
+                : isCockpit
+                  ? 'no-scrollbar flex-1 min-h-0 w-full resize-none rounded-none border border-[#232A27] bg-[#0B0E0D] p-gutter-md font-mono text-body-sm text-white placeholder:text-[#4B5563] focus:border-[#F59E0B] focus:outline-none'
                 : isUtility
                   ? 'no-scrollbar flex-1 min-h-0 w-full resize-none rounded-none border border-[#384036] bg-[#0D0F0C] p-gutter-md font-body text-body-sm text-white placeholder:text-[#6B7266] focus:border-[#84CC16] focus:outline-none'
                   : isNiagara
@@ -310,12 +331,27 @@ export function NotesCardView({
       subtitle={
         isTerminal
           ? `${notes.length}_DOCS`
-          : `${notes.length} Document${notes.length === 1 ? '' : 's'} · Markdown`
+          : isCockpit
+            ? `${notes.length} DOCUMENTS // MARKDOWN`
+            : `${notes.length} Document${notes.length === 1 ? '' : 's'} · Markdown`
       }
       minimalEditorial={isEditorial}
       minimalEditorialSubtitle={isEditorial}
+      minimalCockpit={isCockpit}
+      minimalCockpitSubtitle={isCockpit}
       headerRight={
-        isSpatial ? (
+        isCockpit ? (
+          <button
+            type="button"
+            onClick={openNew}
+            className="inline-flex shrink-0 items-center gap-1 rounded-none bg-[#F59E0B] px-3 py-1.5 font-mono text-[11px] font-bold text-[#0B0E0D] transition-colors hover:bg-[#D98E0A]"
+          >
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+              add
+            </span>
+            <span>NEW NOTE</span>
+          </button>
+        ) : isSpatial ? (
           <button
             type="button"
             onClick={openNew}
@@ -341,7 +377,7 @@ export function NotesCardView({
       }
       onClose={onClose}
     >
-      {!isSpatial && !isEditorial && (
+      {!isSpatial && !isEditorial && !isCockpit && (
         <div
           className={
             isTerminal
@@ -388,11 +424,27 @@ export function NotesCardView({
 
       <div
         className={`no-scrollbar flex flex-1 min-h-0 flex-col overflow-y-auto ${
-          isUtility ? '-mx-gutter-md divide-y divide-[#252A23]' : 'gap-gutter-sm'
+          isUtility
+            ? '-mx-gutter-md divide-y divide-[#252A23]'
+            : isCockpit
+              ? 'gap-gutter-xs'
+              : 'gap-gutter-sm'
         }`}
       >
         {notes.length === 0 &&
-          (isBrutalist ? (
+          (isCockpit ? (
+            <div className="flex flex-1 min-h-[260px] flex-col items-center justify-center gap-3 rounded-none border border-dashed border-[#232A27] bg-[#0B0E0D] px-4 text-center">
+              <span
+                className="material-symbols-outlined text-title-md text-[#F59E0B]"
+                aria-hidden="true"
+              >
+                description
+              </span>
+              <p className="max-w-[240px] font-mono text-body-sm text-[#9CA3AF]">
+                No notes yet. Tap NEW NOTE to create a markdown document.
+              </p>
+            </div>
+          ) : isBrutalist ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-3 px-4 text-center">
               <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#111111] bg-[#ECFCCB]">
                 <span className="material-symbols-outlined text-title-md text-[#111111]" aria-hidden="true">
@@ -446,26 +498,38 @@ export function NotesCardView({
               setPreview(note.content.trim().length > 0);
             }}
             className={
-              isUtility
+              isCockpit
+                ? 'flex items-start gap-3 rounded-none border-l-2 border-[#F59E0B] bg-[#161D1A] p-3 text-left transition-colors hover:border-[#FBBF24]'
+                : isUtility
                 ? 'flex items-start justify-between gap-3 px-gutter-md py-3.5 text-left transition-colors hover:bg-[#181B17]'
                 : 'smoked-glass-subcard flex items-start gap-gutter-sm rounded-sm p-gutter-md text-left transition-colors hover:border-dark-primary/40'
             }
           >
             {!isUtility && (
               <span
-                className="material-symbols-outlined mt-0.5 text-title-sm text-dark-primary"
+                className={`material-symbols-outlined mt-0.5 text-title-sm ${
+                  isCockpit ? 'text-[#F59E0B]' : 'text-dark-primary'
+                }`}
                 aria-hidden="true"
               >
                 description
               </span>
             )}
             <div className="min-w-0 flex-1">
-              <p className="truncate font-title text-title-sm text-dark-on-surface">
+              <p
+                className={`truncate ${
+                  isCockpit
+                    ? 'font-body text-body-sm text-[#E5E7EB]'
+                    : 'font-title text-title-sm text-dark-on-surface'
+                }`}
+              >
                 {note.title || 'Untitled Note'}
               </p>
               <span
-                className={`block font-mono text-mono-xs uppercase ${
-                  isUtility ? 'mt-1 text-[#EAB308]' : 'text-dark-on-surface-variant'
+                className={`block font-mono uppercase ${
+                  isCockpit
+                    ? 'text-[10px] text-[#6B7280]'
+                    : `text-mono-xs ${isUtility ? 'mt-1 text-[#EAB308]' : 'text-dark-on-surface-variant'}`
                 }`}
               >
                 {isUtility ? `MARKDOWN · ${formatStamp(note.updatedAt)}` : formatStamp(note.updatedAt)}

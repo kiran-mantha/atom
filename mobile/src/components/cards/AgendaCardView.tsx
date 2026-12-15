@@ -22,6 +22,17 @@ function formatEditorialDate(iso: string): string {
   return `${weekday}, ${date.getDate()} ${month}`;
 }
 
+function formatCockpitParts(iso: string): { day: string; clock: string; meridiem: string } {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return { day: '', clock: '', meridiem: '' };
+  const day = date.toLocaleDateString(undefined, { weekday: 'short' }).toUpperCase();
+  const hours24 = date.getHours();
+  const meridiem = hours24 >= 12 ? 'PM' : 'AM';
+  const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
+  const clock = `${String(hours12).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+  return { day, clock, meridiem };
+}
+
 function formatEnd(iso: string, durationMinutes: number): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
@@ -84,6 +95,8 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'material';
   const isEditorial =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'editorial';
+  const isCockpit =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'cockpit';
   const monthBadge = (sorted[0] ? new Date(sorted[0].startIso) : new Date())
     .toLocaleString(undefined, { month: 'short' })
     .toUpperCase();
@@ -102,13 +115,18 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
     <CardShell
       icon="calendar_today"
       tone="secondary"
-      title="Agenda & Events"
+      title={isCockpit ? 'Agenda & Waypoints' : 'Agenda & Events'}
       subtitle={`${upcoming.length} Upcoming`}
       minimalEditorial={isEditorial}
+      minimalCockpit={isCockpit}
       headerRight={
         isSpatial ? (
           <span className="rounded-full border border-[#C084FC]/40 bg-[#C084FC]/20 px-2.5 py-1 font-mono text-label-sm uppercase text-[#E9D5FF]">
             {monthBadge}
+          </span>
+        ) : isCockpit ? (
+          <span className="font-mono text-[10px] uppercase text-[#F59E0B]">
+            {upcoming.length} UPCOMING
           </span>
         ) : isEditorial ? (
           <span className="font-mono text-mono-xs uppercase text-[#D4A373]">
@@ -123,7 +141,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
           className={
             isNothing
               ? 'flex flex-col gap-3 rounded-xl border border-dashed border-white/[0.15] bg-[#161618] p-3.5'
-              : 'smoked-glass-subcard flex flex-col gap-gutter-sm rounded-sm p-gutter-md'
+              : isCockpit
+                ? 'flex flex-col gap-gutter-sm rounded-none border border-[#232A27] bg-[#161D1A] p-gutter-md'
+                : 'smoked-glass-subcard flex flex-col gap-gutter-sm rounded-sm p-gutter-md'
           }
           onSubmit={(event) => {
             event.preventDefault();
@@ -135,7 +155,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
               className={
                 isNothing
                   ? 'font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]'
-                  : 'font-mono text-label-sm uppercase text-dark-on-surface-variant'
+                  : isCockpit
+                    ? 'font-mono text-[10px] uppercase text-[#9CA3AF]'
+                    : 'font-mono text-label-sm uppercase text-dark-on-surface-variant'
               }
             >
               Title
@@ -144,12 +166,14 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
               type="text"
               value={title}
               onChange={(event) => setTitle(event.target.value)}
-              placeholder="Enter a title"
+              placeholder={isCockpit ? 'ENTER DESIGNATION...' : 'Enter a title'}
               maxLength={120}
               className={
                 isNothing
                   ? 'rounded-xl border border-white/[0.15] bg-[#0D0D0F] px-3.5 py-2.5 font-body text-body-sm text-[#F4F4F0] placeholder:text-[#71717A] focus:border-[#D71921] focus:outline-none'
-                  : 'recessed-glass-input rounded-sm px-gutter-md py-gutter-sm text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none'
+                  : isCockpit
+                    ? 'rounded-none border border-[#232A27] bg-[#0B0E0D] px-3 py-2 font-mono text-body-sm text-white placeholder:text-[#4B5563] focus:border-[#F59E0B] focus:outline-none'
+                    : 'recessed-glass-input rounded-sm px-gutter-md py-gutter-sm text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none'
               }
             />
           </label>
@@ -159,7 +183,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                 className={
                   isNothing
                     ? 'font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]'
-                    : 'font-mono text-label-sm uppercase text-dark-on-surface-variant'
+                    : isCockpit
+                      ? 'font-mono text-[10px] uppercase text-[#9CA3AF]'
+                      : 'font-mono text-label-sm uppercase text-dark-on-surface-variant'
                 }
               >
                 Start
@@ -171,7 +197,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                 className={
                   isNothing
                     ? 'rounded-xl border border-white/[0.15] bg-[#0D0D0F] px-3 py-2.5 font-body text-body-sm text-[#F4F4F0] focus:border-[#D71921] focus:outline-none'
-                    : 'recessed-glass-input rounded-sm px-gutter-sm py-gutter-sm font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none'
+                    : isCockpit
+                      ? 'rounded-none border border-[#232A27] bg-[#0B0E0D] px-2.5 py-2 font-mono text-body-sm text-white focus:border-[#F59E0B] focus:outline-none'
+                      : 'recessed-glass-input rounded-sm px-gutter-sm py-gutter-sm font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none'
                 }
               />
             </label>
@@ -180,7 +208,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                 className={
                   isNothing
                     ? 'font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]'
-                    : 'font-mono text-label-sm uppercase text-dark-on-surface-variant'
+                    : isCockpit
+                      ? 'font-mono text-[10px] uppercase text-[#9CA3AF]'
+                      : 'font-mono text-label-sm uppercase text-dark-on-surface-variant'
                 }
               >
                 Min
@@ -195,7 +225,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                 className={
                   isNothing
                     ? 'rounded-xl border border-white/[0.15] bg-[#0D0D0F] px-3 py-2.5 font-body text-body-sm text-[#F4F4F0] focus:border-[#D71921] focus:outline-none'
-                    : 'recessed-glass-input rounded-sm px-gutter-sm py-gutter-sm font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none'
+                    : isCockpit
+                      ? 'rounded-none border border-[#232A27] bg-[#0B0E0D] px-2.5 py-2 font-mono text-body-sm text-white focus:border-[#F59E0B] focus:outline-none'
+                      : 'recessed-glass-input rounded-sm px-gutter-sm py-gutter-sm font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none'
                 }
               />
             </label>
@@ -207,7 +239,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
               className={
                 isNothing
                   ? 'flex-1 rounded-xl border border-white/[0.15] py-2.5 font-mono text-[11px] uppercase text-[#A1A1AA] transition-colors hover:text-[#F4F4F0]'
-                  : 'flex-1 rounded-sm border border-dark-outline-variant py-2 font-label text-label-lg text-dark-on-surface-variant'
+                  : isCockpit
+                    ? 'flex-1 rounded-none border border-[#232A27] bg-[#0B0E0D] py-2 font-mono text-[10px] uppercase text-[#9CA3AF] transition-colors hover:text-white'
+                    : 'flex-1 rounded-sm border border-dark-outline-variant py-2 font-label text-label-lg text-dark-on-surface-variant'
               }
             >
               Cancel
@@ -218,10 +252,12 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
               className={
                 isNothing
                   ? 'flex-1 rounded-xl bg-[#F4F4F0] py-2.5 font-mono text-[11px] uppercase font-bold text-[#0D0D0F] transition-colors disabled:opacity-40'
-                  : 'flex-1 rounded-sm bg-dark-secondary/25 py-2 font-label text-label-lg font-semibold text-dark-secondary disabled:opacity-40'
+                  : isCockpit
+                    ? 'flex-1 rounded-none bg-[#F59E0B] py-2 font-mono text-[10px] font-bold uppercase text-[#0B0E0D] transition-colors hover:bg-[#D98E0A] disabled:opacity-40'
+                    : 'flex-1 rounded-sm bg-dark-secondary/25 py-2 font-label text-label-lg font-semibold text-dark-secondary disabled:opacity-40'
               }
             >
-              Add Event
+              {isCockpit ? 'Add Block' : 'Add Event'}
             </button>
           </div>
         </form>
@@ -235,6 +271,17 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
             add
           </span>
           <span>Schedule a block</span>
+        </button>
+      ) : isCockpit ? (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="flex w-full items-center justify-center gap-2 rounded-none border border-dashed border-[#F59E0B]/50 bg-[#0B0E0D] py-2.5 font-mono text-[11px] text-[#F59E0B] transition-colors hover:border-[#F59E0B] hover:bg-[#F59E0B]/10"
+        >
+          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+            add
+          </span>
+          <span>SCHEDULE BLOCK</span>
         </button>
       ) : isUtility ? (
         <div className="-mx-gutter-md -mt-gutter-md border-b border-[#2B3129] bg-[#141713] p-gutter-md">
@@ -292,7 +339,13 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
 
       <div
         className={`no-scrollbar flex flex-1 min-h-0 flex-col overflow-y-auto ${
-          isUtility ? '-mx-gutter-md divide-y divide-[#252A23]' : isNothing ? 'gap-2.5' : 'gap-gutter-sm'
+          isUtility
+            ? '-mx-gutter-md divide-y divide-[#252A23]'
+            : isCockpit
+              ? 'gap-gutter-xs'
+              : isNothing
+                ? 'gap-2.5'
+                : 'gap-gutter-sm'
         }`}
       >
         {sorted.length === 0 && (
@@ -306,29 +359,34 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
             Nothing scheduled. Add a block above, or say “put gym at 7pm tomorrow” in Voice or Chat.
           </p>
         )}
-        {sorted.map((event) => {
+        {sorted.map((event, idx) => {
           const isPast = new Date(event.startIso).getTime() < now;
+          const cockpit = formatCockpitParts(event.startIso);
           return (
             <div
               key={event.id}
               className={`${
-                isNothing
-                  ? 'flex items-center justify-between gap-3 rounded-xl border border-dashed border-white/[0.15] bg-[#161618] p-4'
-                  : `flex ${isEditorial ? 'items-center gap-3' : 'gap-gutter-sm'} ${
-                      isTerminal
-                        ? 'items-center gap-3 border border-[#10B981]/20 bg-[#09130C] p-2.5'
-                        : isUtility
-                          ? 'items-start px-gutter-md py-3.5'
-                          : isNiagara
-                            ? 'items-start py-4'
-                            : isSpatial
-                              ? 'smoked-glass-subcard eink-agenda-card items-center gap-3 rounded-md p-3.5'
-                              : isEink
-                                ? 'smoked-glass-subcard eink-agenda-card items-center gap-4 rounded-md px-4 py-3.5'
-                                : isEditorial
-                                  ? 'smoked-glass-subcard eink-agenda-card !border-0 rounded-md p-3'
-                                  : 'smoked-glass-subcard eink-agenda-card items-start rounded-sm p-gutter-md'
+                isCockpit
+                  ? `flex items-center gap-3 border-l-2 bg-[#161D1A] p-3 ${
+                      idx % 2 === 0 ? 'border-[#F59E0B]' : 'border-[#10B981]'
                     }`
+                  : isNothing
+                    ? 'flex items-center justify-between gap-3 rounded-xl border border-dashed border-white/[0.15] bg-[#161618] p-4'
+                    : `flex ${isEditorial ? 'items-center gap-3' : 'gap-gutter-sm'} ${
+                        isTerminal
+                          ? 'items-center gap-3 border border-[#10B981]/20 bg-[#09130C] p-2.5'
+                          : isUtility
+                            ? 'items-start px-gutter-md py-3.5'
+                            : isNiagara
+                              ? 'items-start py-4'
+                              : isSpatial
+                                ? 'smoked-glass-subcard eink-agenda-card items-center gap-3 rounded-md p-3.5'
+                                : isEink
+                                  ? 'smoked-glass-subcard eink-agenda-card items-center gap-4 rounded-md px-4 py-3.5'
+                                  : isEditorial
+                                    ? 'smoked-glass-subcard eink-agenda-card !border-0 rounded-md p-3'
+                                    : 'smoked-glass-subcard eink-agenda-card items-start rounded-sm p-gutter-md'
+                      }`
               } ${isPast ? 'opacity-55' : ''}`}
             >
               {isNothing ? (
@@ -358,7 +416,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                 <>
                   <div
                     className={`flex shrink-0 flex-col ${
-                      isTerminal
+                      isCockpit
+                        ? 'w-14 items-center border border-[#232A27] bg-[#0B0E0D] py-1.5'
+                        : isTerminal
                         ? 'w-14 items-center border border-[#10B981]/30 bg-[#030604] py-1.5'
                         : isUtility
                           ? 'w-14 border-r border-[#2B3129] pr-3 text-right'
@@ -375,7 +435,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                   >
                     <span
                       className={`font-mono uppercase ${
-                        isTerminal
+                        isCockpit
+                          ? 'text-[9px] text-[#6B7280]'
+                          : isTerminal
                           ? 'text-[9px] text-[#34D399]'
                           : isSpatial
                             ? 'text-[9px] text-[#C4B5FD]'
@@ -388,7 +450,20 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                     >
                       {formatDay(event.startIso).split(',')[0]}
                     </span>
-                    {isTerminal ? (
+                    {isCockpit ? (
+                      <>
+                        <span
+                          className={`font-mono text-body-sm font-bold tabular-nums ${
+                            idx % 2 === 0 ? 'text-[#F59E0B]' : 'text-[#10B981]'
+                          }`}
+                        >
+                          {cockpit.clock}
+                        </span>
+                        <span className="font-mono text-[9px] text-[#6B7280]">
+                          {cockpit.meridiem}
+                        </span>
+                      </>
+                    ) : isTerminal ? (
                       <>
                         <span className="font-body text-body-sm font-bold tabular-nums text-[#FBBF24]">
                           {formatTime(event.startIso).split(' ')[0]}
@@ -462,54 +537,62 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                   <div className="flex min-w-0 flex-1 flex-col gap-gutter-xs">
                     <span
                       className={
-                        isTerminal
-                          ? 'font-mono text-body-sm text-[#D1FAE5]'
-                          : isEditorial
-                            ? 'font-body text-body-md text-[#EFE7DE]'
-                            : 'font-body text-body-md text-dark-on-surface'
+                        isCockpit
+                          ? 'font-body text-body-sm text-[#E5E7EB]'
+                          : isTerminal
+                            ? 'font-mono text-body-sm text-[#D1FAE5]'
+                            : isEditorial
+                              ? 'font-body text-body-md text-[#EFE7DE]'
+                              : 'font-body text-body-md text-dark-on-surface'
                       }
                     >
                       {event.title}
                     </span>
                     <span
                       className={`font-mono ${
-                        isTerminal
-                          ? 'text-[10px] text-[#34D399]'
-                          : isUtility
-                            ? 'text-label-sm uppercase text-[#EAB308]'
-                            : isEditorial
-                              ? 'text-mono-xs uppercase text-[#A89B8E]'
-                              : 'text-label-sm uppercase text-dark-on-surface-variant'
+                        isCockpit
+                          ? `text-[10px] ${idx % 2 === 0 ? 'text-[#10B981]' : 'text-[#F59E0B]'}`
+                          : isTerminal
+                            ? 'text-[10px] text-[#34D399]'
+                            : isUtility
+                              ? 'text-label-sm uppercase text-[#EAB308]'
+                              : isEditorial
+                                ? 'text-mono-xs uppercase text-[#A89B8E]'
+                                : 'text-label-sm uppercase text-dark-on-surface-variant'
                       }`}
                     >
-                      {isTerminal
-                        ? `--date=${event.startIso.slice(0, 10)} --dur=${event.durationMinutes}m`
-                        : isEditorial
-                          ? `${formatEditorialDate(event.startIso)} · ${event.durationMinutes} min${
-                              event.location ? ` · ${event.location}` : ''
-                            }`
-                          : `${formatDay(event.startIso)} · ${event.durationMinutes} min${
-                              event.location ? ` · ${event.location}` : ''
-                            }`}
+                      {isCockpit
+                        ? `${formatEditorialDate(event.startIso)} // ${event.durationMinutes} MIN`
+                        : isTerminal
+                          ? `--date=${event.startIso.slice(0, 10)} --dur=${event.durationMinutes}m`
+                          : isEditorial
+                            ? `${formatEditorialDate(event.startIso)} · ${event.durationMinutes} min${
+                                event.location ? ` · ${event.location}` : ''
+                              }`
+                            : `${formatDay(event.startIso)} · ${event.durationMinutes} min${
+                                event.location ? ` · ${event.location}` : ''
+                              }`}
                     </span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => onDelete(event.id)}
-                    aria-label={`Delete ${event.title}`}
-                    className={
-                      isEditorial
-                        ? 'p-1 text-[#8A7D70] hover:text-[#EFE7DE]'
-                        : 'mt-0.5 text-dark-on-surface-variant hover:text-dark-error'
-                    }
-                  >
-                    <span
-                      className={`material-symbols-outlined ${isEditorial ? 'text-[18px]' : 'text-title-sm'}`}
-                      aria-hidden="true"
+                  {!isCockpit && (
+                    <button
+                      type="button"
+                      onClick={() => onDelete(event.id)}
+                      aria-label={`Delete ${event.title}`}
+                      className={
+                        isEditorial
+                          ? 'p-1 text-[#8A7D70] hover:text-[#EFE7DE]'
+                          : 'mt-0.5 text-dark-on-surface-variant hover:text-dark-error'
+                      }
                     >
-                      delete
-                    </span>
-                  </button>
+                      <span
+                        className={`material-symbols-outlined ${isEditorial ? 'text-[18px]' : 'text-title-sm'}`}
+                        aria-hidden="true"
+                      >
+                        delete
+                      </span>
+                    </button>
+                  )}
                 </>
               )}
             </div>

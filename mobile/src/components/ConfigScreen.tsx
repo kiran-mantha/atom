@@ -27,6 +27,14 @@ const NOTHING_FIELD =
 const NOTHING_BTN =
   'flex w-full items-center justify-center gap-2 rounded-[14px] border border-white/[0.18] bg-[#0E0E11] px-4 py-2.5 text-[13px] font-semibold text-[#F4F4F0] transition-transform active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100';
 
+const COCKPIT_CARD =
+  'flex flex-col gap-3.5 rounded-lg border border-[#F59E0B]/[0.26] bg-[#121816] p-4';
+const COCKPIT_SUB = 'rounded-md border border-[#F59E0B]/[0.26] bg-[#0D1210]';
+const COCKPIT_INPUT =
+  'w-full rounded-md border border-[#F59E0B]/[0.26] bg-[#0D1210] px-3.5 py-2.5 text-[13px] text-[#ECFDF5] placeholder:text-[#4B5563] focus:border-[#F59E0B] focus:outline-none';
+const COCKPIT_BTN =
+  'flex w-full items-center justify-center gap-2 rounded-md border border-[#F59E0B]/[0.26] bg-[#0D1210] px-4 py-2.5 text-[13px] font-semibold text-[#ECFDF5] transition-transform active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100';
+
 function Section({
   icon,
   tone,
@@ -35,6 +43,7 @@ function Section({
   minimal = false,
   squareBadge = false,
   nothing = false,
+  cockpit = false,
   children
 }: {
   icon: string;
@@ -44,51 +53,63 @@ function Section({
   minimal?: boolean;
   squareBadge?: boolean;
   nothing?: boolean;
+  cockpit?: boolean;
   children: ReactNode;
 }) {
   return (
     <section
       className={
-        nothing
-          ? NOTHING_CARD
-          : minimal
-            ? 'flex flex-col gap-gutter-md border-b border-dark-outline-variant/50 pb-gutter-lg'
-            : 'smoked-glass-panel flex flex-col gap-gutter-md rounded-lg p-gutter-md'
+        cockpit
+          ? COCKPIT_CARD
+          : nothing
+            ? NOTHING_CARD
+            : minimal
+              ? 'flex flex-col gap-gutter-md border-b border-dark-outline-variant/50 pb-gutter-lg'
+              : 'smoked-glass-panel flex flex-col gap-gutter-md rounded-lg p-gutter-md'
       }
     >
       <div
         className={
-          nothing
-            ? 'flex items-center gap-3 border-b border-white/[0.18] pb-3'
-            : `flex items-center gap-gutter-sm ${
-                minimal ? '' : 'border-b border-dark-outline-variant/60 pb-gutter-sm'
-              }`
+          cockpit
+            ? 'flex items-center gap-3 border-b border-[#F59E0B]/[0.26] pb-3'
+            : nothing
+              ? 'flex items-center gap-3 border-b border-white/[0.18] pb-3'
+              : `flex items-center gap-gutter-sm ${
+                  minimal ? '' : 'border-b border-dark-outline-variant/60 pb-gutter-sm'
+                }`
         }
       >
         <div
           className={`flex h-9 w-9 items-center justify-center border ${
-            nothing || !squareBadge ? 'rounded-full' : 'rounded-[2px]'
+            cockpit || nothing || !squareBadge ? 'rounded-full' : 'rounded-[2px]'
           } ${tone}`}
         >
-          <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+          <span
+            className={`material-symbols-outlined ${cockpit ? 'text-[18px]' : 'text-title-sm'}`}
+            aria-hidden="true"
+          >
             {icon}
           </span>
         </div>
         <div className="min-w-0">
           <h2
             className={
-              nothing
-                ? 'font-headline text-[15px] font-semibold leading-tight text-[#F4F4F0]'
-                : 'font-title text-title-sm text-dark-on-surface'
+              cockpit
+                ? 'font-headline text-[15px] font-semibold leading-tight text-[#ECFDF5]'
+                : nothing
+                  ? 'font-headline text-[15px] font-semibold leading-tight text-[#F4F4F0]'
+                  : 'font-title text-title-sm text-dark-on-surface'
             }
           >
             {title}
           </h2>
           <span
             className={
-              nothing
-                ? 'mt-0.5 block font-mono text-[11px] text-[#8E8E93]'
-                : 'font-mono text-mono-xs text-dark-on-surface-variant'
+              cockpit
+                ? 'mt-0.5 block font-mono text-[11px] text-[#86EFAC]'
+                : nothing
+                  ? 'mt-0.5 block font-mono text-[11px] text-[#8E8E93]'
+                  : 'font-mono text-mono-xs text-dark-on-surface-variant'
             }
           >
             {subtitle}
@@ -121,8 +142,13 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
   const isBrutalist = settings.themeId === 'brutalist';
   const isSpatial = settings.themeId === 'spatial';
   const isEditorial = settings.themeId === 'editorial';
+  const isCockpit = settings.themeId === 'cockpit';
   const sectionTone = (fallback: string, alt = false) =>
-    isNothing
+    isCockpit
+      ? alt
+        ? 'border-[#10B981]/[0.42] bg-[#10B981]/[0.16] text-[#10B981]'
+        : 'border-[#F59E0B]/[0.42] bg-[#F59E0B]/[0.16] text-[#F59E0B]'
+      : isNothing
       ? alt
         ? 'border-white/[0.42] bg-white/[0.16] text-white'
         : 'border-[#D71921]/[0.42] bg-[#D71921]/[0.16] text-[#D71921]'
@@ -139,16 +165,26 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             ? 'border-[#EAB308] bg-[#242012] text-[#EAB308]'
             : 'border-[#84CC16] bg-[#252D20] text-[#84CC16]'
           : fallback;
-  const fieldClass = isNothing ? `${NOTHING_FIELD} font-body` : fieldClassDefault;
-  const selectClass = isNothing
-    ? `appearance-none ${NOTHING_FIELD} pr-10 font-body`
-    : 'recessed-glass-input w-full appearance-none rounded-sm py-gutter-sm pl-gutter-md pr-10 font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none';
-  const labelTextClass = isNothing
-    ? 'font-body text-[13px] font-medium text-[#F4F4F0]'
-    : 'font-label text-label-lg text-dark-on-surface';
-  const testResultClass = isNothing
-    ? 'rounded-[14px] border p-3 font-body text-[12px]'
-    : 'rounded-sm border p-gutter-sm font-body text-body-sm';
+  const fieldClass = isCockpit
+    ? COCKPIT_INPUT
+    : isNothing
+      ? `${NOTHING_FIELD} font-body`
+      : fieldClassDefault;
+  const selectClass = isCockpit
+    ? `appearance-none ${COCKPIT_INPUT} pr-10`
+    : isNothing
+      ? `appearance-none ${NOTHING_FIELD} pr-10 font-body`
+      : 'recessed-glass-input w-full appearance-none rounded-sm py-gutter-sm pl-gutter-md pr-10 font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none';
+  const labelTextClass = isCockpit
+    ? 'text-[13px] font-medium text-[#ECFDF5]'
+    : isNothing
+      ? 'font-body text-[13px] font-medium text-[#F4F4F0]'
+      : 'font-label text-label-lg text-dark-on-surface';
+  const testResultClass = isCockpit
+    ? 'rounded-md border p-3 font-body text-[12px]'
+    : isNothing
+      ? 'rounded-[14px] border p-3 font-body text-[12px]'
+      : 'rounded-sm border p-gutter-sm font-body text-body-sm';
   const [apiKey, setApiKey] = useState(settings.apiKey);
   const [textModel, setTextModel] = useState(settings.textModel);
   const [liveModel, setLiveModel] = useState(settings.liveModel);
@@ -203,7 +239,11 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
   const liveOptions = LIVE_PRESETS;
   const pendingUpdate = updater.update;
 
-  const updateBadgeTone = isEditorial
+  const updateBadgeTone = isCockpit
+    ? updater.status === 'error'
+      ? 'border-[#EF4444]/50 bg-transparent text-[#EF4444]'
+      : 'border-[#F59E0B] bg-transparent text-[#F59E0B]'
+    : isEditorial
     ? updater.status === 'error'
       ? 'border-dark-error/50 bg-transparent text-dark-error'
       : 'border-[#E5A93C] bg-transparent text-[#E5A93C]'
@@ -265,7 +305,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
     >
       <header
         className={
-          isNothing
+          isCockpit
+            ? 'sticky top-0 z-30 px-gutter-md pb-2 pt-gutter-md safe-top'
+            : isNothing
             ? 'sticky top-0 z-30 bg-[#0D0D0F] px-4 pb-2 pt-3 safe-top'
             : isUtility
               ? 'sticky top-0 z-30 border-b border-[#333A31] bg-[#1E221D] px-4 py-3 safe-top'
@@ -274,7 +316,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
       >
         <div
           className={
-            isNothing
+            isCockpit
+              ? 'flex items-center justify-between gap-3 rounded-lg border border-[#F59E0B]/[0.26] bg-[#121816] px-3.5 py-2.5'
+              : isNothing
               ? 'flex items-center justify-between gap-3 rounded-[20px] border border-dashed border-white/[0.18] bg-[#151518] px-3.5 py-2.5'
               : isUtility
                 ? 'flex items-center justify-between gap-3'
@@ -287,7 +331,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
               onClick={onClose}
               aria-label="Back to Home"
               className={
-                isNothing
+                isCockpit
+                  ? 'flex h-9 w-9 items-center justify-center rounded-full border border-[#F59E0B]/[0.26] bg-[#0D1210] text-[#ECFDF5] transition-colors hover:border-[#F59E0B]/60'
+                  : isNothing
                   ? 'flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.18] bg-[#0E0E11] text-[#F4F4F0]'
                   : isUtility
                     ? 'flex h-9 w-9 items-center justify-center border border-[#444D40] bg-[#2A3028] text-white'
@@ -297,7 +343,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
               }
             >
               <span
-                className={`material-symbols-outlined ${isEditorial ? 'text-[18px]' : 'text-title-sm'}`}
+                className={`material-symbols-outlined ${isEditorial || isCockpit ? 'text-[18px]' : 'text-title-sm'}`}
                 aria-hidden="true"
               >
                 arrow_back
@@ -306,7 +352,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             <div>
               <h1
                 className={
-                  isNothing
+                  isCockpit
+                    ? 'font-headline text-[19px] font-semibold tracking-tight text-[#ECFDF5]'
+                    : isNothing
                     ? 'font-headline text-[19px] font-semibold tracking-tight text-[#F4F4F0]'
                     : isEditorial
                       ? 'font-headline text-[19px] font-semibold tracking-tight text-[#F5EFE6]'
@@ -327,7 +375,15 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             onClick={commit}
             disabled={!dirty}
             className={
-              isNothing
+              isCockpit
+                ? `rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase transition-colors ${
+                    saved
+                      ? 'border-[#10B981] bg-[#10B981]/[0.16] text-[#10B981]'
+                      : dirty
+                        ? 'border-[#F59E0B] bg-[#F59E0B] text-[#0B0E0D]'
+                        : 'border-[#F59E0B] bg-transparent text-[#F59E0B]'
+                  }`
+                : isNothing
                 ? `rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase transition-colors ${
                     saved
                       ? 'border-[#22C55E] bg-[#22C55E]/[0.16] text-[#22C55E]'
@@ -367,7 +423,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
 
       <main
         className={`config-screen ${
-          isNothing
+          isNothing || isCockpit
             ? 'flex flex-1 flex-col gap-4 px-4 pt-2'
             : 'flex flex-1 flex-col gap-gutter-md px-gutter-md pt-gutter-sm'
         }`}
@@ -375,6 +431,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
         <Section
           squareBadge={isUtility}
           nothing={isNothing}
+          cockpit={isCockpit}
           icon="key"
           tone={sectionTone('border-dark-primary/40 bg-dark-primary-container/20 text-dark-primary')}
           title="Gemini API Key"
@@ -390,14 +447,24 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                 placeholder="AIza…"
                 autoComplete="off"
                 spellCheck={false}
-                className={isNothing ? `${NOTHING_FIELD} pr-10 font-mono` : `${fieldClass} w-full pr-11`}
+                className={
+                  isCockpit
+                    ? `${COCKPIT_INPUT} pr-11 font-mono`
+                    : isNothing
+                      ? `${NOTHING_FIELD} pr-10 font-mono`
+                      : `${fieldClass} w-full pr-11`
+                }
               />
               <button
                 type="button"
                 onClick={() => setShowKey((value) => !value)}
                 aria-label={showKey ? 'Hide API key' : 'Show API key'}
                 className={`absolute right-2 top-1/2 -translate-y-1/2 ${
-                  isNothing ? 'text-[#8E8E93]' : 'text-dark-on-surface-variant'
+                  isCockpit
+                    ? 'text-[#86EFAC]'
+                    : isNothing
+                      ? 'text-[#8E8E93]'
+                      : 'text-dark-on-surface-variant'
                 }`}
               >
                 <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
@@ -409,9 +476,11 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
 
           <p
             className={
-              isNothing
-                ? 'text-[12px] leading-relaxed text-[#8E8E93]'
-                : 'font-body text-body-sm text-dark-on-surface-variant'
+              isCockpit
+                ? 'text-[12px] leading-relaxed text-[#86EFAC]'
+                : isNothing
+                  ? 'text-[12px] leading-relaxed text-[#8E8E93]'
+                  : 'font-body text-body-sm text-dark-on-surface-variant'
             }
           >
             Create a key in Google AI Studio. It is saved in this app's storage and used to call Gemini
@@ -423,22 +492,26 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             onClick={() => void testKey()}
             disabled={testing || !apiKey.trim()}
             className={
-              isNothing
-                ? NOTHING_BTN
-                : 'glass-btn flex w-full items-center justify-center gap-gutter-sm rounded-sm py-2.5 font-label text-label-lg font-semibold text-dark-primary disabled:opacity-50'
+              isCockpit
+                ? COCKPIT_BTN
+                : isNothing
+                  ? NOTHING_BTN
+                  : 'glass-btn flex w-full items-center justify-center gap-gutter-sm rounded-sm py-2.5 font-label text-label-lg font-semibold text-dark-primary disabled:opacity-50'
             }
           >
             <span
-              className={`material-symbols-outlined text-title-sm ${
-                isNothing
-                  ? 'text-[#D71921]'
-                  : isEink
-                    ? 'text-[#B45309]'
-                    : isBrutalist
-                      ? '!text-[#DC2626]'
-                      : isEditorial
-                        ? 'text-[#E5A93C]'
-                        : ''
+              className={`material-symbols-outlined ${isCockpit ? 'text-[17px]' : 'text-title-sm'} ${
+                isCockpit
+                  ? 'text-[#F59E0B]'
+                  : isNothing
+                    ? 'text-[#D71921]'
+                    : isEink
+                      ? 'text-[#B45309]'
+                      : isBrutalist
+                        ? '!text-[#DC2626]'
+                        : isEditorial
+                          ? 'text-[#E5A93C]'
+                          : ''
               }`}
               aria-hidden="true"
             >
@@ -450,9 +523,13 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           {testResult && (
             <p
               className={`${testResultClass} ${
-                testResult.ok
-                  ? 'border-success/40 bg-success/10 text-success'
-                  : 'border-dark-error/40 bg-dark-error-container/20 text-dark-error'
+                isCockpit
+                  ? testResult.ok
+                    ? 'border-[#10B981]/40 bg-[#10B981]/10 text-[#10B981]'
+                    : 'border-[#EF4444]/40 bg-[#EF4444]/10 text-[#EF4444]'
+                  : testResult.ok
+                    ? 'border-success/40 bg-success/10 text-success'
+                    : 'border-dark-error/40 bg-dark-error-container/20 text-dark-error'
               }`}
             >
               {testResult.message}
@@ -463,6 +540,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
         <Section
           squareBadge={isUtility}
           nothing={isNothing}
+          cockpit={isCockpit}
           icon="memory"
           tone={sectionTone('border-dark-tertiary/40 bg-dark-tertiary/20 text-dark-tertiary', true)}
           title="Models"
@@ -477,14 +555,22 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                 className={selectClass}
               >
                 {chatOptions.map((preset) => (
-                  <option key={preset.value} value={preset.value} className="bg-dark-surface-container">
+                  <option
+                    key={preset.value}
+                    value={preset.value}
+                    className={isCockpit ? 'bg-[#0D1210]' : 'bg-dark-surface-container'}
+                  >
                     {preset.label}
                   </option>
                 ))}
               </select>
               <span
                 className={`material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[18px] ${
-                  isNothing ? 'text-[#71717A]' : 'text-dark-on-surface-variant'
+                  isCockpit
+                    ? 'text-[#86EFAC]'
+                    : isNothing
+                      ? 'text-[#71717A]'
+                      : 'text-dark-on-surface-variant'
                 }`}
                 aria-hidden="true"
               >
@@ -502,14 +588,22 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                 className={selectClass}
               >
                 {liveOptions.map((preset) => (
-                  <option key={preset.value} value={preset.value} className="bg-dark-surface-container">
+                  <option
+                    key={preset.value}
+                    value={preset.value}
+                    className={isCockpit ? 'bg-[#0D1210]' : 'bg-dark-surface-container'}
+                  >
                     {preset.label}
                   </option>
                 ))}
               </select>
               <span
                 className={`material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[18px] ${
-                  isNothing ? 'text-[#71717A]' : 'text-dark-on-surface-variant'
+                  isCockpit
+                    ? 'text-[#86EFAC]'
+                    : isNothing
+                      ? 'text-[#71717A]'
+                      : 'text-dark-on-surface-variant'
                 }`}
                 aria-hidden="true"
               >
@@ -522,6 +616,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
         <Section
           squareBadge={isUtility}
           nothing={isNothing}
+          cockpit={isCockpit}
           icon="graphic_eq"
           tone={sectionTone('border-dark-secondary/40 bg-dark-secondary/20 text-dark-secondary')}
           title="Voice & Persona"
@@ -536,14 +631,22 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                 className={selectClass}
               >
                 {[...new Set([voiceName, ...VOICES, DEFAULT_VOICE])].filter(Boolean).map((voice) => (
-                  <option key={voice} value={voice} className="bg-dark-surface-container">
+                  <option
+                    key={voice}
+                    value={voice}
+                    className={isCockpit ? 'bg-[#0D1210]' : 'bg-dark-surface-container'}
+                  >
                     {voice}
                   </option>
                 ))}
               </select>
               <span
                 className={`material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[18px] ${
-                  isNothing ? 'text-[#71717A]' : 'text-dark-on-surface-variant'
+                  isCockpit
+                    ? 'text-[#86EFAC]'
+                    : isNothing
+                      ? 'text-[#71717A]'
+                      : 'text-dark-on-surface-variant'
                 }`}
                 aria-hidden="true"
               >
@@ -568,8 +671,12 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
         <Section
           squareBadge={isUtility}
           nothing={isNothing}
+          cockpit={isCockpit}
           icon="eco"
-          tone={sectionTone('border-dark-primary/40 bg-dark-primary-container/20 text-dark-primary', isEink)}
+          tone={sectionTone(
+            'border-dark-primary/40 bg-dark-primary-container/20 text-dark-primary',
+            isCockpit || isEink
+          )}
           title="Appearance & Battery"
           subtitle="Ambient effects & theme"
         >
@@ -577,38 +684,44 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             type="button"
             onClick={onOpenThemes}
             className={
-              isNothing
-                ? `order-last flex items-center justify-between gap-2 ${NOTHING_SUB} px-3.5 py-3 text-left`
-                : 'order-last smoked-glass-subcard flex w-full items-center justify-between gap-gutter-sm rounded-sm p-gutter-md text-left transition-colors hover:border-dark-primary/50'
+              isCockpit
+                ? `order-last flex w-full items-center justify-between gap-2 ${COCKPIT_SUB} px-3.5 py-3 text-left transition-colors hover:border-[#F59E0B]/60`
+                : isNothing
+                  ? `order-last flex items-center justify-between gap-2 ${NOTHING_SUB} px-3.5 py-3 text-left`
+                  : 'order-last smoked-glass-subcard flex w-full items-center justify-between gap-gutter-sm rounded-sm p-gutter-md text-left transition-colors hover:border-dark-primary/50'
             }
           >
             <div className="min-w-0">
               <span
                 className={
-                  isNothing
-                    ? 'block text-[13px] font-medium text-[#F4F4F0]'
-                    : isEink
-                      ? 'block font-body text-[13px] font-medium text-[#1C1917]'
-                      : isEditorial
-                        ? 'block font-body text-[13px] font-medium text-[#F5EFE6]'
-                        : 'block font-title text-title-sm text-dark-on-surface'
+                  isCockpit
+                    ? 'block text-[13px] font-medium text-[#ECFDF5]'
+                    : isNothing
+                      ? 'block text-[13px] font-medium text-[#F4F4F0]'
+                      : isEink
+                        ? 'block font-body text-[13px] font-medium text-[#1C1917]'
+                        : isEditorial
+                          ? 'block font-body text-[13px] font-medium text-[#F5EFE6]'
+                          : 'block font-title text-title-sm text-dark-on-surface'
                 }
               >
-                {isNothing || isEink || isEditorial ? 'Theme Selection' : 'Theme'}
+                {isCockpit || isNothing || isEink || isEditorial ? 'Theme Selection' : 'Theme'}
               </span>
               <span
                 className={
-                  isNothing
-                    ? 'block truncate font-mono text-[11px] text-[#D71921]'
-                    : isEink
-                      ? 'block truncate font-mono text-[11px] text-[#B45309]'
-                      : isBrutalist
-                        ? 'block truncate font-mono text-mono-xs !text-[#DC2626]'
-                        : isSpatial
-                          ? 'block truncate font-mono text-mono-xs !text-[#F472B6]'
-                          : isEditorial
-                            ? 'block truncate font-mono text-[11px] text-[#E5A93C]'
-                            : 'block truncate font-mono text-mono-xs text-dark-on-surface-variant'
+                  isCockpit
+                    ? 'block truncate font-mono text-[11px] text-[#F59E0B]'
+                    : isNothing
+                      ? 'block truncate font-mono text-[11px] text-[#D71921]'
+                      : isEink
+                        ? 'block truncate font-mono text-[11px] text-[#B45309]'
+                        : isBrutalist
+                          ? 'block truncate font-mono text-mono-xs !text-[#DC2626]'
+                          : isSpatial
+                            ? 'block truncate font-mono text-mono-xs !text-[#F472B6]'
+                            : isEditorial
+                              ? 'block truncate font-mono text-[11px] text-[#E5A93C]'
+                              : 'block truncate font-mono text-mono-xs text-dark-on-surface-variant'
                 }
               >
                 {getTheme(settings.themeId).code} · {getTheme(settings.themeId).name}
@@ -616,7 +729,11 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             </div>
             <span
               className={`material-symbols-outlined shrink-0 ${
-                isNothing ? 'text-[18px] text-[#8E8E93]' : 'text-title-sm text-dark-on-surface-variant'
+                isCockpit
+                  ? 'text-[18px] text-[#86EFAC]'
+                  : isNothing
+                    ? 'text-[18px] text-[#8E8E93]'
+                    : 'text-title-sm text-dark-on-surface-variant'
               }`}
               aria-hidden="true"
             >
@@ -630,26 +747,30 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             aria-checked={settings.fireflies}
             onClick={() => app.saveSettings({ fireflies: !settings.fireflies })}
             className={
-              isNothing
-                ? `flex items-center justify-between gap-2 ${NOTHING_SUB} px-3.5 py-3 text-left`
-                : 'smoked-glass-subcard flex w-full items-center justify-between gap-gutter-sm rounded-sm p-gutter-md text-left'
+              isCockpit
+                ? `flex w-full items-center justify-between gap-2 ${COCKPIT_SUB} px-3.5 py-3 text-left`
+                : isNothing
+                  ? `flex items-center justify-between gap-2 ${NOTHING_SUB} px-3.5 py-3 text-left`
+                  : 'smoked-glass-subcard flex w-full items-center justify-between gap-gutter-sm rounded-sm p-gutter-md text-left'
             }
           >
             <span className="min-w-0">
               <span
                 className={
-                  isNothing
-                    ? 'block text-[13px] font-medium text-[#F4F4F0]'
-                    : isEink
-                      ? 'block font-body text-[13px] font-medium text-[#1C1917]'
-                      : isEditorial
-                        ? 'block font-body text-[13px] font-medium text-[#F5EFE6]'
-                        : 'block font-title text-title-sm text-dark-on-surface'
+                  isCockpit
+                    ? 'block text-[13px] font-medium text-[#ECFDF5]'
+                    : isNothing
+                      ? 'block text-[13px] font-medium text-[#F4F4F0]'
+                      : isEink
+                        ? 'block font-body text-[13px] font-medium text-[#1C1917]'
+                        : isEditorial
+                          ? 'block font-body text-[13px] font-medium text-[#F5EFE6]'
+                          : 'block font-title text-title-sm text-dark-on-surface'
                 }
               >
                 Fireflies
               </span>
-              {!isEditorial && (
+              {!isEditorial && !isCockpit && (
                 <span
                   className={
                     isNothing
@@ -664,7 +785,13 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             <span
               aria-hidden="true"
               className={`relative shrink-0 transition-colors ${
-                isNothing
+                isCockpit
+                  ? `h-[26px] w-[46px] rounded-full border ${
+                      settings.fireflies
+                        ? 'border-[#F59E0B] bg-[#F59E0B]'
+                        : 'border-[#F59E0B]/[0.26] bg-[#0D1210]'
+                    }`
+                  : isNothing
                   ? `h-[26px] w-[46px] rounded-full border ${
                       settings.fireflies ? 'border-[#D71921] bg-[#D71921]' : 'border-white/[0.18] bg-[#0E0E11]'
                     }`
@@ -683,7 +810,11 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             >
               <span
                 className={`absolute transition-transform ${
-                  isNothing
+                  isCockpit
+                    ? `left-[3px] top-[3px] h-[18px] w-[18px] rounded-full ${
+                        settings.fireflies ? 'translate-x-[20px] bg-[#0B0E0D]' : 'bg-[#ECFDF5]'
+                      }`
+                    : isNothing
                     ? `left-[3px] top-[3px] h-[18px] w-[18px] rounded-full bg-white ${
                         settings.fireflies ? 'translate-x-[20px]' : ''
                       }`
@@ -707,6 +838,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
         <Section
           squareBadge={isUtility}
           nothing={isNothing}
+          cockpit={isCockpit}
           icon="system_update"
           tone={sectionTone('border-dark-secondary/40 bg-dark-secondary/20 text-dark-secondary')}
           title="App & Updates"
@@ -714,30 +846,36 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
         >
           <div
             className={
-              isNothing
-                ? `flex items-center justify-between gap-2 ${NOTHING_SUB} px-3.5 py-3`
-                : 'smoked-glass-subcard flex items-center justify-between gap-gutter-sm rounded-sm px-gutter-md py-gutter-sm'
+              isCockpit
+                ? `flex items-center justify-between gap-2 ${COCKPIT_SUB} px-3.5 py-3`
+                : isNothing
+                  ? `flex items-center justify-between gap-2 ${NOTHING_SUB} px-3.5 py-3`
+                  : 'smoked-glass-subcard flex items-center justify-between gap-gutter-sm rounded-sm px-gutter-md py-gutter-sm'
             }
           >
             <div className="min-w-0">
               <span
                 className={
-                  isNothing
-                    ? 'block text-[13px] font-semibold text-[#F4F4F0]'
-                    : isEink
-                      ? 'block font-body text-[13px] font-medium text-[#1C1917]'
-                      : isEditorial
-                        ? 'block font-body text-[13px] font-semibold text-[#F5EFE6]'
-                        : 'block font-title text-title-sm text-dark-on-surface'
+                  isCockpit
+                    ? 'block text-[13px] font-semibold text-[#ECFDF5]'
+                    : isNothing
+                      ? 'block text-[13px] font-semibold text-[#F4F4F0]'
+                      : isEink
+                        ? 'block font-body text-[13px] font-medium text-[#1C1917]'
+                        : isEditorial
+                          ? 'block font-body text-[13px] font-semibold text-[#F5EFE6]'
+                          : 'block font-title text-title-sm text-dark-on-surface'
                 }
               >
                 ATOM Mobile
               </span>
               <span
                 className={
-                  isNothing
-                    ? 'block font-mono text-[11px] text-[#8E8E93]'
-                    : 'block font-mono text-mono-xs text-dark-on-surface-variant'
+                  isCockpit
+                    ? 'block font-mono text-[11px] text-[#86EFAC]'
+                    : isNothing
+                      ? 'block font-mono text-[11px] text-[#8E8E93]'
+                      : 'block font-mono text-mono-xs text-dark-on-surface-variant'
                 }
               >
                 {updater.installed ? `v${updater.installed.version}` : 'Loading…'}
@@ -745,60 +883,88 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             </div>
             <span
               className={
-                isNothing
-                  ? 'shrink-0 rounded-full border border-[#D71921] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#D71921]'
-                  : isEditorial
-                    ? `shrink-0 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase ${updateBadgeTone}`
-                    : `shrink-0 rounded-full border px-gutter-sm py-0.5 font-mono text-label-sm uppercase ${updateBadgeTone}`
+                isCockpit
+                  ? 'shrink-0 rounded-full border border-[#F59E0B] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#F59E0B]'
+                  : isNothing
+                    ? 'shrink-0 rounded-full border border-[#D71921] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#D71921]'
+                    : isEditorial
+                      ? `shrink-0 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase ${updateBadgeTone}`
+                      : `shrink-0 rounded-full border px-gutter-sm py-0.5 font-mono text-label-sm uppercase ${updateBadgeTone}`
               }
             >
-              {isEditorial && updater.status === 'idle' ? 'Current' : updateBadgeLabel}
+              {(isEditorial || isCockpit) && updater.status === 'idle'
+                ? 'Current'
+                : updateBadgeLabel}
             </span>
           </div>
 
-          {(isNothing || isEink || isEditorial) && (
+          {(isNothing || isEink || isEditorial || isCockpit) && (
             <p
               className={`text-[12px] font-medium ${
-                isNothing
-                  ? 'text-[#D71921]'
-                  : isEink
-                    ? 'text-[#B45309]'
-                    : 'text-[#E5A93C]'
+                isCockpit
+                  ? 'text-[#F59E0B]'
+                  : isNothing
+                    ? 'text-[#D71921]'
+                    : isEink
+                      ? 'text-[#B45309]'
+                      : 'text-[#E5A93C]'
               }`}
             >
-              {isEditorial ? editorialStatus : nothingStatus}
+              {isEditorial || isCockpit ? editorialStatus : nothingStatus}
             </p>
           )}
 
           {pendingUpdate && (
             <div
               className={
-                isNothing
-                  ? `${NOTHING_SUB} flex flex-col gap-3 p-4`
-                  : 'smoked-glass-subcard flex flex-col gap-gutter-sm rounded-sm p-gutter-md'
+                isCockpit
+                  ? `${COCKPIT_SUB} flex flex-col gap-3 p-4`
+                  : isNothing
+                    ? `${NOTHING_SUB} flex flex-col gap-3 p-4`
+                    : 'smoked-glass-subcard flex flex-col gap-gutter-sm rounded-sm p-gutter-md'
               }
             >
               <div className="min-w-0">
-                <span className="block truncate font-title text-title-sm text-dark-on-surface">
+                <span
+                  className={
+                    isCockpit
+                      ? 'block truncate text-[13px] font-semibold text-[#ECFDF5]'
+                      : 'block truncate font-title text-title-sm text-dark-on-surface'
+                  }
+                >
                   {pendingUpdate.name || `Release v${pendingUpdate.version}`}
                 </span>
-                <span className="block font-mono text-mono-xs text-dark-primary">
+                <span
+                  className={
+                    isCockpit
+                      ? 'block font-mono text-[11px] text-[#F59E0B]'
+                      : 'block font-mono text-mono-xs text-dark-primary'
+                  }
+                >
                   v{pendingUpdate.version}
                   {formatReleaseDate(pendingUpdate.publishedAt)
                     ? ` · ${formatReleaseDate(pendingUpdate.publishedAt)}`
                     : ''}
                 </span>
               </div>
-              <div className="max-h-40 overflow-y-auto no-scrollbar whitespace-pre-wrap font-body text-body-sm text-dark-on-surface-variant">
+              <div
+                className={
+                  isCockpit
+                    ? 'max-h-40 overflow-y-auto no-scrollbar whitespace-pre-wrap font-body text-[12px] text-[#9CA3AF]'
+                    : 'max-h-40 overflow-y-auto no-scrollbar whitespace-pre-wrap font-body text-body-sm text-dark-on-surface-variant'
+                }
+              >
                 {pendingUpdate.notes || 'No release notes were provided.'}
               </div>
               <button
                 type="button"
                 onClick={() => updater.openDownload(pendingUpdate)}
                 className={
-                  isNothing
-                    ? `${NOTHING_BTN} text-[#D71921]`
-                    : 'glass-btn flex w-full items-center justify-center gap-gutter-xs rounded-sm py-2.5 font-label text-label-sm font-semibold text-dark-primary'
+                  isCockpit
+                    ? `${COCKPIT_BTN} text-[#F59E0B]`
+                    : isNothing
+                      ? `${NOTHING_BTN} text-[#D71921]`
+                      : 'glass-btn flex w-full items-center justify-center gap-gutter-xs rounded-sm py-2.5 font-label text-label-sm font-semibold text-dark-primary'
                 }
               >
                 <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
@@ -816,13 +982,17 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             onClick={() => void updater.checkNow()}
             disabled={updater.checking}
             className={
-              isNothing
-                ? NOTHING_BTN
-                : 'glass-btn flex w-full items-center justify-center gap-gutter-sm rounded-sm py-2.5 font-label text-label-lg font-semibold text-dark-primary disabled:opacity-50'
+              isCockpit
+                ? COCKPIT_BTN
+                : isNothing
+                  ? NOTHING_BTN
+                  : 'glass-btn flex w-full items-center justify-center gap-gutter-sm rounded-sm py-2.5 font-label text-label-lg font-semibold text-dark-primary disabled:opacity-50'
             }
           >
             <span
-              className={`material-symbols-outlined text-title-sm ${updater.checking ? 'animate-spin' : ''}`}
+              className={`material-symbols-outlined ${isCockpit ? 'text-[17px]' : 'text-title-sm'} ${
+                updater.checking ? 'animate-spin' : ''
+              }`}
               aria-hidden="true"
             >
               {updater.checking ? 'progress_activity' : 'refresh'}
@@ -834,6 +1004,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
         <Section
           squareBadge={isUtility}
           nothing={isNothing}
+          cockpit={isCockpit}
           icon="cloud_upload"
           title="Data & Backup"
           subtitle="Export or restore on-device data"
@@ -841,9 +1012,11 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
         >
           <div
             className={
-              isNothing
-                ? `flex items-center justify-between ${NOTHING_SUB} px-3.5 py-2.5 font-mono text-[11px] text-[#8E8E93]`
-                : 'smoked-glass-subcard flex items-center justify-between rounded-sm px-gutter-md py-gutter-sm font-mono text-mono-xs text-dark-on-surface-variant'
+              isCockpit
+                ? `flex items-center justify-between ${COCKPIT_SUB} px-3.5 py-2.5 font-mono text-[11px] text-[#86EFAC]`
+                : isNothing
+                  ? `flex items-center justify-between ${NOTHING_SUB} px-3.5 py-2.5 font-mono text-[11px] text-[#8E8E93]`
+                  : 'smoked-glass-subcard flex items-center justify-between rounded-sm px-gutter-md py-gutter-sm font-mono text-mono-xs text-dark-on-surface-variant'
             }
           >
             <span>
@@ -851,13 +1024,21 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             </span>
             <span>On-device JSON</span>
           </div>
-          <div className="grid grid-cols-2 gap-gutter-sm">
+          <div className={isCockpit ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-2 gap-gutter-sm'}>
             <button
               type="button"
               disabled={exportState === 'saving'}
               onClick={() => void handleExport()}
               className={
-                isNothing
+                isCockpit
+                  ? `flex items-center justify-center gap-2 rounded-md border bg-[#0D1210] px-3 py-2.5 text-[13px] font-semibold transition-transform active:scale-[0.98] disabled:opacity-70 ${
+                      exportState === 'done'
+                        ? 'border-[#10B981]/50 text-[#10B981]'
+                        : exportState === 'error'
+                          ? 'border-[#EF4444]/50 text-[#EF4444]'
+                          : 'border-[#F59E0B]/[0.26] text-[#ECFDF5]'
+                    }`
+                  : isNothing
                   ? `${NOTHING_BTN} ${
                       exportState === 'done'
                         ? 'border-[#22C55E] text-[#22C55E]'
@@ -898,9 +1079,11 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             </button>
             <label
               className={
-                isNothing
-                  ? `${NOTHING_BTN} cursor-pointer`
-                  : 'glass-btn flex cursor-pointer items-center justify-center gap-gutter-xs rounded-sm py-2.5 font-label text-label-sm font-semibold text-dark-on-surface'
+                isCockpit
+                  ? `${COCKPIT_BTN} cursor-pointer`
+                  : isNothing
+                    ? `${NOTHING_BTN} cursor-pointer`
+                    : 'glass-btn flex cursor-pointer items-center justify-center gap-gutter-xs rounded-sm py-2.5 font-label text-label-sm font-semibold text-dark-on-surface'
               }
             >
               <span className="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>
@@ -921,9 +1104,11 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
 
         <p
           className={
-            isNothing
-              ? 'text-center font-body text-[11px] leading-relaxed text-[#8E8E93]'
-              : 'text-center font-body text-body-sm text-dark-on-surface-variant'
+            isCockpit
+              ? 'text-center font-body text-[11px] leading-relaxed text-[#86EFAC]'
+              : isNothing
+                ? 'text-center font-body text-[11px] leading-relaxed text-[#8E8E93]'
+                : 'text-center font-body text-body-sm text-dark-on-surface-variant'
           }
         >
           ATOM runs on your phone. Data, key and settings never leave this device except in calls to
@@ -932,9 +1117,11 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
 
         <p
           className={
-            isNothing
-              ? 'text-center font-mono text-[11px] text-[#8E8E93]'
-              : 'text-center font-mono text-mono-xs text-dark-on-surface-variant'
+            isCockpit
+              ? 'text-center font-mono text-[11px] text-[#86EFAC]'
+              : isNothing
+                ? 'text-center font-mono text-[11px] text-[#8E8E93]'
+                : 'text-center font-mono text-mono-xs text-dark-on-surface-variant'
           }
         >
           {`ATOM Mobile${updater.installed ? ` · v${updater.installed.version}` : ''} · standalone`}

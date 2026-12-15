@@ -20,7 +20,7 @@ interface ChatCardViewProps {
   busy: boolean;
   model: string;
   hasApiKey: boolean;
-  onNewChat: () => void;
+  onNewChat: () => string | void;
   onDeleteChat: (sessionId: string) => void;
   onSwitchChat: (sessionId: string | null) => void;
   onSend: (text: string) => void;
@@ -44,8 +44,12 @@ export function ChatCardView({
   onClose
 }: ChatCardViewProps) {
   const [draft, setDraft] = useState('');
+  const [cockpitSessionId, setCockpitSessionId] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const activeSession = sessions.find((s) => s.id === activeSessionId);
+  const isCockpit =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'cockpit';
+  const effectiveSessionId = activeSessionId ?? (isCockpit ? cockpitSessionId : null);
+  const activeSession = sessions.find((s) => s.id === effectiveSessionId);
   const messages = activeSession?.messages ?? [];
 
   useEffect(() => {
@@ -55,7 +59,7 @@ export function ChatCardView({
       node.scrollTop = node.scrollHeight;
     });
     return () => cancelAnimationFrame(raf);
-  }, [messages.length, busy, activeSessionId]);
+  }, [messages.length, busy, effectiveSessionId]);
 
   const isUtility =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'utility';
@@ -83,17 +87,50 @@ export function ChatCardView({
     setDraft('');
   };
 
+  const startCockpitChat = () => {
+    const created = onNewChat();
+    if (typeof created === 'string' && created) setCockpitSessionId(created);
+    return typeof created === 'string' ? created : null;
+  };
+
+  const goToList = () => {
+    setCockpitSessionId(null);
+    onSwitchChat(null);
+  };
+
   // Session list view (Gemini-style sidebar)
-  if (!activeSessionId) {
+  if (!effectiveSessionId) {
     return (
       <CardShell
         icon="chat_bubble"
-        title="Atom Chat"
-        subtitle={hasApiKey ? model : 'No API key set'}
+        title={isCockpit ? 'Atom Comms' : 'Atom Chat'}
+        subtitle={
+          isCockpit
+            ? hasApiKey
+              ? model.toUpperCase()
+              : 'NO API KEY SET'
+            : hasApiKey
+              ? model
+              : 'No API key set'
+        }
         minimalEditorial={isEditorial}
         minimalEditorialSubtitle={isEditorial}
+        minimalCockpit={isCockpit}
+        minimalCockpitSubtitle={isCockpit}
+        minimalCockpitSubtitleClassName={isCockpit ? 'text-[#10B981]' : undefined}
         headerRight={
-          isSpatial && hasApiKey ? (
+          isCockpit && hasApiKey ? (
+            <button
+              type="button"
+              onClick={startCockpitChat}
+              className="inline-flex shrink-0 items-center gap-1 rounded-none bg-[#F59E0B] px-3 py-1.5 font-mono text-[11px] font-bold text-[#0B0E0D] transition-colors hover:bg-[#D98E0A]"
+            >
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                add
+              </span>
+              <span>NEW CHAT</span>
+            </button>
+          ) : isSpatial && hasApiKey ? (
             <button
               type="button"
               onClick={onNewChat}
@@ -139,7 +176,7 @@ export function ChatCardView({
           </div>
         ) : (
           <>
-            {!isSpatial && !isEditorial && (
+            {!isSpatial && !isEditorial && !isCockpit && (
               <div
                 className={
                   isTerminal
@@ -188,9 +225,25 @@ export function ChatCardView({
               </div>
             )}
 
-            <div className="no-scrollbar flex flex-1 min-h-0 flex-col gap-gutter-xs overflow-y-auto">
+            <div
+              className={`no-scrollbar flex flex-1 min-h-0 flex-col overflow-y-auto ${
+                isCockpit ? 'gap-gutter-xs' : 'gap-gutter-xs'
+              }`}
+            >
               {sessions.length === 0 &&
-                (isBrutalist ? (
+                (isCockpit ? (
+                  <div className="flex flex-1 min-h-[210px] flex-col items-center justify-center gap-3 rounded-none border border-dashed border-[#232A27] bg-[#0B0E0D] px-4 text-center">
+                    <span
+                      className="material-symbols-outlined text-title-md text-[#F59E0B]"
+                      aria-hidden="true"
+                    >
+                      chat_bubble_outline
+                    </span>
+                    <p className="max-w-[240px] font-mono text-body-sm text-[#9CA3AF]">
+                      No chats yet. Tap NEW CHAT to start a conversation.
+                    </p>
+                  </div>
+                ) : isBrutalist ? (
                   <div className="flex flex-1 flex-col items-center justify-center gap-3 px-4 text-center">
                     <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#111111] bg-[#ECFCCB]">
                       <span
@@ -256,20 +309,30 @@ export function ChatCardView({
                   type="button"
                   onClick={() => onSwitchChat(session.id)}
                   className={
-                    isNothing
+                    isCockpit
+                      ? 'flex items-center justify-between gap-3 rounded-none border-l-2 border-[#F59E0B] bg-[#161D1A] p-3 text-left transition-colors hover:border-[#FBBF24]'
+                      : isNothing
                       ? 'flex items-center justify-between gap-gutter-sm rounded-xl border border-white/[0.10] bg-[#1E1E22] px-3.5 py-3 text-left transition-colors hover:bg-[#27272A]/50'
                       : 'flex items-center justify-between gap-gutter-sm rounded-sm p-gutter-sm text-left transition-colors hover:bg-dark-surface-container-high'
                   }
                 >
                   <div className="min-w-0 flex-1">
                     <p className={
-                      isNothing
+                      isCockpit
+                        ? 'truncate font-body text-body-sm text-[#E5E7EB]'
+                        : isNothing
                         ? 'font-hw text-[11px] text-[#F4F4F0] truncate'
                         : 'font-body text-body-sm text-dark-on-surface truncate'
                     }>
                       {session.title}
                     </p>
-                    <span className="font-mono text-mono-xs uppercase text-dark-on-surface-variant">
+                    <span
+                      className={`font-mono uppercase ${
+                        isCockpit
+                          ? 'text-[10px] text-[#6B7280]'
+                          : 'text-mono-xs text-dark-on-surface-variant'
+                      }`}
+                    >
                       {formatSessionDate(session.updatedAt)}
                     </span>
                   </div>
@@ -281,7 +344,9 @@ export function ChatCardView({
                     }}
                     aria-label={`Delete ${session.title}`}
                     className={
-                      isNothing
+                      isCockpit
+                        ? 'flex h-6 w-6 items-center justify-center rounded-none text-[#6B7280] hover:text-[#EF4444]'
+                        : isNothing
                         ? 'flex h-6 w-6 items-center justify-center rounded text-[#D71921]/50 hover:text-[#D71921]'
                         : 'flex h-6 w-6 items-center justify-center rounded text-dark-on-surface-variant hover:text-dark-error'
                     }
@@ -295,10 +360,17 @@ export function ChatCardView({
             </div>
 
             {sessions.length > 0 && (
-              <p className="mt-gutter-sm font-mono text-mono-xs uppercase text-center text-dark-on-surface-variant">
+              <p
+                className={`mt-gutter-sm text-center font-mono uppercase ${
+                  isCockpit
+                    ? 'text-[10px] text-[#6B7280]'
+                    : 'text-mono-xs text-dark-on-surface-variant'
+                }`}
+              >
                 Tap a chat to open it
               </p>
             )}
+
           </>
         )}
       </CardShell>
@@ -310,16 +382,29 @@ export function ChatCardView({
     <CardShell
       icon="chat_bubble"
       title={activeSession?.title ?? 'Chat'}
-      subtitle={hasApiKey ? model : 'No API key set'}
+      subtitle={
+        isCockpit
+          ? hasApiKey
+            ? model.toUpperCase()
+            : 'NO API KEY SET'
+          : hasApiKey
+            ? model
+            : 'No API key set'
+      }
       minimalEditorial={isEditorial}
       minimalEditorialSubtitle={isEditorial}
+      minimalCockpit={isCockpit}
+      minimalCockpitSubtitle={isCockpit}
+      minimalCockpitSubtitleClassName={isCockpit ? 'text-[#10B981]' : undefined}
       headerRight={
         <button
           type="button"
-          onClick={() => onSwitchChat(null)}
+          onClick={() => (isCockpit ? goToList() : onSwitchChat(null))}
           aria-label="Back to all chats"
           className={
-            isTerminal
+            isCockpit
+              ? 'inline-flex shrink-0 items-center gap-1 rounded-none border border-[#232A27] bg-[#161D1A] px-2.5 py-1.5 font-mono text-[10px] uppercase text-[#F59E0B] transition-colors hover:border-[#F59E0B]/60 hover:text-[#FBBF24]'
+              : isTerminal
               ? 'inline-flex shrink-0 items-center gap-1 border border-[#10B981]/40 bg-[#030604] px-2 py-0.5 font-mono text-[11px] uppercase text-[#34D399] transition-colors hover:border-[#34D399]'
               : isEink
                 ? 'inline-flex shrink-0 items-center gap-1 rounded-xl border border-[#C6BEB0] bg-[#E7E1D4] px-3 py-1 font-body text-[12px] font-medium text-[#1C1917]'
@@ -328,13 +413,16 @@ export function ChatCardView({
                   : 'inline-flex shrink-0 items-center gap-1 rounded-full border border-dark-outline-variant/60 px-2.5 py-1 font-mono text-label-sm text-dark-on-surface-variant transition-colors hover:text-dark-on-surface'
           }
         >
-          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+          <span
+            className={`material-symbols-outlined text-[16px] ${isCockpit ? 'text-[#F59E0B]' : ''}`}
+            aria-hidden="true"
+          >
             arrow_back
           </span>
           <span>Chats</span>
         </button>
       }
-      onClose={() => onSwitchChat(null)}
+      onClose={isCockpit ? goToList : () => onSwitchChat(null)}
     >
       {!hasApiKey ? (
         <div className="smoked-glass-subcard flex flex-col gap-gutter-sm rounded-sm p-gutter-md">
@@ -439,7 +527,9 @@ export function ChatCardView({
 
           <form
             className={
-              isTerminal
+              isCockpit
+                ? 'mt-auto flex items-center gap-gutter-xs border-t border-[#232A27] pt-2'
+                : isTerminal
                 ? 'mt-auto flex items-center gap-2 border border-[#10B981]/35 bg-[#030604] px-2.5 py-1.5'
                 : isNothing
                   ? 'mt-auto flex items-center gap-2 border-t border-dashed border-white/[0.15] pt-gutter-sm'
@@ -462,17 +552,23 @@ export function ChatCardView({
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               placeholder={
-                isTerminal
+                isCockpit
                   ? busy
-                    ? 'awaiting_response ...'
-                    : 'prompt --model=flash ...'
-                  : busy
-                    ? 'Waiting for ATOM…'
-                    : 'Message Atom...'
+                    ? 'WAITING FOR ATOM...'
+                    : 'TRANSMIT DIRECTIVE...'
+                  : isTerminal
+                    ? busy
+                      ? 'awaiting_response ...'
+                      : 'prompt --model=flash ...'
+                    : busy
+                      ? 'Waiting for ATOM…'
+                      : 'Message Atom...'
               }
               disabled={busy}
               className={
-                isTerminal
+                isCockpit
+                  ? 'flex-1 rounded-none border border-[#232A27] bg-[#0B0E0D] px-3 py-2 font-mono text-body-sm text-white placeholder:text-[#4B5563] focus:border-[#F59E0B] focus:outline-none disabled:opacity-60'
+                  : isTerminal
                   ? 'flex-1 border-0 bg-transparent p-0 font-mono text-body-sm text-[#A7F3D0] placeholder:text-[#065F46] focus:outline-none disabled:opacity-60'
                   : isNothing
                     ? 'flex-1 rounded-xl bg-[#0D0D0F] border border-white/15 px-3.5 py-2.5 font-body text-body-sm text-[#F4F4F0] placeholder:text-[#71717A] focus:border-[#D71921] focus:ring-0 disabled:opacity-60'
@@ -488,7 +584,9 @@ export function ChatCardView({
               aria-label="Send message"
               disabled={!draft.trim() || busy}
               className={
-                isTerminal
+                isCockpit
+                  ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-none bg-[#F59E0B] text-[#0B0E0D] transition-colors hover:bg-[#D98E0A] disabled:opacity-40'
+                  : isTerminal
                   ? 'shrink-0 font-mono text-[11px] font-bold text-[#34D399] disabled:opacity-40'
                   : isEink
                     ? 'flex h-10 w-11 shrink-0 items-center justify-center rounded-xl bg-[#1C1917] text-[#F5F1E8] disabled:opacity-40'

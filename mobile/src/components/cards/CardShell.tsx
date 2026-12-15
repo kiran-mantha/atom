@@ -26,15 +26,43 @@ interface CardShellProps {
   headerRight?: ReactNode;
   minimalEditorial?: boolean;
   minimalEditorialSubtitle?: boolean;
+  minimalCockpit?: boolean;
+  minimalCockpitSubtitle?: boolean;
+  minimalCockpitSubtitleClassName?: string;
   onClose: () => void;
   children: ReactNode;
 }
 
-export function CardShell({ icon, tone = 'primary', title, subtitle, headerRight, minimalEditorial = false, minimalEditorialSubtitle = false, onClose, children }: CardShellProps) {
+export function CardShell({ icon, tone = 'primary', title, subtitle, headerRight, minimalEditorial = false, minimalEditorialSubtitle = false, minimalCockpit = false, minimalCockpitSubtitle = false, minimalCockpitSubtitleClassName = 'text-[#6B7280]', onClose, children }: CardShellProps) {
   const styles = TONE_STYLES[tone];
   const themeId =
     typeof document !== 'undefined' ? document.documentElement.dataset.theme : undefined;
   const theme = getTheme(themeId);
+
+  if (theme.id === 'cockpit' && minimalCockpit) {
+    return (
+      <section className="smoked-glass-panel card-expand-anim flex flex-1 min-h-0 flex-col gap-gutter-md rounded-none p-gutter-md">
+        <div className="flex items-center justify-between gap-gutter-sm border-b border-[#232A27] pb-gutter-sm">
+          {minimalCockpitSubtitle ? (
+            <div>
+              <h2 className="font-headline text-title-sm uppercase tracking-widest text-white">
+                {title}
+              </h2>
+              <span className={`font-mono text-[10px] uppercase ${minimalCockpitSubtitleClassName}`}>
+                {subtitle}
+              </span>
+            </div>
+          ) : (
+            <h2 className="font-headline text-title-sm uppercase tracking-widest text-white">
+              {title}
+            </h2>
+          )}
+          {headerRight}
+        </div>
+        {children}
+      </section>
+    );
+  }
 
   if (theme.id === 'editorial' && minimalEditorial) {
     return (

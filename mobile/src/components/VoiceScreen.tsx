@@ -289,6 +289,106 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
     );
   }
 
+  // 0b. Cockpit HUD (Theme 10): Horizon waveform, quote strip, 3-key footer
+  if (theme.id === 'cockpit') {
+    return (
+      <div
+        className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col justify-between gap-gutter-md px-gutter-md pt-gutter-md"
+        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 1rem)' }}
+      >
+        <header className="safe-top">
+          <div className="flex items-center justify-between border border-[#232A27] bg-[#101513] px-gutter-md py-2.5">
+            <div className="flex items-center gap-2">
+              <span className="h-5 w-1.5 shrink-0 bg-[#F59E0B]" />
+              <span className="font-headline text-title-sm uppercase leading-none tracking-widest text-white">
+                Voice // HUD
+              </span>
+            </div>
+            <span className="font-mono text-[11px] tabular-nums text-[#10B981]">
+              TX · {mm}:{ss}
+            </span>
+          </div>
+        </header>
+
+        <main className="flex flex-1 flex-col justify-center gap-gutter-md">
+          <div className="border border-[#232A27] bg-[#101513] p-3">
+            <div className="mb-2 flex justify-between font-mono text-[10px] text-[#6B7280]">
+              <span>PITCH: +2.4dB</span>
+              <span>GAIN: AUTO</span>
+            </div>
+            <RibbonCanvas energy={energy} active={active} themeId={themeId} />
+          </div>
+
+          <div className="max-h-[24vh] overflow-y-auto border-l-2 border-[#F59E0B] bg-[#161D1A] p-3 font-mono text-body-sm text-[#E5E7EB]">
+            {app.liveModelText && <p>“{app.liveModelText}”</p>}
+            {app.liveUserText && (
+              <p className={app.liveModelText ? 'mt-1 italic text-[#9CA3AF]' : 'italic'}>
+                “{app.liveUserText}”
+              </p>
+            )}
+            {!app.liveModelText && !app.liveUserText && (
+              <p className="text-[#9CA3AF]">
+                {active
+                  ? 'Listening...'
+                  : 'Tap Start Voice Session for a live, hands-free conversation.'}
+              </p>
+            )}
+          </div>
+
+          {startOrKeyCta}
+          {errorBlock}
+        </main>
+
+        <footer className="grid grid-cols-4 divide-x divide-[#232A27] border border-[#232A27] bg-[#101513]">
+          <button
+            type="button"
+            onClick={app.audio.toggleMicMute}
+            aria-label={app.audio.micMuted ? 'Unmute microphone' : 'Mute microphone'}
+            className={`flex items-center justify-center py-3 transition-colors ${
+              app.audio.micMuted ? 'text-[#6B7280]' : 'text-[#F59E0B]'
+            }`}
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              {app.audio.micMuted ? 'mic_off' : 'mic'}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={app.audio.toggleSpeakerMute}
+            aria-label={app.audio.speakerMuted ? 'Unmute speaker' : 'Mute speaker'}
+            className={`flex items-center justify-center py-3 transition-colors ${
+              app.audio.speakerMuted ? 'text-[#6B7280]' : 'text-[#10B981]'
+            }`}
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              {app.audio.speakerMuted ? 'volume_off' : 'volume_up'}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={onMinimize}
+            aria-label="Minimize voice session"
+            className="flex items-center justify-center py-3 text-[#9CA3AF] transition-colors hover:text-white"
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              picture_in_picture_alt
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={end}
+            aria-label="End voice session"
+            className="flex items-center justify-center bg-[#7F1D1D] py-3 text-white transition-colors hover:bg-[#991B1B]"
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              call_end
+            </span>
+          </button>
+        </footer>
+      </div>
+    );
+  }
+
   // 1. Orbital: Classic floating AMOLED layout
   if (theme.id === 'orbital') {
     return (
@@ -811,10 +911,8 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
 
   // 3. Nothing OS & TE Synth: Hardware hero display + tactile bottom deck
   const isHardware = theme.id === 'nothing' || theme.id === 'synth';
-  // 4. Cockpit, Cyberpunk: Telemetry HUD + docked bottom deck
-  const isTelemetry =
-    theme.id === 'cockpit' ||
-    theme.id === 'cyberpunk';
+  // 4. Cyberpunk: Telemetry HUD + docked bottom deck
+  const isTelemetry = theme.id === 'cyberpunk';
   // 5. Brutalist
   const isBrutal = theme.id === 'brutalist';
 
