@@ -118,6 +118,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
   const isUtility = settings.themeId === 'utility';
   const isNothing = settings.themeId === 'nothing';
   const isEink = settings.themeId === 'eink';
+  const isBrutalist = settings.themeId === 'brutalist';
+  const isSpatial = settings.themeId === 'spatial';
   const sectionTone = (fallback: string, alt = false) =>
     isNothing
       ? alt
@@ -213,7 +215,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
       : updater.status === 'available'
         ? 'border-dark-primary/50 bg-dark-primary-container/20 text-dark-primary'
         : updater.status === 'current'
-          ? 'border-success/40 bg-success/15 text-success'
+          ? isBrutalist
+            ? 'border-[#DC2626]/50 bg-[#DC2626]/10 !text-[#DC2626]'
+            : 'border-success/40 bg-success/15 text-success'
           : updater.status === 'checking'
             ? 'border-dark-secondary/40 bg-dark-secondary/15 text-dark-secondary'
             : 'border-dark-outline-variant text-dark-on-surface-variant';
@@ -321,7 +325,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                           ? 'border-[#84CC16] bg-[#252D20] text-[#84CC16]'
                           : isEink
                             ? 'border-[#B45309] text-[#B45309]'
-                            : 'border-dark-outline-variant text-dark-on-surface-variant'
+                            : isBrutalist
+                              ? 'border-[#DC2626]/50 bg-white !text-[#DC2626]'
+                              : 'border-dark-outline-variant text-dark-on-surface-variant'
                   }`
             }
           >
@@ -395,7 +401,13 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           >
             <span
               className={`material-symbols-outlined text-title-sm ${
-                isNothing ? 'text-[#D71921]' : isEink ? 'text-[#B45309]' : ''
+                isNothing
+                  ? 'text-[#D71921]'
+                  : isEink
+                    ? 'text-[#B45309]'
+                    : isBrutalist
+                      ? '!text-[#DC2626]'
+                      : ''
               }`}
               aria-hidden="true"
             >
@@ -557,7 +569,11 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                     ? 'block truncate font-mono text-[11px] text-[#D71921]'
                     : isEink
                       ? 'block truncate font-mono text-[11px] text-[#B45309]'
-                      : 'block truncate font-mono text-mono-xs text-dark-on-surface-variant'
+                      : isBrutalist
+                        ? 'block truncate font-mono text-mono-xs !text-[#DC2626]'
+                        : isSpatial
+                          ? 'block truncate font-mono text-mono-xs !text-[#F472B6]'
+                          : 'block truncate font-mono text-mono-xs text-dark-on-surface-variant'
                 }
               >
                 {getTheme(settings.themeId).code} · {getTheme(settings.themeId).name}

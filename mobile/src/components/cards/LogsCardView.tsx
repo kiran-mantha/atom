@@ -73,6 +73,8 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'niagara';
   const isSpatial =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'spatial';
+  const isMaterial =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'material';
   const isTerminal =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'terminal';
 
@@ -170,7 +172,13 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                               ? 'bg-[#C084FC]/25 border-[#C084FC]/50 text-[#E9D5FF]'
                               : 'bg-white/5 border-white/10 text-[#C4B5FD]'
                           }`
-                        : `rounded-full px-3 py-1 font-label text-label-sm transition-colors ${
+                        : isMaterial
+                          ? `rounded-full px-3 py-1 font-label text-label-sm border transition-colors ${
+                              active
+                                ? 'bg-[#4F378B]/50 border-[#D0BCFF]/50 text-[#EADDFF]'
+                                : 'bg-[#2B2930] border-white/10 text-[#CAC4D0]'
+                            }`
+                          : `rounded-full px-3 py-1 font-label text-label-sm transition-colors ${
                           active
                             ? 'bg-dark-secondary/25 text-dark-secondary border border-dark-secondary/40'
                             : 'bg-dark-surface-container-low text-dark-on-surface-variant border border-dark-outline-variant/50'

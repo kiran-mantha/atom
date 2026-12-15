@@ -192,7 +192,13 @@ export function CardShell({ icon, tone = 'primary', title, subtitle, headerRight
     <section className="smoked-glass-panel card-expand-anim flex flex-1 min-h-0 flex-col gap-gutter-md rounded-lg p-gutter-md">
       <header className="flex items-center justify-between gap-gutter-sm border-b border-dark-outline-variant/60 pb-gutter-sm">
         <div className="flex items-center gap-gutter-sm">
-          <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${styles.ring} ${styles.icon}`}>
+          <div
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${
+              theme.id === 'material'
+                ? 'border-[#D0BCFF]/30 bg-[#4F378B]/40 text-[#D0BCFF]'
+                : `${styles.ring} ${styles.icon}`
+            }`}
+          >
             <span className="material-symbols-outlined flex items-center justify-center text-[18px] leading-none" aria-hidden="true">
               {icon}
             </span>

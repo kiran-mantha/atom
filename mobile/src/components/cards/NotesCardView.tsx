@@ -350,7 +350,9 @@ export function NotesCardView({
                   ? 'rounded-none border border-[#84CC16] bg-[#252D20] px-4 py-2 font-mono text-label-sm font-bold text-[#A3E635]'
                   : isNiagara
                     ? 'rounded-lg border border-[#86EFAC]/40 bg-[#0F1E16] px-4 py-2 font-body text-body-sm font-medium text-[#86EFAC]'
-                    : 'glass-btn inline-flex items-center gap-1.5 rounded-sm px-gutter-md py-2 font-label text-label-sm font-semibold text-dark-primary'
+                    : isBrutalist
+                      ? 'glass-btn inline-flex items-center gap-1.5 rounded-sm px-gutter-md py-2 font-body text-[13px] font-bold text-dark-primary'
+                      : 'glass-btn inline-flex items-center gap-1.5 rounded-sm px-gutter-md py-2 font-label text-label-sm font-semibold text-dark-primary'
             }
           >
             {isTerminal ? (

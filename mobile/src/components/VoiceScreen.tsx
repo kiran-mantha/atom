@@ -571,7 +571,7 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
           <span className="font-mono text-mono-xs tabular-nums text-[#C4B5FD]">
             {mm}:{ss}
           </span>
-          <span className="rounded-full border border-white/[0.16] bg-[#181224]/50 px-3 py-1 font-mono text-label-sm uppercase text-[#F472B6] backdrop-blur-md">
+          <span className="rounded-full !border !border-solid !border-white/[0.16] !bg-[#0E0A16]/85 px-3 py-1 font-mono text-label-sm uppercase text-[#F472B6] backdrop-blur-md">
             ● {state.label}
           </span>
           <div className="flex flex-col gap-2">

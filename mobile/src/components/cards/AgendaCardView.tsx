@@ -11,16 +11,18 @@ function formatDay(iso: string): string {
 function formatTime(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  return date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }).toLowerCase();
 }
 
 function formatEnd(iso: string, durationMinutes: number): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
-  return new Date(date.getTime() + durationMinutes * 60_000).toLocaleTimeString(undefined, {
-    hour: '2-digit',
-    minute: '2-digit'
-  });
+  return new Date(date.getTime() + durationMinutes * 60_000)
+    .toLocaleTimeString(undefined, {
+      hour: '2-digit',
+      minute: '2-digit'
+    })
+    .toLowerCase();
 }
 
 function defaultStart(): string {
@@ -70,6 +72,8 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'terminal';
   const isEink =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'eink';
+  const isMaterial =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'material';
   const monthBadge = (sorted[0] ? new Date(sorted[0].startIso) : new Date())
     .toLocaleString(undefined, { month: 'short' })
     .toUpperCase();
@@ -246,7 +250,11 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
               ? 'flex w-full items-center justify-center border border-dashed border-[#10B981]/35 bg-[#030604] py-2 font-mono text-[11px] font-bold text-[#34D399] transition-colors hover:border-[#34D399]'
               : isSpatial
                 ? 'flex w-full items-center justify-center gap-2 rounded-full border border-dashed border-white/25 bg-white/5 px-4 py-2.5 text-body-sm text-[#E9D5FF] transition-colors hover:bg-white/10'
-                : 'flex items-center justify-center gap-gutter-sm rounded-sm border border-dashed border-dark-outline-variant py-2.5 font-label text-label-lg text-dark-on-surface-variant transition-colors hover:border-dark-secondary hover:text-dark-secondary'
+                : isEink
+                  ? 'recessed-glass-input flex w-full items-center justify-center gap-gutter-sm rounded-sm py-2.5 font-label text-label-lg text-dark-on-surface-variant transition-colors hover:border-dark-secondary hover:text-dark-secondary'
+                  : isBrutalist
+                    ? 'flex items-center justify-center gap-gutter-sm rounded-sm border-2 border-dashed border-[#111111] bg-[#FFF8EE] py-2.5 font-label text-label-lg text-[#111111] transition-colors hover:bg-[#FDE047]/30'
+                    : 'flex items-center justify-center gap-gutter-sm rounded-sm border border-dashed border-dark-outline-variant py-2.5 font-label text-label-lg text-dark-on-surface-variant transition-colors hover:border-dark-secondary hover:text-dark-secondary'
           }
         >
           {isTerminal ? (
@@ -336,7 +344,7 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                             ? 'w-12 text-right'
                             : isSpatial
                               ? 'w-14 items-center rounded-lg border border-white/10 bg-white/5 py-1.5'
-                              : isEink
+                              : isEink || isMaterial
                                 ? 'w-14 items-end text-right'
                                 : 'w-14 items-center'
                     }`}
@@ -356,11 +364,11 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                     </span>
                     {isTerminal ? (
                       <>
-                        <span className="font-mono text-body-sm font-bold text-[#FBBF24]">
+                        <span className="font-body text-body-sm font-bold tabular-nums text-[#FBBF24]">
                           {formatTime(event.startIso).split(' ')[0]}
                         </span>
                         {formatTime(event.startIso).split(' ')[1] && (
-                          <span className="font-mono text-[9px] uppercase text-[#34D399]">
+                          <span className="font-mono text-[9px] lowercase text-[#34D399]">
                             {formatTime(event.startIso).split(' ')[1]}
                           </span>
                         )}
@@ -378,34 +386,36 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                       </>
                     ) : isBrutalist ? (
                       <>
-                        <span className="font-mono text-[13px] font-bold text-[#EC4899]">
+                        <span className="font-body text-[13px] font-bold tabular-nums text-[#EC4899]">
                           {formatTime(event.startIso).split(' ')[0]}
                         </span>
                         {formatTime(event.startIso).split(' ')[1] && (
-                          <span className="font-mono text-[9px] uppercase text-[#111111]">
+                          <span className="font-mono text-[9px] lowercase text-[#111111]">
                             {formatTime(event.startIso).split(' ')[1]}
                           </span>
                         )}
                       </>
                     ) : isSpatial ? (
                       <>
-                        <span className="font-mono text-body-sm font-semibold text-[#F472B6]">
+                        <span className="font-body text-body-sm font-semibold tabular-nums text-[#F472B6]">
                           {formatTime(event.startIso).split(' ')[0]}
                         </span>
                         {formatTime(event.startIso).split(' ')[1] && (
-                          <span className="font-mono text-[9px] uppercase text-[#C4B5FD]">
+                          <span className="font-mono text-[9px] lowercase text-[#C4B5FD]">
                             {formatTime(event.startIso).split(' ')[1]}
                           </span>
                         )}
                       </>
                     ) : (
                       <span
-                        className={`font-mono text-title-sm font-bold ${
+                        className={`w-full font-body text-title-sm font-bold tabular-nums ${
                           isUtility
-                            ? 'text-[#A3E635]'
+                            ? 'text-right text-[#A3E635]'
                             : isNiagara
-                              ? 'text-[#FB923C]'
-                              : 'text-dark-secondary'
+                              ? 'text-right text-[#FB923C]'
+                              : isMaterial
+                                ? 'text-right text-dark-secondary'
+                                : 'text-center text-dark-secondary'
                         }`}
                       >
                         {formatTime(event.startIso)}

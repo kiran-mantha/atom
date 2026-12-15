@@ -71,6 +71,8 @@ export function ChatCardView({
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'terminal';
   const isEink =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'eink';
+  const isMaterial =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'material';
 
   const submit = () => {
     const value = draft.trim();
@@ -93,7 +95,7 @@ export function ChatCardView({
               onClick={onNewChat}
               className="inline-flex items-center gap-1.5 rounded-full bg-[#C084FC] px-3.5 py-2 font-body text-body-sm font-medium text-[#1E0B36] transition-opacity hover:opacity-90"
             >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                 add
               </span>
               <span>New chat</span>
@@ -150,27 +152,22 @@ export function ChatCardView({
                             ? 'rounded-lg border border-[#86EFAC]/40 bg-[#0F1E16] px-4 py-2 font-body text-body-sm font-medium text-[#86EFAC]'
                             : isNothing
                               ? 'w-full rounded-xl bg-[#27272A] border border-white/15 px-4 py-3 flex items-center justify-center gap-2 font-hw text-[12px] text-[#F4F4F0]'
-                              : 'glass-btn rounded-sm px-gutter-md py-2 font-label text-label-sm font-semibold text-dark-primary'
+                              : isBrutalist
+                                ? 'rounded-md border-2 border-[#111111] bg-[#D9F99D] px-4 py-2 font-body text-[13px] font-bold text-[#111111] shadow-[2px_2px_0_#111111]'
+                                : 'glass-btn rounded-sm px-gutter-md py-2 font-label text-label-sm font-semibold text-dark-primary'
                   }
                 >
                   {isTerminal ? (
                     '+ NEW_SESSION'
-                  ) : isEink ? (
-                    'New chat'
-                  ) : (
-                    <>
-                      <span
-                        className={
-                          isNothing
-                            ? 'material-symbols-outlined text-[18px] text-[#D71921]'
-                            : 'material-symbols-outlined text-title-sm'
-                        }
-                        aria-hidden="true"
-                      >
-                        {isBrutalist ? 'add' : 'add_comment'}
+                  ) : isBrutalist || isNothing ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                        add
                       </span>
                       <span>New chat</span>
-                    </>
+                    </span>
+                  ) : (
+                    <span>New chat</span>
                   )}
                 </button>
               </div>
@@ -444,7 +441,9 @@ export function ChatCardView({
                   ? 'flex-1 border-0 bg-transparent p-0 font-mono text-body-sm text-[#A7F3D0] placeholder:text-[#065F46] focus:outline-none disabled:opacity-60'
                   : isNothing
                     ? 'flex-1 rounded-xl bg-[#0D0D0F] border border-white/15 px-3.5 py-2.5 font-body text-body-sm text-[#F4F4F0] placeholder:text-[#71717A] focus:border-[#D71921] focus:ring-0 disabled:opacity-60'
-                    : 'recessed-glass-input flex-1 rounded-sm px-gutter-md py-gutter-sm text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none disabled:opacity-60'
+                    : isMaterial
+                      ? 'flex-1 rounded-full border border-[#49454F] bg-[#2B2930] px-4 py-2.5 text-body-sm text-[#E6E0E9] placeholder:text-[#CAC4D0]/70 focus:border-[#D0BCFF] focus:outline-none disabled:opacity-60'
+                      : 'recessed-glass-input flex-1 rounded-sm px-gutter-md py-gutter-sm text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none disabled:opacity-60'
               }
             />
             <button
@@ -458,14 +457,16 @@ export function ChatCardView({
                     ? 'flex h-10 w-11 shrink-0 items-center justify-center rounded-xl bg-[#1C1917] text-[#F5F1E8] disabled:opacity-40'
                     : isNothing
                       ? 'w-11 h-11 shrink-0 rounded-xl bg-[#D71921] text-white flex items-center justify-center transition-colors hover:bg-[#D71921]/90 disabled:opacity-50'
-                      : 'flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-dark-primary-container text-dark-on-primary-container transition-colors hover:bg-dark-primary disabled:opacity-40'
+                      : isMaterial
+                        ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#D0BCFF] text-[#381E72] transition-opacity hover:opacity-90 disabled:opacity-40'
+                        : 'flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-dark-primary-container text-dark-on-primary-container transition-colors hover:bg-dark-primary disabled:opacity-40'
               }
             >
               {isTerminal ? (
                 '[SEND]'
               ) : (
                 <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
-                  {isEink ? 'arrow_upward' : 'send'}
+                  arrow_upward
                 </span>
               )}
             </button>
