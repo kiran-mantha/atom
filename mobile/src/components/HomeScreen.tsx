@@ -95,6 +95,7 @@ export function HomeScreen({
   const isNothing = theme.id === 'nothing';
   const isEditorial = theme.id === 'editorial';
   const isCockpit = theme.id === 'cockpit';
+  const isBotanical = theme.id === 'botanical';
   const status = STATUS[app.status] ?? STATUS.idle;
   const hasApiKey = app.hasApiKey;
 
@@ -118,7 +119,9 @@ export function HomeScreen({
         ? `relative z-30 shrink-0 px-gutter-md ${voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'}`
         : theme.id === 'synth'
           ? `relative z-30 shrink-0 px-gutter-md pb-2 ${voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'}`
-          : theme.headerStyle === 'flat-bordered'
+          : isBotanical
+            ? `relative z-30 shrink-0 px-gutter-lg pb-1 ${voiceMinimized ? 'pt-1' : 'pt-gutter-lg safe-top'}`
+            : theme.headerStyle === 'flat-bordered'
           ? `relative z-30 shrink-0 ${isUtility ? 'pb-0' : 'pb-1'} ${voiceMinimized ? 'pt-0' : 'safe-top'}`
           : `relative z-30 shrink-0 px-2.5 pb-1 ${voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'}`;
 
@@ -130,7 +133,9 @@ export function HomeScreen({
         ? 'flex items-center justify-between gap-gutter-sm border border-[#232A27] bg-[#101513] px-gutter-md py-2.5'
         : theme.id === 'synth'
           ? 'flex items-center justify-between gap-gutter-sm rounded-md border border-[#C5C1B8] bg-[#DCD9D2] px-gutter-md py-2.5 shadow-[0_4px_10px_rgba(28,28,26,0.10)]'
-          : theme.headerStyle === 'floating-pill'
+          : isBotanical
+            ? 'flex items-center justify-between gap-gutter-sm py-1'
+            : theme.headerStyle === 'floating-pill'
           ? 'smoked-glass-panel flex items-center justify-between gap-gutter-sm rounded-full px-gutter-md py-2'
           : theme.headerStyle === 'flat-bordered'
             ? `flex items-center justify-between gap-gutter-sm bg-dark-surface-container px-gutter-md py-2.5 ${
@@ -151,7 +156,9 @@ export function HomeScreen({
     ? 'fixed left-1/2 z-40 w-[calc(100%-32px)] max-w-[398px] -translate-x-1/2'
     : theme.id === 'synth'
       ? 'fixed left-1/2 z-40 w-[calc(100%-32px)] max-w-[398px] -translate-x-1/2'
-      : isDockedNav
+      : isBotanical
+        ? 'fixed left-1/2 z-40 w-[calc(100%-32px)] max-w-[398px] -translate-x-1/2'
+        : isDockedNav
         ? 'fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2'
         : 'fixed left-1/2 z-40 w-[calc(100%-24px)] max-w-[404px] -translate-x-1/2';
 
@@ -186,7 +193,9 @@ export function HomeScreen({
           ? theme.id === 'synth'
             ? 'atom-nav-dock flex items-center justify-around rounded-md border border-[#C5C1B8] bg-[#DCD9D2] px-3 py-2'
             : 'atom-nav-dock flex items-center justify-around rounded-sm px-2 py-2'
-          : 'atom-nav-dock flex items-center justify-around rounded-full px-3 py-2';
+          : isBotanical
+            ? 'atom-nav-dock flex items-center justify-around rounded-full bg-[#1E2D24] px-3 py-2'
+            : 'atom-nav-dock flex items-center justify-around rounded-full px-3 py-2';
 
   const showTelemetryBar = theme.id === 'cyberpunk';
 
@@ -195,11 +204,13 @@ export function HomeScreen({
       ? 'ATOM // OS'
       : theme.id === 'synth'
         ? 'ATOM-01'
-        : theme.id === 'terminal'
-          ? '[ATOM_OS]'
-          : isEditorial
-            ? 'Atom'
-            : 'ATOM';
+        : theme.id === 'botanical'
+          ? 'Atom'
+          : theme.id === 'terminal'
+            ? '[ATOM_OS]'
+            : isEditorial
+              ? 'Atom'
+              : 'ATOM';
 
   return (
     <div
@@ -250,6 +261,12 @@ export function HomeScreen({
                   auto_awesome
                 </span>
               </span>
+            ) : isBotanical ? (
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#DDE6DA] text-[#2F4F3E]">
+                <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                  eco
+                </span>
+              </span>
             ) : theme.id === 'eink' || theme.id === 'terminal' || isEditorial || isCockpit ? null : (
               <img
                 src="/atom.svg"
@@ -280,7 +297,9 @@ export function HomeScreen({
                           ? 'font-headline text-headline-lg text-[#EFE7DE]'
                           : theme.id === 'synth'
                             ? 'font-mono text-title-sm font-bold tracking-wider text-[#1C1C1A]'
-                            : 'font-headline text-headline-md tracking-tight text-dark-on-surface'
+                            : isBotanical
+                              ? 'font-headline text-headline-lg font-bold text-[#1E2D24]'
+                              : 'font-headline text-headline-md tracking-tight text-dark-on-surface'
                 }
               >
                 {isUtility
@@ -317,6 +336,11 @@ export function HomeScreen({
                 </span>
               ) : theme.id === 'synth' ? (
                 <span className="rounded-sm bg-[#222220] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wide text-[#EAB308]">
+                  {status.label}
+                </span>
+              ) : isBotanical ? (
+                <span className="flex items-center gap-1.5 rounded-full bg-[#E5EAE1] px-2.5 py-0.5 font-mono text-[10px] text-[#4E6B58]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#4E6B58]" />
                   {status.label}
                 </span>
               ) : (
@@ -385,7 +409,9 @@ export function HomeScreen({
                               ? 'bg-[#241E1A] text-[#C8BEB4] hover:bg-[#2E2722] hover:text-[#EFE7DE]'
                               : theme.id === 'synth'
                                 ? 'te-key border border-[#C5C1B8] bg-[#F5F4F0] text-[#1C1C1A] hover:text-[#1C1C1A]'
-                                : 'tray-glass-idle'
+                                : isBotanical
+                                  ? 'bg-[#E8ECE4] text-[#2F4F3E] hover:text-[#2F4F3E]'
+                                  : 'tray-glass-idle'
                         }`
                   } ${
                     hasApiKey
@@ -397,13 +423,21 @@ export function HomeScreen({
                             ? 'text-[#C8BEB4]'
                             : theme.id === 'synth'
                               ? 'text-[#1C1C1A]'
-                              : 'text-dark-on-surface-variant'
+                              : isBotanical
+                                ? 'text-[#2F4F3E]'
+                                : 'text-dark-on-surface-variant'
                       : 'text-warning'
                   }`}
                 >
                   <span
                     className={`material-symbols-outlined ${
-                      isEditorial ? 'text-[16px]' : isCockpit ? 'text-[18px]' : 'text-[19px]'
+                      isEditorial
+                        ? 'text-[16px]'
+                        : isCockpit
+                          ? 'text-[18px]'
+                          : isBotanical
+                            ? 'text-title-sm'
+                            : 'text-[19px]'
                     }`}
                     aria-hidden="true"
                   >
@@ -427,12 +461,20 @@ export function HomeScreen({
                             ? 'inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#D4A373] text-[#161311] transition-colors hover:bg-[#E0B184]'
                             : theme.id === 'synth'
                               ? 'te-key-orange inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#FF5500] text-white transition-colors hover:text-white'
-                              : 'tray-glass-active inline-flex h-9 w-9 items-center justify-center rounded-full text-dark-primary transition-colors hover:text-dark-on-surface'
+                              : isBotanical
+                                ? 'inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#2F4F3E] text-[#F3F4EE] transition-colors hover:text-[#F3F4EE]'
+                                : 'tray-glass-active inline-flex h-9 w-9 items-center justify-center rounded-full text-dark-primary transition-colors hover:text-dark-on-surface'
                     }
                   >
                     <span
                       className={`material-symbols-outlined ${
-                        isEditorial ? 'text-[16px]' : isCockpit ? 'text-[18px]' : 'text-[19px]'
+                        isEditorial
+                          ? 'text-[16px]'
+                          : isCockpit
+                            ? 'text-[18px]'
+                            : isBotanical
+                              ? 'text-title-sm'
+                              : 'text-[19px]'
                       }`}
                       aria-hidden="true"
                     >
@@ -458,7 +500,9 @@ export function HomeScreen({
                 ? 'px-gutter-md pt-1'
                 : theme.id === 'synth'
                   ? 'px-gutter-md pt-1'
-                  : 'px-2.5 pt-1'
+                  : isBotanical
+                    ? 'px-gutter-lg pt-1'
+                    : 'px-2.5 pt-1'
         }`}
       >
         {isEditorial && activeCard === 'checklist' && (
@@ -831,19 +875,25 @@ export function HomeScreen({
                   className={`flex items-center justify-center transition-transform duration-state-change ${
                     theme.id === 'synth'
                       ? 'h-10 w-10 rounded-full'
-                      : isTactile
-                        ? 'h-10 w-10 rounded-sm'
-                        : isNothing
-                          ? 'h-10 w-10 rounded-full'
-                          : isEditorial
+                      : isBotanical
+                        ? 'h-10 w-10 rounded-full'
+                        : isTactile
+                          ? 'h-10 w-10 rounded-sm'
+                          : isNothing
                             ? 'h-10 w-10 rounded-full'
-                            : 'h-11 w-11 rounded-full'
+                            : isEditorial
+                              ? 'h-10 w-10 rounded-full'
+                              : 'h-11 w-11 rounded-full'
                   } ${
                     theme.id === 'synth'
                       ? isActive
                         ? 'te-key-orange bg-[#FF5500] text-white'
                         : 'te-key bg-[#F5F4F0] text-[#4A4A45] hover:text-[#1C1C1A]'
-                      : isNothing
+                      : isBotanical
+                        ? isActive
+                          ? 'bg-[#6B8F71] text-white'
+                          : 'text-[#A7BDB0] hover:text-white'
+                        : isNothing
                       ? isActive
                         ? 'bg-[#F4F4F0] text-[#0D0D0F]'
                         : 'text-[#A1A1AA]'
@@ -860,11 +910,17 @@ export function HomeScreen({
                 >
                   <span
                     className={`material-symbols-outlined ${
-                      isNothing || theme.id === 'synth' ? 'text-title-sm' : 'text-headline-md'
+                      isNothing || theme.id === 'synth' || isBotanical
+                        ? 'text-title-sm'
+                        : 'text-headline-md'
                     }`}
                     aria-hidden="true"
                   >
-                    {theme.id === 'synth' && item.id === 'chat' ? 'chat_bubble_outline' : item.icon}
+                    {theme.id === 'synth' && item.id === 'chat'
+                      ? 'chat_bubble_outline'
+                      : isBotanical && item.id === 'chat'
+                        ? 'chat_bubble_outline'
+                        : item.icon}
                   </span>
                 </span>
               </button>

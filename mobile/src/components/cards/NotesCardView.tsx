@@ -155,6 +155,8 @@ export function NotesCardView({
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'cockpit';
   const isSynth =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'synth';
+  const isBotanical =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'botanical';
 
   const openNew = () => {
     const id = onAdd('', '');
@@ -171,12 +173,16 @@ export function NotesCardView({
         subtitle={formatStamp(activeNote.updatedAt) || 'Document'}
         minimalCockpit={isCockpit}
         minimalCockpitSubtitle={isCockpit}
+        minimalBotanical={isBotanical}
+        minimalBotanicalSubtitle={isBotanical}
         onClose={onClose}
       >
         {/* Top bar: Back, Edit/Preview toggle, and Delete at top-right */}
         <div
           className={
-            isSynth
+            isBotanical
+              ? 'flex items-center justify-between gap-gutter-sm border-b border-[#DCE2D6] pb-gutter-sm'
+              : isSynth
               ? 'flex items-center justify-between gap-gutter-sm border-b border-[#C5C1B8] pb-gutter-sm'
               : isNothing
               ? 'flex items-center justify-between gap-2 border-b border-white/[0.10] pb-3'
@@ -195,7 +201,9 @@ export function NotesCardView({
             type="button"
             onClick={() => setActiveId(null)}
             className={
-              isSynth
+              isBotanical
+                ? 'inline-flex items-center gap-1 rounded-full border border-[#D4DDD0] bg-[#F3F4EE] px-3 py-1.5 font-body text-body-sm text-[#2F4F3E] transition-colors hover:border-[#2F4F3E]'
+                : isSynth
                 ? 'te-key flex items-center gap-1 rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] px-3 py-1.5 font-mono text-[10px] uppercase text-[#1C1C1A]'
                 : isNothing
                 ? 'flex items-center gap-1 rounded-full border border-white/[0.15] px-3 py-1.5 font-mono text-[10px] uppercase text-[#A1A1AA]'
@@ -222,7 +230,9 @@ export function NotesCardView({
               type="button"
               onClick={() => setPreview((p) => !p)}
               className={
-                isSynth
+                isBotanical
+                  ? 'rounded-full bg-[#2F4F3E] px-3.5 py-2 font-body text-body-sm font-medium text-[#F3F4EE] transition-colors hover:bg-[#254031]'
+                  : isSynth
                   ? 'te-key-orange rounded-sm bg-[#FF5500] px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-white'
                   : isNothing
                   ? 'rounded-full border border-white/[0.15] bg-[#27272A] px-3 py-1.5 font-mono text-[10px] uppercase text-[#F4F4F0]'
@@ -245,7 +255,9 @@ export function NotesCardView({
               }}
               aria-label="Delete note"
               className={
-                isSynth
+                isBotanical
+                  ? 'flex h-9 w-9 items-center justify-center rounded-full border border-[#DCE2D6] bg-[#F3F4EE] text-[#7D9183] transition-colors hover:text-[#B91C1C]'
+                  : isSynth
                   ? 'flex h-8 w-8 items-center justify-center rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] text-[#8C8980] transition-colors hover:text-[#DC2626]'
                   : isNothing
                   ? 'flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.10] text-[#71717A] transition-colors hover:text-[#D71921]'
@@ -271,7 +283,9 @@ export function NotesCardView({
           onChange={(e) => onUpdate(activeNote.id, e.target.value, activeNote.content)}
           placeholder="Title..."
           className={
-            isSynth
+            isBotanical
+              ? 'rounded-full border border-[#D4DDD0] bg-[#F3F4EE] px-4 py-2.5 font-body text-body-sm text-[#1E2D24] placeholder:text-[#7D9183] focus:border-[#2F4F3E] focus:outline-none'
+              : isSynth
               ? 'rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] px-3 py-2.5 font-mono text-body-sm text-[#1C1C1A] placeholder:text-[#787670] focus:border-[#FF5500] focus:outline-none'
               : isNothing
               ? 'rounded-xl border border-white/[0.15] bg-[#0D0D0F] px-3.5 py-2.5 font-body text-title-sm text-[#F4F4F0] placeholder:text-[#71717A] focus:border-[#D71921] focus:outline-none'
@@ -288,7 +302,9 @@ export function NotesCardView({
         {preview ? (
           <div
             className={
-              isSynth
+              isBotanical
+                ? 'no-scrollbar flex-1 min-h-0 overflow-y-auto rounded-[16px] border border-[#DCE2D6] bg-[#F3F4EE] p-gutter-md'
+                : isSynth
                 ? 'te-key no-scrollbar flex-1 min-h-0 overflow-y-auto rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] p-gutter-md'
                 : isNothing
                 ? 'no-scrollbar flex-1 min-h-0 overflow-y-auto rounded-xl border border-dashed border-white/[0.15] bg-[#161618] p-3.5'
@@ -306,7 +322,9 @@ export function NotesCardView({
             ) : (
               <p
                 className={
-                  isNothing
+                  isBotanical
+                    ? 'font-body text-body-sm text-[#4E6B58]'
+                    : isNothing
                     ? 'font-body text-body-sm text-[#71717A]'
                     : 'font-body text-body-sm text-dark-on-surface-variant'
                 }
@@ -321,7 +339,9 @@ export function NotesCardView({
             onChange={(e) => onUpdate(activeNote.id, activeNote.title, e.target.value)}
             placeholder="Write your note..."
             className={
-              isSynth
+              isBotanical
+                ? 'no-scrollbar flex-1 min-h-0 w-full resize-none rounded-[16px] border border-[#DCE2D6] bg-[#F3F4EE] p-gutter-md font-body text-body-sm text-[#1E2D24] placeholder:text-[#7D9183] focus:border-[#2F4F3E] focus:outline-none'
+                : isSynth
                 ? 'no-scrollbar flex-1 min-h-0 w-full resize-none rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] p-gutter-md font-mono text-body-sm text-[#1C1C1A] placeholder:text-[#787670] focus:border-[#FF5500] focus:outline-none'
                 : isNothing
                 ? 'no-scrollbar flex-1 min-h-0 w-full resize-none rounded-xl border border-dashed border-white/[0.15] bg-[#161618] p-3.5 font-body text-body-sm text-[#F4F4F0] placeholder:text-[#71717A] focus:border-[#D71921] focus:outline-none'
@@ -355,6 +375,8 @@ export function NotesCardView({
       minimalEditorialSubtitle={isEditorial}
       minimalCockpit={isCockpit}
       minimalCockpitSubtitle={isCockpit}
+      minimalBotanical={isBotanical}
+      minimalBotanicalSubtitle={isBotanical}
       synthBadge={
         isSynth ? (
           <div className="shrink-0 rounded-sm border border-[#44443E] bg-[#2C2C28] px-3 py-1 font-mono text-headline-md text-[#FF5500]">
@@ -363,7 +385,18 @@ export function NotesCardView({
         ) : undefined
       }
       headerRight={
-        isCockpit ? (
+        isBotanical ? (
+          <button
+            type="button"
+            onClick={openNew}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#2F4F3E] px-3.5 py-2 font-body text-body-sm font-medium text-[#F3F4EE] transition-colors hover:bg-[#254031]"
+          >
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+              add
+            </span>
+            <span>New note</span>
+          </button>
+        ) : isCockpit ? (
           <button
             type="button"
             onClick={openNew}
@@ -400,7 +433,7 @@ export function NotesCardView({
       }
       onClose={onClose}
     >
-      {!isSpatial && !isEditorial && !isCockpit && (
+      {!isSpatial && !isEditorial && !isCockpit && !isBotanical && (
         <div
           className={
             isSynth
@@ -462,7 +495,18 @@ export function NotesCardView({
         }`}
       >
         {notes.length === 0 &&
-          (isSynth ? (
+          (isBotanical ? (
+            <div className="flex flex-1 min-h-[260px] flex-col items-center justify-center gap-3 px-4 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#DDE6DA] text-[#2F4F3E]">
+                <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                  description
+                </span>
+              </div>
+              <p className="max-w-[240px] font-body text-body-sm text-[#4E6B58]">
+                No notes yet. Tap New note to create a markdown document.
+              </p>
+            </div>
+          ) : isSynth ? (
             <div className="flex flex-1 min-h-[260px] flex-col items-center justify-center gap-3 rounded-md border border-[#C5C1B8] bg-[#F5F4F0] px-4 text-center">
               <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#C5C1B8] bg-[#DCD9D2] text-[#1C1C1A]">
                 <span className="material-symbols-outlined text-title-md" aria-hidden="true">
@@ -539,7 +583,9 @@ export function NotesCardView({
               setPreview(note.content.trim().length > 0);
             }}
             className={
-              isSynth
+              isBotanical
+                ? 'flex items-start gap-3 rounded-[16px] bg-[#F3F4EE] p-3.5 text-left transition-colors hover:bg-[#EDF1E9]'
+                : isSynth
                 ? 'te-key flex items-start gap-3 rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] p-3 text-left transition-colors hover:border-[#FF5500]'
                 : isCockpit
                 ? 'flex items-start gap-3 rounded-none border-l-2 border-[#F59E0B] bg-[#161D1A] p-3 text-left transition-colors hover:border-[#FBBF24]'
@@ -551,7 +597,9 @@ export function NotesCardView({
             {!isUtility && (
               <span
                 className={`material-symbols-outlined mt-0.5 text-title-sm ${
-                  isSynth
+                  isBotanical
+                    ? 'text-[#C97A5B]'
+                    : isSynth
                     ? 'text-[#FF5500]'
                     : isCockpit
                       ? 'text-[#F59E0B]'
@@ -565,7 +613,9 @@ export function NotesCardView({
             <div className="min-w-0 flex-1">
               <p
                 className={`truncate ${
-                  isSynth
+                  isBotanical
+                    ? 'font-body text-body-md text-[#1E2D24]'
+                    : isSynth
                     ? 'font-body text-body-md font-medium text-[#1C1C1A]'
                     : isCockpit
                     ? 'font-body text-body-sm text-[#E5E7EB]'
@@ -576,7 +626,9 @@ export function NotesCardView({
               </p>
               <span
                 className={`block font-mono uppercase ${
-                  isSynth
+                  isBotanical
+                    ? 'text-mono-xs text-[#4E6B58]'
+                    : isSynth
                     ? `text-[10px] font-bold ${
                         idx % 2 === 0 ? 'text-[#FF5500]' : 'text-[#1C1C1A]'
                       }`

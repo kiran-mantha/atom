@@ -29,6 +29,8 @@ interface CardShellProps {
   minimalCockpit?: boolean;
   minimalCockpitSubtitle?: boolean;
   minimalCockpitSubtitleClassName?: string;
+  minimalBotanical?: boolean;
+  minimalBotanicalSubtitle?: boolean;
   synthBadge?: ReactNode;
   onClose: () => void;
   children: ReactNode;
@@ -43,7 +45,7 @@ const SYNTH_HEADERS: Record<string, { channel: string; title: string }> = {
   'Atom Chat': { channel: 'CH-05 // GEMINI-3.5-FLASH', title: 'ATOM_CHAT' }
 };
 
-export function CardShell({ icon, tone = 'primary', title, subtitle, headerRight, minimalEditorial = false, minimalEditorialSubtitle = false, minimalCockpit = false, minimalCockpitSubtitle = false, minimalCockpitSubtitleClassName = 'text-[#6B7280]', synthBadge, onClose, children }: CardShellProps) {
+export function CardShell({ icon, tone = 'primary', title, subtitle, headerRight, minimalEditorial = false, minimalEditorialSubtitle = false, minimalCockpit = false, minimalCockpitSubtitle = false, minimalCockpitSubtitleClassName = 'text-[#6B7280]', minimalBotanical = false, minimalBotanicalSubtitle = false, synthBadge, onClose, children }: CardShellProps) {
   const styles = TONE_STYLES[tone];
   const themeId =
     typeof document !== 'undefined' ? document.documentElement.dataset.theme : undefined;
@@ -68,6 +70,32 @@ export function CardShell({ icon, tone = 'primary', title, subtitle, headerRight
             </h2>
           )}
           {headerRight}
+        </div>
+        {children}
+      </section>
+    );
+  }
+
+  if (theme.id === 'botanical' && minimalBotanical) {
+    if (minimalBotanicalSubtitle) {
+      return (
+        <section className="card-expand-anim flex min-h-0 flex-1 flex-col gap-gutter-md rounded-[24px] border border-[#DCE2D6] bg-[#FAFBF7] p-gutter-md">
+          <div className="flex items-center justify-between gap-gutter-sm">
+            <div>
+              <h2 className="font-headline text-display-lg-mobile font-bold text-[#1E2D24]">{title}</h2>
+              <span className="font-mono text-mono-xs text-[#6B8F71]">{subtitle.toLowerCase()}</span>
+            </div>
+            {headerRight}
+          </div>
+          {children}
+        </section>
+      );
+    }
+    return (
+      <section className="card-expand-anim flex min-h-0 flex-1 flex-col gap-gutter-md rounded-[24px] border border-[#DCE2D6] bg-[#FAFBF7] p-gutter-md">
+        <div className="flex items-baseline justify-between gap-gutter-sm">
+          <h2 className="font-headline text-display-lg-mobile font-bold text-[#1E2D24]">{title}</h2>
+          <span className="font-mono text-mono-xs text-[#6B8F71]">{subtitle.toLowerCase()}</span>
         </div>
         {children}
       </section>

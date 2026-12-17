@@ -23,6 +23,7 @@ interface MiniVoiceBarProps {
 export function MiniVoiceBar({ app, onExpand, onEnd }: MiniVoiceBarProps) {
   const theme = getTheme(app.store.data.settings.themeId);
   const isUtility = theme.id === 'utility';
+  const isBotanical = theme.id === 'botanical';
   const isBoxy =
     isUtility ||
     theme.navStyle === 'docked-grid' ||
@@ -43,12 +44,16 @@ export function MiniVoiceBar({ app, onExpand, onEnd }: MiniVoiceBarProps) {
       style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 10px)' }}
     >
       <div
-        className={`atom-nav-dock pointer-events-auto flex w-full max-w-[410px] items-center gap-gutter-xs px-1.5 py-1.5 ${
+        className={`atom-nav-dock pointer-events-auto flex w-full max-w-[410px] items-center gap-gutter-xs ${
+          isBotanical ? 'rounded-full bg-[#1E2D24] p-2' : 'px-1.5 py-1.5'
+        } ${
           isUtility
             ? 'rounded-sm border-[#333A31] bg-[#1E221D]'
-            : isBoxy
-              ? 'rounded-sm'
-              : 'rounded-full'
+            : isBotanical
+              ? ''
+              : isBoxy
+                ? 'rounded-sm'
+                : 'rounded-full'
         }`}
       >
         <button
@@ -57,33 +62,60 @@ export function MiniVoiceBar({ app, onExpand, onEnd }: MiniVoiceBarProps) {
           aria-label="Open voice mode"
           className="flex min-w-0 flex-1 items-center gap-gutter-sm rounded-full pl-1 pr-gutter-sm text-left"
         >
-          <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-dark-primary-container/25 text-dark-primary">
+          <span
+            className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
+              isBotanical
+                ? 'bg-[#6B8F71] text-white'
+                : 'bg-dark-primary-container/25 text-dark-primary'
+            }`}
+          >
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
               graphic_eq
             </span>
             {(app.status === 'listening' || app.status === 'speaking') && (
               <span
                 className={`absolute inset-0 animate-ping rounded-full border ${
-                  app.status === 'speaking' ? 'border-dark-primary/40' : 'border-dark-secondary/40'
+                  isBotanical
+                    ? app.status === 'speaking'
+                      ? 'border-[#C97A5B]/60'
+                      : 'border-[#A7BDB0]/60'
+                    : app.status === 'speaking'
+                      ? 'border-dark-primary/40'
+                      : 'border-dark-secondary/40'
                 }`}
               />
             )}
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="flex items-center gap-1.5">
-              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${state.dot}`} />
               <span
-                className={`font-mono text-[10px] uppercase tracking-[0.18em] ${state.text}`}
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                  isBotanical ? 'bg-[#A7BDB0]' : state.dot
+                }`}
+              />
+              <span
+                className={`font-mono text-[10px] uppercase tracking-[0.18em] ${
+                  isBotanical ? 'text-[#A7BDB0]' : state.text
+                }`}
               >
                 {state.label}
               </span>
               {app.audio.micMuted && (
-                <span className="material-symbols-outlined text-[12px] text-dark-error" aria-hidden="true">
+                <span
+                  className={`material-symbols-outlined text-[12px] ${
+                    isBotanical ? 'text-[#C97A5B]' : 'text-dark-error'
+                  }`}
+                  aria-hidden="true"
+                >
                   mic_off
                 </span>
               )}
             </span>
-            <span className="truncate font-body text-[11px] leading-tight text-dark-on-surface-variant">
+            <span
+              className={`truncate font-body text-[11px] leading-tight ${
+                isBotanical ? 'text-[#B8C9BC]' : 'text-dark-on-surface-variant'
+              }`}
+            >
               {caption || 'Voice session running · tap to open'}
             </span>
           </span>
@@ -93,12 +125,14 @@ export function MiniVoiceBar({ app, onExpand, onEnd }: MiniVoiceBarProps) {
           type="button"
           onClick={onEnd}
           aria-label="End voice session"
-          className={`flex h-8 w-8 shrink-0 items-center justify-center ${
-            isUtility
-              ? 'rounded-sm bg-[#7F1D1D] text-white'
-              : isBoxy
-                ? 'rounded-sm border border-dark-error/40 bg-dark-error-container/50 text-dark-error'
-                : 'rounded-full border border-dark-error/40 bg-dark-error-container/50 text-dark-error'
+          className={`flex h-8 w-8 shrink-0 items-center justify-center transition-colors ${
+            isBotanical
+              ? 'rounded-full bg-[#C97A5B] text-white hover:bg-[#B86A4C]'
+              : isUtility
+                ? 'rounded-sm bg-[#7F1D1D] text-white'
+                : isBoxy
+                  ? 'rounded-sm border border-dark-error/40 bg-dark-error-container/50 text-dark-error'
+                  : 'rounded-full border border-dark-error/40 bg-dark-error-container/50 text-dark-error'
           }`}
         >
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">

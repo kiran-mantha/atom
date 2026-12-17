@@ -50,6 +50,8 @@ export function ChatCardView({
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'cockpit';
   const isSynth =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'synth';
+  const isBotanical =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'botanical';
   const effectiveSessionId =
     activeSessionId ?? (isCockpit || isSynth ? cockpitSessionId : null);
   const activeSession = sessions.find((s) => s.id === effectiveSessionId);
@@ -121,8 +123,21 @@ export function ChatCardView({
         minimalCockpit={isCockpit}
         minimalCockpitSubtitle={isCockpit}
         minimalCockpitSubtitleClassName={isCockpit ? 'text-[#10B981]' : undefined}
+        minimalBotanical={isBotanical}
+        minimalBotanicalSubtitle={isBotanical}
         headerRight={
-          isSynth && hasApiKey ? (
+          isBotanical && hasApiKey ? (
+            <button
+              type="button"
+              onClick={onNewChat}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#2F4F3E] px-3.5 py-2 font-body text-body-sm font-medium text-[#F3F4EE] transition-colors hover:bg-[#254031]"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                add
+              </span>
+              <span>New chat</span>
+            </button>
+          ) : isSynth && hasApiKey ? (
             <button
               type="button"
               onClick={startCockpitChat}
@@ -173,14 +188,18 @@ export function ChatCardView({
         {!hasApiKey ? (
           <div
             className={
-              isSynth
+              isBotanical
+                ? 'flex flex-col gap-gutter-sm rounded-[16px] border border-[#DCE2D6] bg-[#F3F4EE] p-gutter-md'
+                : isSynth
                 ? 'te-key flex flex-col gap-gutter-sm rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] p-gutter-md'
                 : 'smoked-glass-subcard flex flex-col gap-gutter-sm rounded-sm p-gutter-md'
             }
           >
             <p
               className={
-                isSynth
+                isBotanical
+                  ? 'font-body text-body-sm text-[#1E2D24]'
+                  : isSynth
                   ? 'font-body text-body-sm text-[#1C1C1A]'
                   : 'font-body text-body-sm text-dark-on-surface'
               }
@@ -192,7 +211,9 @@ export function ChatCardView({
               type="button"
               onClick={onOpenConfig}
               className={
-                isSynth
+                isBotanical
+                  ? 'rounded-full bg-[#2F4F3E] px-4 py-2 font-body text-body-sm font-medium text-[#F3F4EE] transition-colors hover:bg-[#254031]'
+                  : isSynth
                   ? 'te-key-orange rounded-sm bg-[#FF5500] px-4 py-2 font-mono text-[11px] font-bold uppercase text-white'
                   : isNothing
                   ? 'rounded-xl border border-[#D71921]/40 bg-[#2A1214] px-4 py-2 font-mono text-label-sm font-bold text-[#D71921] uppercase transition-colors hover:bg-[#D71921]/20'
@@ -204,7 +225,7 @@ export function ChatCardView({
           </div>
         ) : (
           <>
-            {!isSpatial && !isEditorial && !isCockpit && !isSynth && (
+            {!isSpatial && !isEditorial && !isCockpit && !isSynth && !isBotanical && (
               <div
                 className={
                   isTerminal
@@ -259,7 +280,18 @@ export function ChatCardView({
               }`}
             >
               {sessions.length === 0 &&
-                (isSynth ? (
+                (isBotanical ? (
+                  <div className="flex flex-1 min-h-[210px] flex-col items-center justify-center gap-3 px-4 text-center">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#DDE6DA] text-[#2F4F3E]">
+                      <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                        chat_bubble_outline
+                      </span>
+                    </div>
+                    <p className="max-w-[240px] font-body text-body-sm text-[#4E6B58]">
+                      No chats yet. Tap &quot;New chat&quot; to start a conversation.
+                    </p>
+                  </div>
+                ) : isSynth ? (
                   <div className="flex flex-1 min-h-[210px] flex-col items-center justify-center gap-3 rounded-md border border-[#C5C1B8] bg-[#F5F4F0] px-4 text-center">
                     <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#C5C1B8] bg-[#DCD9D2] text-[#1C1C1A]">
                       <span className="material-symbols-outlined text-title-md" aria-hidden="true">
@@ -348,7 +380,9 @@ export function ChatCardView({
                   type="button"
                   onClick={() => onSwitchChat(session.id)}
                   className={
-                    isSynth
+                    isBotanical
+                      ? 'flex items-center justify-between gap-3 rounded-[16px] bg-[#F3F4EE] p-3.5 text-left transition-colors hover:bg-[#EDF1E9]'
+                      : isSynth
                       ? 'te-key flex items-center justify-between gap-3 rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] p-3 text-left transition-colors hover:border-[#FF5500]'
                       : isCockpit
                       ? 'flex items-center justify-between gap-3 rounded-none border-l-2 border-[#F59E0B] bg-[#161D1A] p-3 text-left transition-colors hover:border-[#FBBF24]'
@@ -359,7 +393,9 @@ export function ChatCardView({
                 >
                   <div className="min-w-0 flex-1">
                     <p className={
-                      isSynth
+                      isBotanical
+                        ? 'truncate font-body text-body-md text-[#1E2D24]'
+                        : isSynth
                         ? 'truncate font-body text-body-md font-medium text-[#1C1C1A]'
                         : isCockpit
                         ? 'truncate font-body text-body-sm text-[#E5E7EB]'
@@ -371,7 +407,9 @@ export function ChatCardView({
                     </p>
                     <span
                       className={`font-mono uppercase ${
-                        isSynth
+                        isBotanical
+                          ? 'text-mono-xs text-[#4E6B58]'
+                          : isSynth
                           ? `text-[10px] font-bold ${
                               idx % 2 === 0 ? 'text-[#FF5500]' : 'text-[#1C1C1A]'
                             }`
@@ -391,7 +429,9 @@ export function ChatCardView({
                     }}
                     aria-label={`Delete ${session.title}`}
                     className={
-                      isSynth
+                      isBotanical
+                        ? 'flex h-6 w-6 items-center justify-center rounded-full text-[#7D9183] hover:text-[#B91C1C]'
+                        : isSynth
                         ? 'flex h-6 w-6 items-center justify-center rounded-sm text-[#8C8980] hover:text-[#DC2626]'
                         : isCockpit
                         ? 'flex h-6 w-6 items-center justify-center rounded-none text-[#6B7280] hover:text-[#EF4444]'
@@ -411,7 +451,9 @@ export function ChatCardView({
             {sessions.length > 0 && (
               <p
                 className={`mt-gutter-sm text-center font-mono uppercase ${
-                  isSynth
+                  isBotanical
+                    ? 'text-mono-xs text-[#6B8F71]'
+                    : isSynth
                     ? 'text-[10px] text-[#787670]'
                     : isCockpit
                     ? 'text-[10px] text-[#6B7280]'
@@ -447,13 +489,17 @@ export function ChatCardView({
       minimalCockpit={isCockpit}
       minimalCockpitSubtitle={isCockpit}
       minimalCockpitSubtitleClassName={isCockpit ? 'text-[#10B981]' : undefined}
+      minimalBotanical={isBotanical}
+      minimalBotanicalSubtitle={isBotanical}
       headerRight={
         <button
           type="button"
           onClick={() => (isCockpit ? goToList() : onSwitchChat(null))}
           aria-label="Back to all chats"
           className={
-            isSynth
+            isBotanical
+              ? 'inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#2F4F3E] px-3.5 py-2 font-body text-body-sm font-medium text-[#F3F4EE] transition-colors hover:bg-[#254031]'
+              : isSynth
               ? 'inline-flex shrink-0 items-center gap-1 rounded-sm bg-[#FF5500] px-3 py-1.5 font-mono text-[11px] font-bold uppercase text-white transition-colors hover:bg-[#E64D00]'
               : isCockpit
               ? 'inline-flex shrink-0 items-center gap-1 rounded-none border border-[#232A27] bg-[#161D1A] px-2.5 py-1.5 font-mono text-[10px] uppercase text-[#F59E0B] transition-colors hover:border-[#F59E0B]/60 hover:text-[#FBBF24]'
@@ -480,14 +526,18 @@ export function ChatCardView({
       {!hasApiKey ? (
         <div
           className={
-            isSynth
+            isBotanical
+              ? 'flex flex-col gap-gutter-sm rounded-[16px] border border-[#DCE2D6] bg-[#F3F4EE] p-gutter-md'
+              : isSynth
               ? 'te-key flex flex-col gap-gutter-sm rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] p-gutter-md'
               : 'smoked-glass-subcard flex flex-col gap-gutter-sm rounded-sm p-gutter-md'
           }
         >
           <p
             className={
-              isSynth
+              isBotanical
+                ? 'font-body text-body-sm text-[#1E2D24]'
+                : isSynth
                 ? 'font-body text-body-sm text-[#1C1C1A]'
                 : 'font-body text-body-sm text-dark-on-surface'
             }
@@ -499,7 +549,9 @@ export function ChatCardView({
             type="button"
             onClick={onOpenConfig}
             className={
-              isSynth
+              isBotanical
+                ? 'rounded-full bg-[#2F4F3E] px-4 py-2 font-body text-body-sm font-medium text-[#F3F4EE] transition-colors hover:bg-[#254031]'
+                : isSynth
                 ? 'te-key-orange rounded-sm bg-[#FF5500] px-4 py-2 font-mono text-[11px] font-bold uppercase text-white'
                 : isNothing
                 ? 'rounded-xl border border-[#D71921]/40 bg-[#2A1214] px-4 py-2 font-mono text-label-sm font-bold text-[#D71921] uppercase transition-colors hover:bg-[#D71921]/20'
@@ -517,14 +569,18 @@ export function ChatCardView({
           >
             {messages.length === 0 && (
               <div className={
-                isSynth
+                isBotanical
+                  ? 'self-start rounded-[16px] border border-[#DCE2D6] bg-[#F3F4EE] p-gutter-md'
+                  : isSynth
                   ? 'te-key self-start rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] p-gutter-md'
                   : isNothing
                   ? 'flex flex-col items-start gap-gutter-sm rounded-xl border border-white/[0.15] bg-[#161618] px-gutter-md py-gutter-md self-start'
                   : 'smoked-glass-subcard self-start rounded-sm p-gutter-md'
               }>
                 <span className={
-                  isSynth
+                  isBotanical
+                    ? 'mb-1 block font-mono text-mono-xs uppercase text-[#6B8F71]'
+                    : isSynth
                     ? 'mb-1 block font-mono text-[10px] font-bold uppercase text-[#FF5500]'
                     : isNothing
                     ? 'mb-1 block font-mono text-label-sm uppercase text-[#D71921]'
@@ -533,7 +589,9 @@ export function ChatCardView({
                   ATOM
                 </span>
                 <p className={
-                  isSynth
+                  isBotanical
+                    ? 'font-body text-body-sm text-[#1E2D24]'
+                    : isSynth
                     ? 'font-body text-body-sm text-[#1C1C1A]'
                     : isNothing
                     ? 'font-body text-body-sm text-[#F4F4F0]'
@@ -549,14 +607,20 @@ export function ChatCardView({
               return (
                 <div
                   key={message.id}
-                  className={`max-w-[88%] rounded-sm p-gutter-md ${
+                  className={`max-w-[88%] p-gutter-md ${
+                    isBotanical ? 'rounded-[16px]' : 'rounded-sm'
+                  } ${
                     isUser
-                      ? isSynth
+                      ? isBotanical
+                        ? 'self-end border border-[#DCE2D6] bg-[#E5EAE1]'
+                        : isSynth
                         ? 'self-end border border-[#FF5500]/40 bg-[#FF5500]/10'
                         : isNothing
                         ? 'self-end border border-[#D71921]/40 bg-[#2A1214]/40'
                         : 'self-end border border-dark-primary/30 bg-dark-primary-container/20'
-                      : isSynth
+                      : isBotanical
+                        ? 'self-start border border-[#DCE2D6] bg-[#F3F4EE]'
+                        : isSynth
                         ? 'te-key self-start border border-[#C5C1B8] bg-[#F5F4F0]'
                         : isNothing
                           ? 'self-start rounded-xl border border-white/[0.10] bg-[#1E1E22]'
@@ -565,7 +629,11 @@ export function ChatCardView({
                 >
                   <span
                     className={`mb-1 block font-mono text-label-sm uppercase ${
-                      isSynth
+                      isBotanical
+                        ? isUser
+                          ? 'text-[#C97A5B]'
+                          : 'text-[#4E6B58]'
+                        : isSynth
                         ? isUser
                           ? 'text-[#FF5500]'
                           : 'text-[#52524D]'
@@ -577,7 +645,9 @@ export function ChatCardView({
                     {isUser ? 'YOU' : 'ATOM'} · {formatClock(message.timestamp)}
                   </span>
                   <p className={
-                    isSynth
+                    isBotanical
+                      ? 'whitespace-pre-wrap font-body text-body-sm text-[#1E2D24]'
+                      : isSynth
                       ? 'whitespace-pre-wrap font-body text-body-sm text-[#1C1C1A]'
                       : isNothing
                       ? 'whitespace-pre-wrap font-body text-body-sm text-[#F4F4F0]'
@@ -590,21 +660,27 @@ export function ChatCardView({
             })}
             {busy && (
               <div className={
-                isSynth
+                isBotanical
+                  ? 'flex items-center gap-gutter-sm self-start rounded-[16px] border border-[#DCE2D6] bg-[#F3F4EE] px-gutter-md py-gutter-sm'
+                  : isSynth
                   ? 'te-key flex items-center gap-gutter-sm self-start rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] px-gutter-md py-gutter-sm'
                   : isNothing
                   ? 'flex items-center gap-gutter-sm self-start rounded-xl border border-white/[0.10] bg-[#1E1E22] px-gutter-md py-gutter-sm'
                   : 'smoked-glass-subcard flex items-center gap-gutter-sm self-start rounded-sm px-gutter-md py-gutter-sm'
               }>
                 <span className={
-                  isSynth
+                  isBotanical
+                    ? 'h-1.5 w-1.5 animate-pulse rounded-full bg-[#6B8F71]'
+                    : isSynth
                     ? 'h-1.5 w-1.5 animate-pulse rounded-full bg-[#FF5500]'
                     : isNothing
                     ? 'h-1.5 w-1.5 animate-pulse rounded-full bg-[#D71921]'
                     : 'h-1.5 w-1.5 animate-pulse rounded-full bg-dark-tertiary'
                 } />
                 <span className={
-                  isSynth
+                  isBotanical
+                    ? 'font-mono text-mono-xs uppercase text-[#4E6B58]'
+                    : isSynth
                     ? 'font-mono text-[10px] font-bold uppercase text-[#FF5500]'
                     : isNothing
                     ? 'font-mono text-label-sm uppercase text-[#D71921]'
@@ -618,7 +694,9 @@ export function ChatCardView({
 
           <form
             className={
-              isSynth
+              isBotanical
+                ? 'mt-auto flex items-center gap-gutter-sm border-t border-[#DCE2D6] pt-2'
+                : isSynth
                 ? 'mt-auto flex items-center gap-gutter-sm'
                 : isCockpit
                 ? 'mt-auto flex items-center gap-gutter-xs border-t border-[#232A27] pt-2'
@@ -663,7 +741,9 @@ export function ChatCardView({
               }
               disabled={busy}
               className={
-                isSynth
+                isBotanical
+                  ? 'flex-1 rounded-full border border-[#D4DDD0] bg-[#F3F4EE] px-4 py-2.5 font-body text-body-sm text-[#1E2D24] placeholder:text-[#7D9183] focus:border-[#2F4F3E] focus:outline-none disabled:opacity-60'
+                  : isSynth
                   ? 'flex-1 rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] px-3 py-2.5 font-mono text-body-sm text-[#1C1C1A] placeholder:text-[#787670] focus:border-[#FF5500] focus:outline-none disabled:opacity-60'
                   : isCockpit
                   ? 'flex-1 rounded-none border border-[#232A27] bg-[#0B0E0D] px-3 py-2 font-mono text-body-sm text-white placeholder:text-[#4B5563] focus:border-[#F59E0B] focus:outline-none disabled:opacity-60'
@@ -683,7 +763,9 @@ export function ChatCardView({
               aria-label="Send message"
               disabled={!draft.trim() || busy}
               className={
-                isSynth
+                isBotanical
+                  ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#C97A5B] text-white transition-colors hover:bg-[#B86A4C] disabled:opacity-40'
+                  : isSynth
                   ? 'te-key-orange flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FF5500] text-white transition-colors hover:bg-[#E64D00] disabled:opacity-40'
                   : isCockpit
                   ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-none bg-[#F59E0B] text-[#0B0E0D] transition-colors hover:bg-[#D98E0A] disabled:opacity-40'
@@ -715,7 +797,9 @@ export function ChatCardView({
               type="button"
               onClick={onClear}
               className={
-                isSynth
+                isBotanical
+                  ? 'self-end font-mono text-mono-xs uppercase text-[#6B8F71] hover:text-[#B91C1C]'
+                  : isSynth
                   ? 'self-end font-mono text-[10px] font-bold uppercase text-[#52524D] hover:text-[#DC2626]'
                   : isNothing
                   ? 'self-end font-mono text-label-sm uppercase text-[#D71921] hover:text-[#D71921]/70'

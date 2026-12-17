@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { AtomApp } from '../hooks/useAtomApp';
 import { getTheme } from '../lib/themes';
+import { BotanicalPetals } from './BotanicalPetals';
 import { EditorialHalo } from './EditorialHalo';
 import { RibbonCanvas } from './RibbonCanvas';
 
@@ -909,6 +910,121 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
     );
   }
 
+  // 2d. Botanical Sage (Theme 12): serif header + timer pill, petal visualizer, dark pill footer
+  if (theme.id === 'botanical') {
+    return (
+      <div
+        className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col justify-between gap-gutter-md px-gutter-lg"
+        style={{
+          paddingTop: 'calc(env(safe-area-inset-top, 0px) + 1.5rem)',
+          paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 1.5rem)'
+        }}
+      >
+        <header className="flex items-center justify-between">
+          <span className="font-headline text-headline-lg font-bold text-[#1E2D24]">Atom</span>
+          <span className="rounded-full bg-[#DDE6DA] px-3 py-1 font-mono text-mono-xs tabular-nums text-[#2F4F3E]">
+            {mm}:{ss} · {state.label}
+          </span>
+        </header>
+
+        <main className="flex flex-1 flex-col items-center justify-center gap-gutter-lg">
+          <BotanicalPetals
+            energy={
+              app.status === 'speaking'
+                ? Math.min(0.5, 0.08 + app.audio.level * 0.5)
+                : energy
+            }
+            active={active}
+          />
+          {(app.liveModelText || app.liveUserText) && (
+            <p className="max-w-xs text-center font-headline text-headline-md font-semibold text-[#1E2D24]">
+              “{app.liveModelText || app.liveUserText}”
+            </p>
+          )}
+          {!active && (
+            <div className="flex max-w-[320px] flex-col items-center gap-gutter-sm px-gutter-md text-center">
+              {hasApiKey ? (
+                <button
+                  type="button"
+                  onClick={() => void app.startLiveVoice()}
+                  className="flex items-center gap-gutter-sm rounded-full bg-[#2F4F3E] px-gutter-lg py-2.5 font-body text-body-sm font-medium text-[#F3F4EE] transition-colors hover:bg-[#254031]"
+                >
+                  <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                    mic
+                  </span>
+                  Start Voice Session
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onOpenConfig}
+                  className="flex items-center gap-gutter-sm rounded-full bg-[#C97A5B]/15 px-gutter-lg py-2.5 font-body text-body-sm font-medium text-[#C97A5B]"
+                >
+                  <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                    key
+                  </span>
+                  Add API key to talk
+                </button>
+              )}
+            </div>
+          )}
+          {errorBlock}
+        </main>
+
+        <footer className="flex items-center justify-around rounded-full bg-[#1E2D24] p-2.5">
+          <button
+            type="button"
+            onClick={app.audio.toggleMicMute}
+            aria-label={app.audio.micMuted ? 'Unmute microphone' : 'Mute microphone'}
+            className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors ${
+              app.audio.micMuted
+                ? 'text-[#A7BDB0] hover:text-[#F3F4EE]'
+                : 'bg-[#6B8F71] text-white'
+            }`}
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              {app.audio.micMuted ? 'mic_off' : 'mic'}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={app.audio.toggleSpeakerMute}
+            aria-label={app.audio.speakerMuted ? 'Unmute speaker' : 'Mute speaker'}
+            className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors ${
+              app.audio.speakerMuted
+                ? 'text-[#6B8F71]'
+                : 'text-[#A7BDB0] hover:text-[#F3F4EE]'
+            }`}
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              {app.audio.speakerMuted ? 'volume_off' : 'volume_up'}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={onMinimize}
+            aria-label="Minimize voice session"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-[#A7BDB0] transition-colors hover:text-[#F3F4EE]"
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              picture_in_picture_alt
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={end}
+            aria-label="End voice session"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-[#C97A5B] text-white transition-colors hover:bg-[#B86A4C]"
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              call_end
+            </span>
+          </button>
+        </footer>
+      </div>
+    );
+  }
+
   // 2d. TE Synth (Theme 11): TP-7 header, centered OLED tape screen, circular key footer
   if (theme.id === 'synth') {
     return (
@@ -941,13 +1057,11 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
             </div>
             <RibbonCanvas energy={energy} active={active} themeId={themeId} />
           </div>
-          <div className="rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] p-3 font-mono text-body-sm text-[#1C1C1A]">
-            {app.liveModelText
-              ? `“${app.liveModelText}”`
-              : app.liveUserText
-                ? `“${app.liveUserText}”`
-                : '“Review my Deep Work block before 2 PM.”'}
-          </div>
+          {(app.liveModelText || app.liveUserText) && (
+            <div className="rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] p-3 font-mono text-body-sm text-[#1C1C1A]">
+              {`“${app.liveModelText || app.liveUserText}”`}
+            </div>
+          )}
           {startOrKeyCta}
           {errorBlock}
         </main>
