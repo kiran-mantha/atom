@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { getTheme, type ThemeId } from '../lib/themes';
 
-type VizMode = 'ribbon' | 'prism-ribbon' | 'bars' | 'brutalist-bars' | 'phosphor-spectrum' | 'ink-wave' | 'ink-ripples' | 'm3-blob' | 'oscilloscope' | 'dot-matrix' | 'cockpit-wave' | 'synth-wave';
+type VizMode = 'ribbon' | 'prism-ribbon' | 'bars' | 'brutalist-bars' | 'phosphor-spectrum' | 'ink-wave' | 'ink-ripples' | 'm3-blob' | 'oscilloscope' | 'dot-matrix' | 'cockpit-wave' | 'synth-wave' | 'cyber-wave';
 
 function getVizMode(themeId: ThemeId): VizMode {
   switch (themeId) {
@@ -13,8 +13,9 @@ function getVizMode(themeId: ThemeId): VizMode {
       return 'cockpit-wave';
     case 'synth':
       return 'synth-wave';
-    case 'utility':
     case 'cyberpunk':
+      return 'cyber-wave';
+    case 'utility':
       return 'bars';
     case 'brutalist':
       return 'brutalist-bars';
@@ -142,7 +143,8 @@ export function RibbonCanvas({
         viz === 'brutalist-bars' ||
         viz === 'prism-ribbon' ||
         viz === 'phosphor-spectrum' ||
-        viz === 'cockpit-wave'
+        viz === 'cockpit-wave' ||
+        viz === 'cyber-wave'
       ) {
         ctx.clearRect(0, 0, width, height);
       } else {
@@ -302,6 +304,35 @@ export function RibbonCanvas({
 
         ctx.fillStyle = '#EAB308';
         ctx.fillRect(width / 2 - 1, 14, 2, height - 28);
+      } else if (viz === 'cyber-wave') {
+        // Cyberpunk Crimson Gold dual glow waves (themes/13 voice_13_cyberpunk_dual_wave)
+        const ampScale = 0.6 + 0.4 * Math.min(1, level * 1.3);
+
+        ctx.strokeStyle = '#FF1E56';
+        ctx.lineWidth = 2.5;
+        ctx.shadowColor = '#FF1E56';
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        for (let x = 0; x <= width; x += 4) {
+          const env = Math.sin((x / width) * Math.PI);
+          const y = centerY + Math.sin(x * 0.07 + time) * 40 * env * ampScale;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = '#FFAC41';
+        ctx.lineWidth = 2;
+        ctx.shadowColor = '#FFAC41';
+        ctx.beginPath();
+        for (let x = 0; x <= width; x += 4) {
+          const env = Math.sin((x / width) * Math.PI);
+          const y = centerY - Math.sin(x * 0.05 - time * 1.3) * 28 * env * ampScale;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.shadowBlur = 0;
       } else if (viz === 'bars') {
         const count = 28;
         const padX = 20;
@@ -536,7 +567,9 @@ export function RibbonCanvas({
           ? 'block h-60 w-60'
           : activeTheme.id === 'cockpit' || activeTheme.id === 'synth'
             ? 'block h-44 w-full'
-            : 'block h-52 w-full'
+            : activeTheme.id === 'cyberpunk'
+              ? 'block h-48 w-full'
+              : 'block h-52 w-full'
       }
     />
   );

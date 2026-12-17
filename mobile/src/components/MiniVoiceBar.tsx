@@ -24,6 +24,7 @@ export function MiniVoiceBar({ app, onExpand, onEnd }: MiniVoiceBarProps) {
   const theme = getTheme(app.store.data.settings.themeId);
   const isUtility = theme.id === 'utility';
   const isBotanical = theme.id === 'botanical';
+  const isCyberpunk = theme.id === 'cyberpunk';
   const isBoxy =
     isUtility ||
     theme.navStyle === 'docked-grid' ||
@@ -51,9 +52,11 @@ export function MiniVoiceBar({ app, onExpand, onEnd }: MiniVoiceBarProps) {
             ? 'rounded-sm border-[#333A31] bg-[#1E221D]'
             : isBotanical
               ? ''
-              : isBoxy
-                ? 'rounded-sm'
-                : 'rounded-full'
+              : isCyberpunk
+                ? 'rounded-none border border-[#FF1E56]/35 border-t-2 border-t-[#FF1E56] bg-[#160B14]'
+                : isBoxy
+                  ? 'rounded-sm'
+                  : 'rounded-full'
         }`}
       >
         <button
@@ -63,10 +66,14 @@ export function MiniVoiceBar({ app, onExpand, onEnd }: MiniVoiceBarProps) {
           className="flex min-w-0 flex-1 items-center gap-gutter-sm rounded-full pl-1 pr-gutter-sm text-left"
         >
           <span
-            className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
+            className={`relative flex h-8 w-8 shrink-0 items-center justify-center ${
+              isCyberpunk ? 'rounded-none' : 'rounded-full'
+            } ${
               isBotanical
                 ? 'bg-[#6B8F71] text-white'
-                : 'bg-dark-primary-container/25 text-dark-primary'
+                : isCyberpunk
+                  ? 'border border-[#FF1E56]/50 bg-[#FF1E56]/15 text-[#FF1E56]'
+                  : 'bg-dark-primary-container/25 text-dark-primary'
             }`}
           >
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
@@ -74,7 +81,9 @@ export function MiniVoiceBar({ app, onExpand, onEnd }: MiniVoiceBarProps) {
             </span>
             {(app.status === 'listening' || app.status === 'speaking') && (
               <span
-                className={`absolute inset-0 animate-ping rounded-full border ${
+                className={`absolute inset-0 animate-ping border ${
+                  isCyberpunk ? 'rounded-none' : 'rounded-full'
+                } ${
                   isBotanical
                     ? app.status === 'speaking'
                       ? 'border-[#C97A5B]/60'

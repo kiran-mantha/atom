@@ -1120,10 +1120,127 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
     );
   }
 
+  // 2e. Cyberpunk Crimson Gold (Theme 13): dual-wave visualizer + crimson/gold deck
+  if (theme.id === 'cyberpunk') {
+    const quote = app.liveModelText || app.liveUserText;
+    return (
+      <div
+        className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col justify-between px-gutter-md"
+        style={{
+          paddingTop: 'calc(env(safe-area-inset-top, 0px) + 1rem)',
+          paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 1rem)'
+        }}
+      >
+        <header className="cyber-chamfer flex items-center justify-between border border-[#FF1E56]/50 bg-[#160B14] px-gutter-md py-2.5">
+          <span className="font-headline text-headline-md font-bold tracking-widest text-white">
+            VOICE // 2077
+          </span>
+          <button
+            type="button"
+            onClick={app.triggerBargeIn}
+            className="font-mono text-[11px] tabular-nums text-[#FFAC41]"
+          >
+            [LIVE {mm}:{ss}]
+          </button>
+        </header>
+
+        <main className="flex flex-1 flex-col justify-center gap-gutter-md">
+          <div className="cyber-chamfer border border-[#FF1E56]/45 bg-[#120911] p-gutter-md">
+            <RibbonCanvas energy={energy} active={active} themeId={themeId} />
+          </div>
+          <div className="border-l-4 border-[#FF1E56] bg-[#1A0D18] p-3 font-mono text-body-sm text-white">
+            {quote ? (
+              <p>“{quote}”</p>
+            ) : (
+              active && !app.audio.micMuted && app.status !== 'idle' ? (
+                <p className="text-[#9D6B82]">Listening...</p>
+              ) : null
+            )}
+          </div>
+          {!active && (
+            <div className="flex justify-center">
+              {hasApiKey ? (
+                <button
+                  type="button"
+                  onClick={() => void app.startLiveVoice()}
+                  className="flex items-center gap-2 bg-[#FFAC41] px-gutter-lg py-2.5 font-mono text-[11px] font-bold uppercase text-[#09060A] transition-colors hover:bg-[#FFC46B]"
+                >
+                  <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                    mic
+                  </span>
+                  START_SESSION
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onOpenConfig}
+                  className="flex items-center gap-2 border border-[#FFAC41]/60 bg-[#09060A] px-gutter-lg py-2.5 font-mono text-[11px] font-bold uppercase text-[#FFAC41] transition-colors hover:border-[#FFAC41]"
+                >
+                  <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                    key
+                  </span>
+                  ADD_API_KEY
+                </button>
+              )}
+            </div>
+          )}
+          {errorBlock}
+        </main>
+
+        <footer className="grid grid-cols-4 divide-x divide-[#FF1E56]/30 border-t-2 border-[#FF1E56] bg-[#120911]">
+          <button
+            type="button"
+            onClick={app.audio.toggleMicMute}
+            aria-label={app.audio.micMuted ? 'Unmute microphone' : 'Mute microphone'}
+            className={`flex items-center justify-center py-3 transition-colors ${
+              app.audio.micMuted ? 'text-[#FF1E56]' : 'text-[#FFAC41]'
+            }`}
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              {app.audio.micMuted ? 'mic_off' : 'mic'}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={app.audio.toggleSpeakerMute}
+            aria-label={app.audio.speakerMuted ? 'Unmute speaker' : 'Mute speaker'}
+            className={`flex items-center justify-center py-3 transition-colors ${
+              app.audio.speakerMuted ? 'text-[#9D6B82]' : 'text-white'
+            }`}
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              {app.audio.speakerMuted ? 'volume_off' : 'volume_up'}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={onMinimize}
+            aria-label="Minimize voice session"
+            className="flex items-center justify-center py-3 text-[#9D6B82] transition-colors hover:text-white"
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              picture_in_picture_alt
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={end}
+            aria-label="End voice session"
+            className="flex items-center justify-center bg-[#FF1E56] py-3 text-white transition-colors hover:bg-[#FF3B6B]"
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              call_end
+            </span>
+          </button>
+        </footer>
+      </div>
+    );
+  }
+
   // 3. Nothing OS & TE Synth: Hardware hero display + tactile bottom deck
   const isHardware = theme.id === 'nothing';
-  // 4. Cyberpunk: Telemetry HUD + docked bottom deck
-  const isTelemetry = theme.id === 'cyberpunk';
+  // 4. Cyberpunk: Telemetry HUD + docked bottom deck (already returned above)
+  const isTelemetry = false;
   // 5. Brutalist
   const isBrutal = theme.id === 'brutalist';
 

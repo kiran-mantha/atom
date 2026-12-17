@@ -1220,8 +1220,8 @@ export const THEMES: ThemeDefinition[] = [
     headerStyle: 'flat-bordered',
     showNavLabels: true,
     backdrop: 'scanlines',
-    bgSolid: '#09060A',
-    bgCss: '#09060A',
+    bgSolid: '#000000',
+    bgCss: '#000000',
     swatches: ['#09060A', '#160B14', '#FF1E56', '#FFAC41'],
     fireflyPalette: [
       [255, 30, 86],

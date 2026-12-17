@@ -60,6 +60,8 @@ export function ChecklistCardView({
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'synth';
   const isBotanical =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'botanical';
+  const isCyberpunk =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'cyberpunk';
   const cycleTag = () => {
     const idx = TAGS.findIndex((t) => t.value === tag);
     onTagChange(TAGS[(idx + 1) % TAGS.length].value);
@@ -81,7 +83,7 @@ export function ChecklistCardView({
   return (
     <CardShell
       icon="checklist"
-      title={isCockpit ? 'Daily Checklist' : 'Daily Tasks'}
+      title="Daily Tasks"
       subtitle={`${active} Active`}
       minimalEditorial={isEditorial}
       minimalCockpit={isCockpit}
@@ -94,7 +96,11 @@ export function ChecklistCardView({
         ) : undefined
       }
       headerRight={
-        isSpatial ? (
+        isCyberpunk ? (
+          <span className="shrink-0 border border-[#FF1E56]/50 bg-[#FF1E56]/20 px-2 py-0.5 font-mono text-[11px] text-[#FF1E56]">
+            {String(active).padStart(2, '0')} ACTIVE
+          </span>
+        ) : isSpatial ? (
           <button
             type="button"
             onClick={cycleTag}
@@ -118,7 +124,11 @@ export function ChecklistCardView({
     >
       <form
         className={`flex flex-col ${
-          isUtility || isBotanical ? '' : isCockpit ? 'gap-gutter-xs' : 'gap-gutter-sm'
+          isUtility || isBotanical
+            ? ''
+            : isCockpit
+              ? 'gap-gutter-xs'
+              : 'gap-gutter-sm'
         }`}
         onSubmit={(event) => {
           event.preventDefault();
@@ -170,7 +180,7 @@ export function ChecklistCardView({
             className={
               isNothing
                 ? 'flex items-center gap-2'
-                : `flex items-center ${isCockpit ? 'gap-gutter-xs' : 'gap-gutter-sm'} ${
+                : `flex items-center ${isCockpit || isCyberpunk ? 'gap-gutter-xs' : 'gap-gutter-sm'} ${
                     isUtility ? '-mx-gutter-md -mt-gutter-md border-b border-[#2B3129] bg-[#141713] p-gutter-md' : ''
                   }`
             }
@@ -180,7 +190,9 @@ export function ChecklistCardView({
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               placeholder={
-                isBotanical
+                isCyberpunk
+                  ? 'INPUT_TASK...'
+                  : isBotanical
                   ? 'Add a mindful task...'
                   : isSynth
                   ? 'REC NEW TASK...'
@@ -190,7 +202,9 @@ export function ChecklistCardView({
               }
               maxLength={120}
               className={
-                isBotanical
+                isCyberpunk
+                  ? 'flex-1 border border-[#FF1E56]/40 bg-[#09060A] px-3 py-2 font-mono text-body-sm text-white placeholder:text-[#7F3D57] focus:border-[#FFAC41] focus:outline-none'
+                  : isBotanical
                   ? 'flex-1 rounded-full border border-[#D4DDD0] bg-[#F3F4EE] px-4 py-2.5 font-body text-body-sm text-[#1E2D24] placeholder:text-[#7D9183] focus:border-[#2F4F3E] focus:outline-none'
                   : isSynth
                   ? 'flex-1 rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] px-3 py-2.5 font-mono text-body-sm text-[#1C1C1A] placeholder:text-[#787670] focus:border-[#FF5500] focus:outline-none'
@@ -210,7 +224,9 @@ export function ChecklistCardView({
               aria-label="Add task"
               disabled={!draft.trim()}
               className={
-                isBotanical
+                isCyberpunk
+                  ? 'flex h-10 w-10 shrink-0 items-center justify-center bg-[#FFAC41] text-[#09060A] transition-colors hover:bg-[#FFC46B] disabled:opacity-40'
+                  : isBotanical
                   ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#C97A5B] text-white transition-colors hover:bg-[#B86A4C] disabled:opacity-40'
                   : isSynth
                   ? 'te-key-orange flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FF5500] text-white transition-colors hover:bg-[#E64D00] disabled:opacity-40'
@@ -235,7 +251,24 @@ export function ChecklistCardView({
             </button>
           </div>
         )}
-        {isCockpit ? null : isBotanical ? null : isSynth ? (
+        {isCockpit ? null : isBotanical ? null : isCyberpunk ? (
+          <div className="flex items-center gap-2">
+            {TAGS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => onTagChange(option.value)}
+                className={`border px-3 py-1 font-mono text-[11px] uppercase tracking-wide transition-colors ${
+                  tag === option.value
+                    ? 'border-[#FF1E56] bg-[#FF1E56] font-bold text-white'
+                    : 'border-[#FF1E56]/50 bg-transparent text-[#FFAC41] hover:border-[#FF1E56]'
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        ) : isSynth ? (
           <div className="flex items-center gap-2">
             {TAGS.map((option) => (
               <button
@@ -345,6 +378,8 @@ export function ChecklistCardView({
                 ? 'py-gutter-lg text-center font-body text-body-sm text-[#6B8F71]'
                 : isSynth
                 ? 'py-gutter-lg text-center font-mono text-[11px] uppercase text-[#787670]'
+                : isCyberpunk
+                ? 'py-gutter-lg text-center font-mono text-[11px] uppercase text-[#9D6B82]'
                 : 'py-gutter-lg text-center font-body text-body-sm text-dark-on-surface-variant'
             }
           >
@@ -359,6 +394,10 @@ export function ChecklistCardView({
                 ? 'flex items-start gap-3 rounded-[16px] bg-[#F3F4EE] p-3.5'
                 : isSynth
                 ? 'te-key flex items-start gap-3 rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] p-3'
+                : isCyberpunk
+                ? `flex items-start gap-3 border-l-4 bg-[#1A0D18] p-3 ${
+                    index % 2 === 0 ? 'border-[#FF1E56]' : 'border-[#FFAC41]'
+                  }`
                 : isCockpit
                 ? `flex items-start gap-3 border-l-2 bg-[#161D1A] p-3 ${COCKPIT_TAG[item.tag].border}`
                 : isNothing
@@ -393,7 +432,7 @@ export function ChecklistCardView({
                 aria-label={item.completed ? `Reopen ${item.title}` : `Complete ${item.title}`}
                 onClick={() => onToggle(item.id, !item.completed)}
                 className={`mt-0.5 flex shrink-0 items-center justify-center border transition-colors ${
-                  isCockpit
+                  isCockpit || isCyberpunk
                     ? 'h-4 w-4 rounded-none'
                     : `h-5 w-5 ${
                         isUtility
@@ -408,6 +447,10 @@ export function ChecklistCardView({
                       ? 'border-[#2F4F3E] bg-[#2F4F3E] text-white'
                       : isSynth
                       ? 'border-[#FF5500] bg-[#FF5500] text-white'
+                      : isCyberpunk
+                      ? index % 2 === 0
+                        ? 'border-[#FF1E56] bg-[#FF1E56] text-[#09060A]'
+                        : 'border-[#FFAC41] bg-[#FFAC41] text-[#09060A]'
                       : isCockpit
                       ? `${COCKPIT_TAG[item.tag].border} ${COCKPIT_TAG[item.tag].bg} text-[#0B0E0D]`
                       : isUtility
@@ -421,6 +464,10 @@ export function ChecklistCardView({
                       ? 'border-[#8CA693] bg-white text-transparent'
                       : isSynth
                       ? 'border-[#8C8980] bg-white text-transparent'
+                      : isCyberpunk
+                      ? index % 2 === 0
+                        ? 'border-[#FF1E56] bg-transparent text-transparent'
+                        : 'border-[#FFAC41] bg-transparent text-transparent'
                       : isCockpit
                       ? 'border-[#4B5563] bg-transparent text-transparent'
                       : isUtility
@@ -433,7 +480,9 @@ export function ChecklistCardView({
                 }`}
               >
                 <span
-                  className={`material-symbols-outlined ${isCockpit ? 'text-[12px]' : 'text-[16px]'}`}
+                  className={`material-symbols-outlined ${
+                    isCockpit || isCyberpunk ? 'text-[12px]' : 'text-[16px]'
+                  }`}
                   aria-hidden="true"
                 >
                   check
@@ -449,6 +498,10 @@ export function ChecklistCardView({
                       }`
                     : isSynth
                     ? `font-body text-body-md font-medium text-[#1C1C1A] ${
+                        item.completed ? 'line-through opacity-50' : ''
+                      }`
+                    : isCyberpunk
+                    ? `font-headline text-body-md font-semibold text-white ${
                         item.completed ? 'line-through opacity-50' : ''
                       }`
                     : isCockpit
@@ -480,6 +533,10 @@ export function ChecklistCardView({
                     ? `font-mono text-[10px] font-bold uppercase ${
                         index % 2 === 0 ? 'text-[#FF5500]' : 'text-[#1C1C1A]'
                       }`
+                    : isCyberpunk
+                    ? `font-mono text-[11px] uppercase ${
+                        index % 2 === 0 ? 'text-[#FFAC41]' : 'text-[#FF1E56]'
+                      }`
                     : isCockpit
                     ? `font-mono text-[10px] uppercase ${COCKPIT_TAG[item.tag].text}`
                     : isNothing
@@ -493,7 +550,9 @@ export function ChecklistCardView({
               >
                 {isSynth
                   ? `${item.tag.toUpperCase()} • ${String(index + 1).padStart(2, '0')}`
-                  : isCockpit
+                  : isCyberpunk
+                    ? `TAG::${item.tag.toUpperCase()}`
+                    : isCockpit
                     ? `${item.tag.toUpperCase()} // ${item.createdAt.slice(0, 10)}`
                     : isTerminal
                       ? `--tag=${item.tag.toUpperCase()}`
@@ -510,6 +569,8 @@ export function ChecklistCardView({
                     ? 'mt-0.5 text-[#7D9183] hover:text-[#B91C1C]'
                     : isSynth
                     ? 'mt-0.5 text-[#8C8980] hover:text-[#DC2626]'
+                    : isCyberpunk
+                    ? 'mt-0.5 text-[#9D6B82] hover:text-[#FF1E56]'
                     : isNothing
                       ? 'mt-0.5 text-[#71717A] hover:text-[#D71921]'
                       : 'mt-0.5 text-dark-on-surface-variant hover:text-dark-error'

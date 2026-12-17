@@ -96,6 +96,7 @@ export function HomeScreen({
   const isEditorial = theme.id === 'editorial';
   const isCockpit = theme.id === 'cockpit';
   const isBotanical = theme.id === 'botanical';
+  const isCyberpunk = theme.id === 'cyberpunk';
   const status = STATUS[app.status] ?? STATUS.idle;
   const hasApiKey = app.hasApiKey;
 
@@ -113,7 +114,9 @@ export function HomeScreen({
 
   const headerOuterClass = isNothing
     ? `relative z-30 shrink-0 px-gutter-md pb-2 ${voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'}`
-    : theme.id === 'terminal'
+    : isCyberpunk
+      ? `relative z-30 shrink-0 px-gutter-md ${voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'}`
+      : theme.id === 'terminal'
       ? `relative z-30 shrink-0 px-2.5 pb-1 ${voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'}`
       : isCockpit
         ? `relative z-30 shrink-0 px-gutter-md ${voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'}`
@@ -127,7 +130,9 @@ export function HomeScreen({
 
   const headerInnerClass = isNothing
     ? 'flex items-center justify-between gap-gutter-sm rounded-full border border-white/[0.15] bg-[#18181B] px-gutter-md py-2.5'
-    : theme.id === 'terminal'
+    : isCyberpunk
+      ? 'cyber-chamfer flex items-center justify-between gap-gutter-sm border border-[#FF1E56]/50 bg-[#160B14] px-gutter-md py-2.5'
+      : theme.id === 'terminal'
       ? 'flex items-center justify-between gap-2 border border-[#10B981]/40 bg-[#08120B] px-3 py-2'
       : isCockpit
         ? 'flex items-center justify-between gap-gutter-sm border border-[#232A27] bg-[#101513] px-gutter-md py-2.5'
@@ -184,7 +189,7 @@ export function HomeScreen({
               : theme.id === 'swiss'
                 ? 'border-t-2 border-dark-outline divide-x divide-dark-outline'
                 : theme.id === 'cyberpunk'
-                  ? 'border-t-2 border-dark-primary'
+                  ? 'border-t-2 border-[#FF1E56] bg-[#120911] px-2 py-2'
                   : 'border-dark-outline-variant'
         }`
       : theme.navStyle === 'minimal-rail'
@@ -197,20 +202,22 @@ export function HomeScreen({
             ? 'atom-nav-dock flex items-center justify-around rounded-full bg-[#1E2D24] px-3 py-2'
             : 'atom-nav-dock flex items-center justify-around rounded-full px-3 py-2';
 
-  const showTelemetryBar = theme.id === 'cyberpunk';
+  const showTelemetryBar = false;
 
   const brandLabel =
     theme.id === 'nothing'
       ? 'ATOM // OS'
-      : theme.id === 'synth'
-        ? 'ATOM-01'
-        : theme.id === 'botanical'
-          ? 'Atom'
-          : theme.id === 'terminal'
-            ? '[ATOM_OS]'
-            : isEditorial
-              ? 'Atom'
-              : 'ATOM';
+      : theme.id === 'cyberpunk'
+        ? 'ATOM // 2077'
+        : theme.id === 'synth'
+          ? 'ATOM-01'
+          : theme.id === 'botanical'
+            ? 'Atom'
+            : theme.id === 'terminal'
+              ? '[ATOM_OS]'
+              : isEditorial
+                ? 'Atom'
+                : 'ATOM';
 
   return (
     <div
@@ -229,6 +236,7 @@ export function HomeScreen({
         >
           <div className="flex items-center gap-gutter-sm">
             {isCockpit && <span className="h-6 w-1.5 shrink-0 bg-[#F59E0B]" />}
+            {isCyberpunk && <span className="h-5 w-2 shrink-0 bg-[#FF1E56]" />}
             {isNiagara ? (
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#86EFAC]/40 bg-[#86EFAC]/15 text-[#86EFAC]">
                 <span className="material-symbols-outlined flex items-center justify-center text-[16px]" aria-hidden="true">
@@ -267,7 +275,7 @@ export function HomeScreen({
                   eco
                 </span>
               </span>
-            ) : theme.id === 'eink' || theme.id === 'terminal' || isEditorial || isCockpit ? null : (
+            ) : isCyberpunk ? null : theme.id === 'eink' || theme.id === 'terminal' || isEditorial || isCockpit ? null : (
               <img
                 src="/atom.svg"
                 alt="ATOM logo"
@@ -280,7 +288,9 @@ export function HomeScreen({
                   ? 'flex flex-col'
                   : isUtility
                     ? 'flex flex-col'
-                    : isEditorial
+                    : isCyberpunk
+                      ? 'flex items-center gap-gutter-sm'
+                      : isEditorial
                       ? 'flex items-center gap-gutter-sm'
                       : 'flex items-center gap-gutter-xs'
               }
@@ -289,17 +299,19 @@ export function HomeScreen({
                 className={
                   isCockpit
                     ? 'block font-headline text-title-sm uppercase leading-none tracking-widest text-white'
-                    : isNothing
-                      ? 'font-headline text-headline-md uppercase tracking-wider text-[#F4F4F0]'
-                      : theme.id === 'terminal'
-                        ? 'font-mono text-body-md font-bold text-[#34D399]'
-                        : isEditorial
-                          ? 'font-headline text-headline-lg text-[#EFE7DE]'
-                          : theme.id === 'synth'
-                            ? 'font-mono text-title-sm font-bold tracking-wider text-[#1C1C1A]'
-                            : isBotanical
-                              ? 'font-headline text-headline-lg font-bold text-[#1E2D24]'
-                              : 'font-headline text-headline-md tracking-tight text-dark-on-surface'
+                    : isCyberpunk
+                      ? 'font-headline text-headline-md font-bold tracking-widest text-white'
+                      : isNothing
+                        ? 'font-headline text-headline-md uppercase tracking-wider text-[#F4F4F0]'
+                        : theme.id === 'terminal'
+                          ? 'font-mono text-body-md font-bold text-[#34D399]'
+                          : isEditorial
+                            ? 'font-headline text-headline-lg text-[#EFE7DE]'
+                            : theme.id === 'synth'
+                              ? 'font-mono text-title-sm font-bold tracking-wider text-[#1C1C1A]'
+                              : isBotanical
+                                ? 'font-headline text-headline-lg font-bold text-[#1E2D24]'
+                                : 'font-headline text-headline-md tracking-tight text-dark-on-surface'
                 }
               >
                 {isUtility
@@ -314,6 +326,8 @@ export function HomeScreen({
                 <span className="font-mono text-[10px] text-[#F59E0B]">
                   SYS // {status.label} · SYNC OK
                 </span>
+              ) : isCyberpunk ? (
+                <span className="font-mono text-[11px] text-[#FFAC41]">[{status.label}]</span>
               ) : isNiagara ? (
                 <span className="font-mono text-mono-xs uppercase text-[#86EFAC]">
                   · {status.label}
@@ -398,7 +412,9 @@ export function HomeScreen({
                   onClick={onOpenConfig}
                   aria-label="Open Configuration"
                   className={`relative inline-flex h-9 w-9 items-center justify-center transition-colors ${
-                    isCockpit
+                    isCyberpunk
+                      ? 'border border-[#FF1E56]/40 bg-[#24101E] text-[#FFAC41] hover:text-[#FFAC41]'
+                      : isCockpit
                       ? 'border border-[#232A27] bg-[#161D1A] text-[#9CA3AF] hover:text-white'
                       : `rounded-full hover:text-dark-on-surface ${
                           isNothing
@@ -415,7 +431,9 @@ export function HomeScreen({
                         }`
                   } ${
                     hasApiKey
-                      ? isCockpit
+                      ? isCyberpunk
+                        ? 'text-[#FFAC41]'
+                        : isCockpit
                         ? 'text-[#9CA3AF]'
                         : isNothing
                           ? 'text-[#F4F4F0]'
@@ -431,13 +449,15 @@ export function HomeScreen({
                 >
                   <span
                     className={`material-symbols-outlined ${
-                      isEditorial
-                        ? 'text-[16px]'
-                        : isCockpit
-                          ? 'text-[18px]'
-                          : isBotanical
-                            ? 'text-title-sm'
-                            : 'text-[19px]'
+                      isCyberpunk
+                        ? 'text-title-sm'
+                        : isEditorial
+                          ? 'text-[16px]'
+                          : isCockpit
+                            ? 'text-[18px]'
+                            : isBotanical
+                              ? 'text-title-sm'
+                              : 'text-[19px]'
                     }`}
                     aria-hidden="true"
                   >
@@ -453,7 +473,9 @@ export function HomeScreen({
                     onClick={onOpenVoice}
                     aria-label="Open Voice Mode"
                     className={
-                      isCockpit
+                      isCyberpunk
+                        ? 'inline-flex h-9 w-9 items-center justify-center bg-[#FF1E56] text-white transition-colors hover:text-white'
+                        : isCockpit
                         ? 'inline-flex h-9 w-9 items-center justify-center border border-[#F59E0B]/60 bg-[#F59E0B]/20 text-[#F59E0B] transition-colors hover:bg-[#F59E0B]/30'
                         : isNothing
                           ? 'inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.30] bg-[#18181B] text-[#F4F4F0] transition-colors hover:text-dark-on-surface'
@@ -468,13 +490,15 @@ export function HomeScreen({
                   >
                     <span
                       className={`material-symbols-outlined ${
-                        isEditorial
-                          ? 'text-[16px]'
-                          : isCockpit
-                            ? 'text-[18px]'
-                            : isBotanical
-                              ? 'text-title-sm'
-                              : 'text-[19px]'
+                        isCyberpunk
+                          ? 'text-title-sm'
+                          : isEditorial
+                            ? 'text-[16px]'
+                            : isCockpit
+                              ? 'text-[18px]'
+                              : isBotanical
+                                ? 'text-title-sm'
+                                : 'text-[19px]'
                       }`}
                       aria-hidden="true"
                     >
@@ -494,9 +518,11 @@ export function HomeScreen({
         className={`flex min-h-0 flex-1 flex-col ${
           isUtility
             ? 'px-0 pt-0'
-            : isCockpit
+            : isCyberpunk
               ? 'px-gutter-md pt-gutter-md'
-              : isNothing
+              : isCockpit
+                ? 'px-gutter-md pt-gutter-md'
+                : isNothing
                 ? 'px-gutter-md pt-1'
                 : theme.id === 'synth'
                   ? 'px-gutter-md pt-1'
@@ -743,6 +769,7 @@ export function HomeScreen({
             }
 
             if (theme.navItemStyle === 'block-fill') {
+              const isCyber = theme.id === 'cyberpunk';
               return (
                 <button
                   key={item.id}
@@ -750,16 +777,24 @@ export function HomeScreen({
                   aria-label={item.label}
                   aria-expanded={isActive}
                   onClick={() => setActiveCard(item.id)}
-                  className={`flex flex-col items-center justify-center gap-0.5 py-2.5 transition-colors ${
-                    isActive
-                      ? 'bg-dark-primary text-dark-on-primary'
-                      : 'text-dark-on-surface-variant hover:text-dark-on-surface'
+                  className={`flex flex-col items-center justify-center transition-colors ${
+                    isCyber
+                      ? `py-1.5 ${
+                          isActive
+                            ? 'bg-[#FF1E56]/20 text-[#FFAC41]'
+                            : 'text-[#9D6B82] hover:text-[#FFAC41]'
+                        }`
+                      : `gap-0.5 py-2.5 ${
+                          isActive
+                            ? 'bg-dark-primary text-dark-on-primary'
+                            : 'text-dark-on-surface-variant hover:text-dark-on-surface'
+                        }`
                   }`}
                 >
                   <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
-                    {item.icon}
+                    {isCyber && item.id === 'chat' ? 'chat_bubble_outline' : item.icon}
                   </span>
-                  {theme.showNavLabels && (
+                  {!isCyber && theme.showNavLabels && (
                     <span className="font-mono text-[10px] uppercase tracking-wider">
                       {item.shortLabel}
                     </span>

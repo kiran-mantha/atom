@@ -20,6 +20,14 @@ function formatStamp(iso: string): string {
   return date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
 }
 
+function formatStamp12(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return date
+    .toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })
+    .toUpperCase();
+}
+
 interface LogsCardViewProps {
   logs: Note[];
   onAdd: (text: string, dateYmd?: string) => void;
@@ -85,6 +93,8 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'synth';
   const isBotanical =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'botanical';
+  const isCyberpunk =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'cyberpunk';
 
   const shiftMonth = (delta: number) => {
     setCalMonth(({ year, month }) => {
@@ -114,7 +124,7 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
     <CardShell
       icon="history"
       tone="secondary"
-      title={isCockpit ? 'Flight Logs' : 'Logs'}
+      title={isCockpit ? 'Flight Logs' : isCyberpunk ? 'Event Logs' : 'Logs'}
       subtitle={
         isTerminal
           ? `${visibleLogs.length}_${selectedDate === todayIso ? 'TODAY' : selectedDate === yesterdayIso ? 'YESTERDAY' : selectedDate}`
@@ -131,7 +141,11 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
         ) : undefined
       }
       headerRight={
-        isSpatial ? (
+        isCyberpunk ? (
+          <span className="shrink-0 border border-[#FF1E56]/50 bg-[#FF1E56]/20 px-2 py-0.5 font-mono text-[11px] text-[#FF1E56]">
+            {String(visibleLogs.length).padStart(2, '0')} TODAY
+          </span>
+        ) : isSpatial ? (
           <button
             type="button"
             onClick={openCalendar}
@@ -165,11 +179,13 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
     >
       {/* Date selector pills + customized calendar toggle */}
       <div
-        className={`flex items-center justify-between ${isCockpit || isSynth ? 'gap-2' : 'gap-gutter-xs'} ${
+        className={`flex items-center justify-between ${isCockpit || isSynth || isCyberpunk ? 'gap-2' : 'gap-gutter-xs'} ${
+          isCyberpunk ? 'font-mono text-[11px]' : ''
+        } ${
           isUtility ? '-mx-gutter-md -mt-gutter-md border-b border-[#2B3129] bg-[#141713] px-gutter-md py-2.5' : ''
         }`}
       >
-        <div className={`flex items-center ${isCockpit || isSynth ? 'gap-2' : 'gap-gutter-xs'}`}>
+        <div className={`flex items-center ${isCockpit || isSynth || isCyberpunk ? 'gap-2' : 'gap-gutter-xs'}`}>
           {[
             { label: 'Today', ymd: todayIso },
             { label: 'Yesterday', ymd: yesterdayIso }
@@ -195,6 +211,12 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                         active
                           ? 'te-key-orange bg-[#FF5500] font-bold text-white'
                           : 'te-key border border-[#C5C1B8] bg-[#F5F4F0] text-[#4A4A45]'
+                      }`
+                    : isCyberpunk
+                    ? `px-2.5 py-1 font-mono text-[11px] uppercase transition-colors ${
+                        active
+                          ? 'bg-[#FF1E56] text-white'
+                          : 'border border-[#FF1E56]/40 text-[#FFAC41] hover:border-[#FF1E56]'
                       }`
                     : isCockpit
                     ? `px-2.5 py-1 font-mono text-[10px] uppercase transition-colors ${
@@ -262,6 +284,8 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                 ? 'ml-auto font-mono text-[11px] text-[#6B8F71] transition-colors hover:text-[#2F4F3E]'
                 : isSynth
                 ? 'ml-auto font-mono text-[11px] text-[#52524D] transition-colors hover:text-[#1C1C1A]'
+                : isCyberpunk
+                ? 'ml-auto font-mono text-[11px] text-[#FFAC41] transition-colors hover:text-white'
                 : isCockpit
                 ? 'ml-auto font-mono text-[10px] text-[#10B981] transition-colors hover:text-[#34D399]'
                 : isTerminal
@@ -281,7 +305,7 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                       }`
             }
           >
-            {!isTerminal && !isEditorial && !isCockpit && !isSynth && !isBotanical && (
+            {!isTerminal && !isEditorial && !isCockpit && !isSynth && !isBotanical && !isCyberpunk && (
               <span
                 className={`material-symbols-outlined text-[15px] ${isUtility ? 'text-[#84CC16]' : ''}`}
                 aria-hidden="true"
@@ -361,7 +385,7 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
 
       {/* Direct log input (defaults to Today) */}
       <form
-        className={`flex items-center ${isCockpit ? 'gap-gutter-xs' : 'gap-gutter-sm'} ${
+        className={`flex items-center ${isCockpit || isCyberpunk ? 'gap-gutter-xs' : 'gap-gutter-sm'} ${
           isTerminal
             ? 'border border-[#10B981]/35 bg-[#030604] px-2.5 py-1.5'
             : isUtility
@@ -387,6 +411,8 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
           placeholder={
             isBotanical
               ? 'Add a mindful log...'
+              : isCyberpunk
+              ? 'APPEND_LOG...'
               : isSynth
               ? 'REC LOG ENTRY...'
               : isCockpit
@@ -399,6 +425,8 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
           className={
             isBotanical
               ? 'flex-1 rounded-full border border-[#D4DDD0] bg-[#F3F4EE] px-4 py-2.5 font-body text-body-sm text-[#1E2D24] placeholder:text-[#7D9183] focus:border-[#2F4F3E] focus:outline-none'
+              : isCyberpunk
+              ? 'flex-1 border border-[#FF1E56]/40 bg-[#09060A] px-3 py-2 font-mono text-body-sm text-white placeholder:text-[#7F3D57] focus:border-[#FFAC41] focus:outline-none'
               : isSynth
               ? 'flex-1 rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] px-3 py-2.5 font-mono text-body-sm text-[#1C1C1A] placeholder:text-[#787670] focus:border-[#FF5500] focus:outline-none'
               : isCockpit
@@ -419,6 +447,8 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
           className={
             isBotanical
               ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#C97A5B] text-white transition-colors hover:bg-[#B86A4C] disabled:opacity-40'
+              : isCyberpunk
+              ? 'flex h-10 w-10 shrink-0 items-center justify-center bg-[#FFAC41] text-[#09060A] transition-colors hover:bg-[#FFC46B] disabled:opacity-40'
               : isSynth
               ? 'te-key-orange flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FF5500] text-white transition-colors hover:bg-[#E64D00] disabled:opacity-40'
               : isCockpit
@@ -456,6 +486,8 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
             className={
               isSynth
                 ? 'py-gutter-lg text-center font-mono text-[11px] uppercase text-[#787670]'
+                : isCyberpunk
+                ? 'py-gutter-lg text-center font-mono text-[11px] uppercase text-[#9D6B82]'
                 : 'py-gutter-lg text-center font-body text-body-sm text-dark-on-surface-variant'
             }
           >
@@ -472,6 +504,10 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                 ? 'rounded-[16px] bg-[#F3F4EE] p-3.5'
                 : isSynth
                 ? 'te-key rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] p-3'
+                : isCyberpunk
+                ? `border-l-4 bg-[#1A0D18] p-3 ${
+                    idx % 2 === 0 ? 'border-[#FF1E56]' : 'border-[#FFAC41]'
+                  }`
                 : isCockpit
                 ? `border-l-2 bg-[#161D1A] p-3 ${
                     idx % 2 === 0 ? 'border-[#F59E0B]' : 'border-[#10B981]'
@@ -485,7 +521,7 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                       : 'smoked-glass-subcard rounded-sm p-gutter-md'
             }`}
           >
-            {!isTerminal && !isCockpit && !isSynth && (
+            {!isTerminal && !isCockpit && !isSynth && !isCyberpunk && (
               <span
                 className={`material-symbols-outlined mt-0.5 ${
                   isBotanical ? 'text-[18px]' : 'text-title-sm'
@@ -512,6 +548,8 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                     ? 'font-body text-body-md text-[#1E2D24]'
                     : isSynth
                     ? 'font-body text-body-md font-medium text-[#1C1C1A]'
+                    : isCyberpunk
+                    ? 'font-headline text-body-md font-semibold text-white'
                     : isCockpit
                     ? 'font-body text-body-sm text-[#E5E7EB]'
                     : isTerminal
@@ -531,6 +569,8 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                     ? `font-mono text-[10px] font-bold uppercase ${
                         idx % 2 === 0 ? 'text-[#FF5500]' : 'text-[#1C1C1A]'
                       }`
+                    : isCyberpunk
+                    ? `font-mono text-[11px] ${idx % 2 === 0 ? 'text-[#FFAC41]' : 'text-[#FF1E56]'}`
                     : isCockpit
                     ? `font-mono text-[10px] ${
                         idx % 2 === 0 ? 'text-[#F59E0B]' : 'text-[#10B981]'
@@ -548,6 +588,8 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
               >
                 {isSynth
                   ? `${formatStamp(entry.createdAt)} • CH-02`
+                  : isCyberpunk
+                  ? `${formatStamp12(entry.createdAt)} // LOG_OK`
                   : isCockpit
                   ? `${formatStamp(entry.createdAt)} // NOMINAL`
                   : isTerminal
@@ -565,6 +607,8 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                     ? 'mt-0.5 text-[#7D9183] hover:text-[#B91C1C]'
                     : isSynth
                     ? 'mt-0.5 text-[#8C8980] hover:text-[#DC2626]'
+                    : isCyberpunk
+                    ? 'mt-0.5 text-[#9D6B82] hover:text-[#FF1E56]'
                     : 'mt-0.5 text-dark-on-surface-variant hover:text-dark-error'
                 }
               >

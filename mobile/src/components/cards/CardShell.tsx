@@ -31,6 +31,8 @@ interface CardShellProps {
   minimalCockpitSubtitleClassName?: string;
   minimalBotanical?: boolean;
   minimalBotanicalSubtitle?: boolean;
+  minimalCyberpunkSubtitle?: boolean;
+  minimalCyberpunkSubtitleClassName?: string;
   synthBadge?: ReactNode;
   onClose: () => void;
   children: ReactNode;
@@ -45,7 +47,7 @@ const SYNTH_HEADERS: Record<string, { channel: string; title: string }> = {
   'Atom Chat': { channel: 'CH-05 // GEMINI-3.5-FLASH', title: 'ATOM_CHAT' }
 };
 
-export function CardShell({ icon, tone = 'primary', title, subtitle, headerRight, minimalEditorial = false, minimalEditorialSubtitle = false, minimalCockpit = false, minimalCockpitSubtitle = false, minimalCockpitSubtitleClassName = 'text-[#6B7280]', minimalBotanical = false, minimalBotanicalSubtitle = false, synthBadge, onClose, children }: CardShellProps) {
+export function CardShell({ icon, tone = 'primary', title, subtitle, headerRight, minimalEditorial = false, minimalEditorialSubtitle = false, minimalCockpit = false, minimalCockpitSubtitle = false, minimalCockpitSubtitleClassName = 'text-[#6B7280]', minimalBotanical = false, minimalBotanicalSubtitle = false, minimalCyberpunkSubtitle = false, minimalCyberpunkSubtitleClassName = 'text-[#9D6B82]', synthBadge, onClose, children }: CardShellProps) {
   const styles = TONE_STYLES[tone];
   const themeId =
     typeof document !== 'undefined' ? document.documentElement.dataset.theme : undefined;
@@ -97,6 +99,35 @@ export function CardShell({ icon, tone = 'primary', title, subtitle, headerRight
           <h2 className="font-headline text-display-lg-mobile font-bold text-[#1E2D24]">{title}</h2>
           <span className="font-mono text-mono-xs text-[#6B8F71]">{subtitle.toLowerCase()}</span>
         </div>
+        {children}
+      </section>
+    );
+  }
+
+  if (theme.id === 'cyberpunk') {
+    return (
+      <section className="cyber-chamfer card-expand-anim flex min-h-0 flex-1 flex-col gap-gutter-md border border-[#FF1E56]/40 bg-[#120911] p-gutter-md">
+        <header className="flex items-center justify-between gap-gutter-sm border-b border-[#FF1E56]/30 pb-2">
+          {minimalCyberpunkSubtitle ? (
+            <div>
+              <h2 className="font-headline text-headline-lg font-bold uppercase tracking-wider text-[#FFAC41]">
+                {title}
+              </h2>
+              <span className={`font-mono text-[11px] ${minimalCyberpunkSubtitleClassName}`}>
+                {subtitle}
+              </span>
+            </div>
+          ) : (
+            <h2 className="font-headline text-headline-lg font-bold uppercase tracking-wider text-[#FFAC41]">
+              {title}
+            </h2>
+          )}
+          {headerRight ?? (
+            <span className="shrink-0 border border-[#FF1E56]/50 bg-[#FF1E56]/20 px-2 py-0.5 font-mono text-[11px] text-[#FF1E56]">
+              {subtitle.toUpperCase()}
+            </span>
+          )}
+        </header>
         {children}
       </section>
     );

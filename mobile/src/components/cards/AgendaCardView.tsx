@@ -109,6 +109,8 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'synth';
   const isBotanical =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'botanical';
+  const isCyberpunk =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'cyberpunk';
   const monthBadge = (sorted[0] ? new Date(sorted[0].startIso) : new Date())
     .toLocaleString(undefined, { month: 'short' })
     .toUpperCase();
@@ -140,7 +142,11 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
         ) : undefined
       }
       headerRight={
-        isSpatial ? (
+        isCyberpunk ? (
+          <span className="shrink-0 border border-[#FF1E56]/50 bg-[#FF1E56]/20 px-2 py-0.5 font-mono text-[11px] text-[#FF1E56]">
+            {String(upcoming.length).padStart(2, '0')} UPCOMING
+          </span>
+        ) : isSpatial ? (
           <span className="rounded-full border border-[#C084FC]/40 bg-[#C084FC]/20 px-2.5 py-1 font-mono text-label-sm uppercase text-[#E9D5FF]">
             {monthBadge}
           </span>
@@ -159,7 +165,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
       {open ? (
         <form
           className={
-            isSynth
+            isCyberpunk
+              ? 'flex flex-col gap-gutter-sm border border-[#FF1E56]/40 bg-[#1A0D18] p-gutter-md'
+              : isSynth
               ? 'te-key flex flex-col gap-gutter-sm rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] p-gutter-md'
               : isNothing
               ? 'flex flex-col gap-3 rounded-xl border border-dashed border-white/[0.15] bg-[#161618] p-3.5'
@@ -175,7 +183,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
           <label className="flex flex-col gap-gutter-xs">
             <span
               className={
-                isSynth
+                isCyberpunk
+                  ? 'font-mono text-[10px] uppercase text-[#9D6B82]'
+                  : isSynth
                   ? 'font-mono text-[10px] font-bold uppercase text-[#52524D]'
                   : isNothing
                   ? 'font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]'
@@ -190,10 +200,20 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
               type="text"
               value={title}
               onChange={(event) => setTitle(event.target.value)}
-              placeholder={isSynth ? 'ENTER TITLE...' : isCockpit ? 'ENTER DESIGNATION...' : 'Enter a title'}
+              placeholder={
+                isCyberpunk
+                  ? 'ENTER TITLE...'
+                  : isSynth
+                  ? 'ENTER TITLE...'
+                  : isCockpit
+                  ? 'ENTER DESIGNATION...'
+                  : 'Enter a title'
+              }
               maxLength={120}
               className={
-                isSynth
+                isCyberpunk
+                  ? 'border border-[#FF1E56]/40 bg-[#09060A] px-3 py-2 font-mono text-body-sm text-white placeholder:text-[#7F3D57] focus:border-[#FFAC41] focus:outline-none'
+                  : isSynth
                   ? 'rounded-sm border border-[#C5C1B8] bg-white px-3 py-2.5 font-mono text-body-sm text-[#1C1C1A] placeholder:text-[#787670] focus:border-[#FF5500] focus:outline-none'
                   : isNothing
                   ? 'rounded-xl border border-white/[0.15] bg-[#0D0D0F] px-3.5 py-2.5 font-body text-body-sm text-[#F4F4F0] placeholder:text-[#71717A] focus:border-[#D71921] focus:outline-none'
@@ -207,7 +227,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
             <label className="flex flex-1 flex-col gap-gutter-xs">
               <span
                 className={
-                  isSynth
+                  isCyberpunk
+                    ? 'font-mono text-[10px] uppercase text-[#9D6B82]'
+                    : isSynth
                     ? 'font-mono text-[10px] font-bold uppercase text-[#52524D]'
                     : isNothing
                     ? 'font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]'
@@ -223,7 +245,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                 value={start}
                 onChange={(event) => setStart(event.target.value)}
                 className={
-                  isSynth
+                  isCyberpunk
+                    ? 'border border-[#FF1E56]/40 bg-[#09060A] px-2.5 py-2 font-mono text-body-sm text-white focus:border-[#FFAC41] focus:outline-none'
+                    : isSynth
                     ? 'rounded-sm border border-[#C5C1B8] bg-white px-2.5 py-2 font-mono text-body-sm text-[#1C1C1A] focus:border-[#FF5500] focus:outline-none'
                     : isNothing
                     ? 'rounded-xl border border-white/[0.15] bg-[#0D0D0F] px-3 py-2.5 font-body text-body-sm text-[#F4F4F0] focus:border-[#D71921] focus:outline-none'
@@ -236,7 +260,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
             <label className="flex w-[92px] flex-col gap-gutter-xs">
               <span
                 className={
-                  isSynth
+                  isCyberpunk
+                    ? 'font-mono text-[10px] uppercase text-[#9D6B82]'
+                    : isSynth
                     ? 'font-mono text-[10px] font-bold uppercase text-[#52524D]'
                     : isNothing
                     ? 'font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]'
@@ -255,7 +281,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                 value={duration}
                 onChange={(event) => setDuration(Number(event.target.value))}
                 className={
-                  isSynth
+                  isCyberpunk
+                    ? 'border border-[#FF1E56]/40 bg-[#09060A] px-2.5 py-2 font-mono text-body-sm text-white focus:border-[#FFAC41] focus:outline-none'
+                    : isSynth
                     ? 'rounded-sm border border-[#C5C1B8] bg-white px-2.5 py-2 font-mono text-body-sm text-[#1C1C1A] focus:border-[#FF5500] focus:outline-none'
                     : isNothing
                     ? 'rounded-xl border border-white/[0.15] bg-[#0D0D0F] px-3 py-2.5 font-body text-body-sm text-[#F4F4F0] focus:border-[#D71921] focus:outline-none'
@@ -271,7 +299,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
               type="button"
               onClick={() => setOpen(false)}
               className={
-                isSynth
+                isCyberpunk
+                  ? 'flex-1 border border-[#FF1E56]/40 bg-[#09060A] py-2 font-mono text-[10px] uppercase text-[#FFAC41]'
+                  : isSynth
                   ? 'flex-1 rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] py-2 font-mono text-[10px] uppercase text-[#4A4A45]'
                   : isNothing
                   ? 'flex-1 rounded-xl border border-white/[0.15] py-2.5 font-mono text-[11px] uppercase text-[#A1A1AA] transition-colors hover:text-[#F4F4F0]'
@@ -286,7 +316,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
               type="submit"
               disabled={!title.trim()}
               className={
-                isSynth
+                isCyberpunk
+                  ? 'flex-1 bg-[#FFAC41] py-2 font-mono text-[10px] font-bold uppercase text-[#09060A] transition-colors disabled:opacity-40'
+                  : isSynth
                   ? 'te-key-orange flex-1 rounded-sm bg-[#FF5500] py-2 font-mono text-[10px] font-bold uppercase text-white transition-colors disabled:opacity-40'
                   : isNothing
                   ? 'flex-1 rounded-xl bg-[#F4F4F0] py-2.5 font-mono text-[11px] uppercase font-bold text-[#0D0D0F] transition-colors disabled:opacity-40'
@@ -299,6 +331,17 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
             </button>
           </div>
         </form>
+      ) : isCyberpunk ? (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="flex w-full items-center justify-center gap-2 border border-dashed border-[#FFAC41]/60 bg-[#09060A] py-2.5 font-mono text-[11px] text-[#FFAC41] transition-colors hover:border-[#FFAC41]"
+        >
+          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+            add
+          </span>
+          <span>SCHEDULE_BLOCK</span>
+        </button>
       ) : isBotanical ? (
         <button
           type="button"
@@ -411,7 +454,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
         {sorted.length === 0 && (
           <p
             className={
-              isBotanical
+              isCyberpunk
+                ? 'py-gutter-lg text-center font-mono text-[11px] uppercase text-[#9D6B82]'
+                : isBotanical
                 ? 'py-gutter-lg text-center font-body text-body-sm text-[#6B8F71]'
                 : isSynth
                 ? 'py-gutter-lg text-center font-mono text-[11px] uppercase text-[#787670]'
@@ -432,6 +477,10 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
               className={`${
                 isBotanical
                   ? 'flex items-center gap-3 rounded-[16px] bg-[#F3F4EE] p-3.5'
+                  : isCyberpunk
+                  ? `flex items-center gap-3 border-l-4 bg-[#1A0D18] p-3 ${
+                      idx % 2 === 0 ? 'border-[#FF1E56]' : 'border-[#FFAC41]'
+                    }`
                   : isSynth
                   ? 'te-key flex items-center gap-3 rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] p-3'
                   : isCockpit
@@ -484,7 +533,11 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                 <>
                   <div
                     className={`flex shrink-0 flex-col ${
-                      isBotanical
+                      isCyberpunk
+                        ? `w-14 items-center border bg-[#09060A] py-1.5 ${
+                            idx % 2 === 0 ? 'border-[#FF1E56]/40' : 'border-[#FFAC41]/40'
+                          }`
+                        : isBotanical
                         ? 'w-14 items-center rounded-[16px] border border-[#DCE2D6] bg-[#FAFBF7] py-1.5'
                         : isSynth
                         ? 'w-14 items-center rounded-sm bg-[#1D1D1B] py-1.5 text-[#F4F3EE]'
@@ -507,7 +560,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                   >
                     <span
                       className={`font-mono uppercase ${
-                        isBotanical
+                        isCyberpunk
+                          ? 'text-[9px] text-[#9D6B82]'
+                          : isBotanical
                           ? 'text-[9px] text-[#6B8F71]'
                           : isSynth
                           ? 'text-[9px] text-[#9A9A92]'
@@ -526,7 +581,20 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                     >
                       {formatDay(event.startIso).split(',')[0]}
                     </span>
-                    {isBotanical ? (
+                    {isCyberpunk ? (
+                      <>
+                        <span
+                          className={`font-mono text-body-sm font-bold tabular-nums ${
+                            idx % 2 === 0 ? 'text-[#FFAC41]' : 'text-[#FF1E56]'
+                          }`}
+                        >
+                          {cockpit.clock}
+                        </span>
+                        <span className="font-mono text-[9px] uppercase text-[#9D6B82]">
+                          {cockpit.meridiem}
+                        </span>
+                      </>
+                    ) : isBotanical ? (
                       <>
                         <span className="font-mono text-body-sm font-semibold tabular-nums text-[#C97A5B]">
                           {cockpit.clock}
@@ -633,6 +701,8 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                       className={
                         isBotanical
                           ? 'font-body text-body-md text-[#1E2D24]'
+                          : isCyberpunk
+                          ? 'font-headline text-body-md font-semibold text-white'
                           : isSynth
                           ? 'font-body text-body-md font-medium text-[#1C1C1A]'
                           : isCockpit
@@ -650,6 +720,8 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                       className={`font-mono ${
                         isBotanical
                           ? 'text-mono-xs text-[#4E6B58]'
+                          : isCyberpunk
+                          ? `text-[11px] ${idx % 2 === 0 ? 'text-[#FF1E56]' : 'text-[#FFAC41]'}`
                           : isSynth
                           ? 'text-[10px] font-bold text-[#52524D]'
                           : isCockpit
@@ -667,6 +739,8 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                         ? `${formatEditorialDate(event.startIso)} · ${event.durationMinutes} MIN${
                             event.location ? ` · ${event.location}` : ''
                           }`
+                        : isCyberpunk
+                        ? `${formatEditorialDate(event.startIso)} // ${event.durationMinutes} MIN`
                         : isSynth
                         ? `${formatSynthDate(event.startIso)} • ${event.durationMinutes} MIN${
                             event.location ? ` • ${event.location}` : ''
@@ -692,6 +766,8 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                       className={
                         isBotanical
                           ? 'mt-0.5 text-[#7D9183] hover:text-[#B91C1C]'
+                          : isCyberpunk
+                          ? 'mt-0.5 text-[#9D6B82] hover:text-[#FF1E56]'
                           : isSynth
                           ? 'mt-0.5 text-[#8C8980] hover:text-[#DC2626]'
                           : isEditorial

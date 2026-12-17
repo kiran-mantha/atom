@@ -56,6 +56,7 @@ function Section({
   synthAlt = false,
   botanical = false,
   botanicalAlt = false,
+  cyberpunk = false,
   children
 }: {
   icon: string;
@@ -70,6 +71,7 @@ function Section({
   synthAlt?: boolean;
   botanical?: boolean;
   botanicalAlt?: boolean;
+  cyberpunk?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -113,7 +115,7 @@ function Section({
                 }`
               : synth
               ? `shrink-0 rounded-full ${synthAlt ? 'synth-icon-badge-2' : 'synth-icon-badge'}`
-              : cockpit || nothing || !squareBadge
+              : cockpit || nothing || (!squareBadge && !cyberpunk)
                 ? 'rounded-full'
                 : 'rounded-[2px]'
           } ${synth || botanical ? '' : tone}`}
@@ -138,6 +140,8 @@ function Section({
                 ? 'font-headline text-[15px] font-semibold leading-tight text-[#ECFDF5]'
                 : nothing
                   ? 'font-headline text-[15px] font-semibold leading-tight text-[#F4F4F0]'
+                  : cyberpunk
+                    ? 'font-mono text-[15px] font-bold uppercase tracking-wide text-[#FFAC41]'
                   : 'font-title text-title-sm text-dark-on-surface'
             }
           >
@@ -185,12 +189,17 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
   const isEink = settings.themeId === 'eink';
   const isBrutalist = settings.themeId === 'brutalist';
   const isSpatial = settings.themeId === 'spatial';
+  const isCyberpunk = settings.themeId === 'cyberpunk';
   const isEditorial = settings.themeId === 'editorial';
   const isCockpit = settings.themeId === 'cockpit';
   const isSynth = settings.themeId === 'synth';
   const isBotanical = settings.themeId === 'botanical';
   const sectionTone = (fallback: string, alt = false) =>
-    isCockpit
+    isCyberpunk
+      ? alt
+        ? 'border-[#FFAC41]/50 bg-[#160B14] text-[#FFAC41]'
+        : 'border-[#FF1E56]/50 bg-[#160B14] text-[#FF1E56]'
+      : isCockpit
       ? alt
         ? 'border-[#10B981]/[0.42] bg-[#10B981]/[0.16] text-[#10B981]'
         : 'border-[#F59E0B]/[0.42] bg-[#F59E0B]/[0.16] text-[#F59E0B]'
@@ -418,7 +427,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                     ? 'flex h-9 w-9 items-center justify-center border border-[#444D40] bg-[#2A3028] text-white'
                     : isEditorial
                       ? 'flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(229,169,60,0.20)] bg-[#191512] text-[#F5EFE6] transition-colors hover:border-[#E5A93C]'
-                      : 'tray-glass-idle flex h-9 w-9 items-center justify-center rounded-full text-dark-on-surface-variant hover:text-dark-on-surface'
+                      : isCyberpunk
+                        ? 'flex h-9 w-9 items-center justify-center rounded-none border border-[#FF1E56]/40 bg-[#160B14] text-[#FFAC41]'
+                        : 'tray-glass-idle flex h-9 w-9 items-center justify-center rounded-full text-dark-on-surface-variant hover:text-dark-on-surface'
               }
             >
               <span
@@ -448,7 +459,14 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                       : 'font-headline text-headline-md tracking-tight text-dark-on-surface'
                 }
               >
-                Configuration
+                {isCyberpunk ? (
+                  <span className="inline-flex items-center gap-2 font-mono text-[17px] font-bold uppercase tracking-wider text-white">
+                    <span className="h-4 w-1.5 bg-[#FF1E56]" aria-hidden="true" />
+                    CONFIG // 2077
+                  </span>
+                ) : (
+                  'Configuration'
+                )}
               </h1>
               {isUtility && (
                 <span className="block font-mono text-[10px] text-[#A3B19B]">
@@ -519,7 +537,13 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                     }`
             }
           >
-            {saved ? 'Saved' : dirty ? 'Save' : 'Local'}
+            {isCyberpunk
+              ? `[${saved ? 'SAVED' : dirty ? 'SAVE' : 'LOCAL'}]`
+              : saved
+                ? 'Saved'
+                : dirty
+                  ? 'Save'
+                  : 'Local'}
           </button>
         </div>
       </header>
@@ -539,6 +563,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           cockpit={isCockpit}
           synth={isSynth}
           botanical={isBotanical}
+          cyberpunk={isCyberpunk}
           icon="key"
           tone={sectionTone('border-dark-primary/40 bg-dark-primary-container/20 text-dark-primary')}
           title="Gemini API Key"
@@ -624,7 +649,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                 ? COCKPIT_BTN
                 : isNothing
                   ? NOTHING_BTN
-                  : 'glass-btn flex w-full items-center justify-center gap-gutter-sm rounded-sm py-2.5 font-label text-label-lg font-semibold text-dark-primary disabled:opacity-50'
+                  : isCyberpunk
+                    ? 'flex w-full items-center justify-center gap-gutter-sm rounded-none border border-[#FF1E56]/45 bg-[#160B14] py-2.5 font-mono text-label-sm font-bold uppercase tracking-wider text-white transition-colors hover:border-[#FF1E56] disabled:opacity-50'
+                    : 'glass-btn flex w-full items-center justify-center gap-gutter-sm rounded-sm py-2.5 font-label text-label-lg font-semibold text-dark-primary disabled:opacity-50'
             }
           >
             <span
@@ -645,7 +672,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                         ? '!text-[#DC2626]'
                         : isEditorial
                           ? 'text-[#E5A93C]'
-                          : ''
+                          : isCyberpunk
+                            ? '!text-[#FF1E56]'
+                            : ''
               }`}
               aria-hidden="true"
             >
@@ -685,6 +714,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           cockpit={isCockpit}
           synth={isSynth}
           botanical={isBotanical}
+          cyberpunk={isCyberpunk}
           botanicalAlt
           icon="memory"
           tone={sectionTone('border-dark-tertiary/40 bg-dark-tertiary/20 text-dark-tertiary', true)}
@@ -788,6 +818,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           cockpit={isCockpit}
           synth={isSynth}
           botanical={isBotanical}
+          cyberpunk={isCyberpunk}
           icon="graphic_eq"
           tone={sectionTone('border-dark-secondary/40 bg-dark-secondary/20 text-dark-secondary')}
           title="Voice & Persona"
@@ -857,6 +888,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           cockpit={isCockpit}
           synth={isSynth}
           botanical={isBotanical}
+          cyberpunk={isCyberpunk}
           botanicalAlt
           icon="eco"
           tone={sectionTone(
@@ -924,7 +956,11 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                               : 'block truncate font-mono text-mono-xs text-dark-on-surface-variant'
                 }
               >
-                {getTheme(settings.themeId).code} · {getTheme(settings.themeId).name}
+                {isCyberpunk ? (
+                  <span className="text-[#FFAC41]">13 // CYBERPUNK CRIMSON</span>
+                ) : (
+                  `${getTheme(settings.themeId).code} · ${getTheme(settings.themeId).name}`
+                )}
               </span>
             </div>
             <span
@@ -1077,6 +1113,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           cockpit={isCockpit}
           synth={isSynth}
           botanical={isBotanical}
+          cyberpunk={isCyberpunk}
           icon="system_update"
           tone={sectionTone('border-dark-secondary/40 bg-dark-secondary/20 text-dark-secondary')}
           title="App & Updates"
@@ -1274,7 +1311,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                 ? COCKPIT_BTN
                 : isNothing
                   ? NOTHING_BTN
-                  : 'glass-btn flex w-full items-center justify-center gap-gutter-sm rounded-sm py-2.5 font-label text-label-lg font-semibold text-dark-primary disabled:opacity-50'
+                  : isCyberpunk
+                    ? 'flex w-full items-center justify-center gap-gutter-sm rounded-none border border-[#FF1E56]/45 bg-[#160B14] py-2.5 font-mono text-label-sm font-bold uppercase tracking-wider text-white transition-colors hover:border-[#FF1E56] disabled:opacity-50'
+                    : 'glass-btn flex w-full items-center justify-center gap-gutter-sm rounded-sm py-2.5 font-label text-label-lg font-semibold text-dark-primary disabled:opacity-50'
             }
           >
             <span
@@ -1297,6 +1336,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           cockpit={isCockpit}
           synth={isSynth}
           botanical={isBotanical}
+          cyberpunk={isCyberpunk}
           botanicalAlt
           icon="cloud_upload"
           title="Data & Backup"
