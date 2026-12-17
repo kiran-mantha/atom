@@ -81,6 +81,8 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'editorial';
   const isCockpit =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'cockpit';
+  const isSynth =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'synth';
 
   const shiftMonth = (delta: number) => {
     setCalMonth(({ year, month }) => {
@@ -118,6 +120,13 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
       }
       minimalEditorial={isEditorial}
       minimalCockpit={isCockpit}
+      synthBadge={
+        isSynth ? (
+          <div className="shrink-0 rounded-sm border border-[#44443E] bg-[#2C2C28] px-3 py-1 font-mono text-headline-md text-[#FF5500]">
+            {String(visibleLogs.length).padStart(2, '0')}
+          </div>
+        ) : undefined
+      }
       headerRight={
         isSpatial ? (
           <button
@@ -153,11 +162,11 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
     >
       {/* Date selector pills + customized calendar toggle */}
       <div
-        className={`flex items-center justify-between ${isCockpit ? 'gap-2' : 'gap-gutter-xs'} ${
+        className={`flex items-center justify-between ${isCockpit || isSynth ? 'gap-2' : 'gap-gutter-xs'} ${
           isUtility ? '-mx-gutter-md -mt-gutter-md border-b border-[#2B3129] bg-[#141713] px-gutter-md py-2.5' : ''
         }`}
       >
-        <div className={`flex items-center ${isCockpit ? 'gap-2' : 'gap-gutter-xs'}`}>
+        <div className={`flex items-center ${isCockpit || isSynth ? 'gap-2' : 'gap-gutter-xs'}`}>
           {[
             { label: 'Today', ymd: todayIso },
             { label: 'Yesterday', ymd: yesterdayIso }
@@ -172,7 +181,13 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                   setCalendarOpen(false);
                 }}
                 className={
-                  isCockpit
+                  isSynth
+                    ? `rounded-sm px-3 py-1 font-mono text-[11px] uppercase transition-colors ${
+                        active
+                          ? 'te-key-orange bg-[#FF5500] font-bold text-white'
+                          : 'te-key border border-[#C5C1B8] bg-[#F5F4F0] text-[#4A4A45]'
+                      }`
+                    : isCockpit
                     ? `px-2.5 py-1 font-mono text-[10px] uppercase transition-colors ${
                         active
                           ? 'bg-[#F59E0B] font-bold text-[#0B0E0D]'
@@ -234,7 +249,9 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
             aria-label="Choose log date"
             aria-expanded={calendarOpen}
             className={
-              isCockpit
+              isSynth
+                ? 'ml-auto font-mono text-[11px] text-[#52524D] transition-colors hover:text-[#1C1C1A]'
+                : isCockpit
                 ? 'ml-auto font-mono text-[10px] text-[#10B981] transition-colors hover:text-[#34D399]'
                 : isTerminal
                 ? 'font-mono text-[11px] text-[#FBBF24]'
@@ -253,7 +270,7 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                       }`
             }
           >
-            {!isTerminal && !isEditorial && !isCockpit && (
+            {!isTerminal && !isEditorial && !isCockpit && !isSynth && (
               <span
                 className={`material-symbols-outlined text-[15px] ${isUtility ? 'text-[#84CC16]' : ''}`}
                 aria-hidden="true"
@@ -357,7 +374,9 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           placeholder={
-            isCockpit
+            isSynth
+              ? 'REC LOG ENTRY...'
+              : isCockpit
               ? 'LOG TELEMETRY...'
               : isTerminal
                 ? 'log --append ...'
@@ -365,7 +384,9 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
           }
           maxLength={300}
           className={
-            isCockpit
+            isSynth
+              ? 'flex-1 rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] px-3 py-2.5 font-mono text-body-sm text-[#1C1C1A] placeholder:text-[#787670] focus:border-[#FF5500] focus:outline-none'
+              : isCockpit
               ? 'flex-1 rounded-none border border-[#232A27] bg-[#0B0E0D] px-3 py-2 font-mono text-body-sm text-white placeholder:text-[#4B5563] focus:border-[#F59E0B] focus:outline-none'
               : isTerminal
                 ? 'flex-1 border-0 bg-transparent p-0 font-mono text-body-sm text-[#A7F3D0] placeholder:text-[#065F46] focus:outline-none'
@@ -381,7 +402,9 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
           aria-label="Add log entry"
           disabled={!draft.trim()}
           className={
-            isCockpit
+            isSynth
+              ? 'te-key-orange flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FF5500] text-white transition-colors hover:bg-[#E64D00] disabled:opacity-40'
+              : isCockpit
               ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-none bg-[#F59E0B] text-[#0B0E0D] transition-colors hover:bg-[#D98E0A] disabled:opacity-40'
               : isTerminal
                 ? 'shrink-0 font-mono text-[11px] font-bold text-[#34D399] disabled:opacity-40'
@@ -412,7 +435,13 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
         }`}
       >
         {visibleLogs.length === 0 && (
-          <p className="py-gutter-lg text-center font-body text-body-sm text-dark-on-surface-variant">
+          <p
+            className={
+              isSynth
+                ? 'py-gutter-lg text-center font-mono text-[11px] uppercase text-[#787670]'
+                : 'py-gutter-lg text-center font-body text-body-sm text-dark-on-surface-variant'
+            }
+          >
             No log entries for {selectedDate === todayIso ? 'today' : selectedDate}.
           </p>
         )}
@@ -422,7 +451,9 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
             className={`flex items-start ${
               isEditorial ? 'gap-3' : 'gap-gutter-sm'
             } ${
-              isCockpit
+              isSynth
+                ? 'te-key rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] p-3'
+                : isCockpit
                 ? `border-l-2 bg-[#161D1A] p-3 ${
                     idx % 2 === 0 ? 'border-[#F59E0B]' : 'border-[#10B981]'
                   }`
@@ -435,7 +466,7 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                       : 'smoked-glass-subcard rounded-sm p-gutter-md'
             }`}
           >
-            {!isTerminal && !isCockpit && (
+            {!isTerminal && !isCockpit && !isSynth && (
               <span
                 className={`material-symbols-outlined mt-0.5 text-title-sm ${
                   isUtility
@@ -454,7 +485,9 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
             <div className="min-w-0 flex-1">
               <p
                 className={
-                  isCockpit
+                  isSynth
+                    ? 'font-body text-body-md font-medium text-[#1C1C1A]'
+                    : isCockpit
                     ? 'font-body text-body-sm text-[#E5E7EB]'
                     : isTerminal
                       ? 'font-mono text-body-sm text-[#D1FAE5]'
@@ -467,7 +500,11 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
               </p>
               <span
                 className={
-                  isCockpit
+                  isSynth
+                    ? `font-mono text-[10px] font-bold uppercase ${
+                        idx % 2 === 0 ? 'text-[#FF5500]' : 'text-[#1C1C1A]'
+                      }`
+                    : isCockpit
                     ? `font-mono text-[10px] ${
                         idx % 2 === 0 ? 'text-[#F59E0B]' : 'text-[#10B981]'
                       }`
@@ -482,7 +519,9 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                         }`
                 }
               >
-                {isCockpit
+                {isSynth
+                  ? `${formatStamp(entry.createdAt)} • CH-02`
+                  : isCockpit
                   ? `${formatStamp(entry.createdAt)} // NOMINAL`
                   : isTerminal
                     ? `[${formatStamp(entry.createdAt)}] ${idx === 0 ? 'INFO' : 'OK'}`
@@ -494,7 +533,11 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                 type="button"
                 onClick={() => onDelete(entry.id)}
                 aria-label={`Delete ${entry.text}`}
-                className="mt-0.5 text-dark-on-surface-variant hover:text-dark-error"
+                className={
+                  isSynth
+                    ? 'mt-0.5 text-[#8C8980] hover:text-[#DC2626]'
+                    : 'mt-0.5 text-dark-on-surface-variant hover:text-dark-error'
+                }
               >
                 <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
                   delete

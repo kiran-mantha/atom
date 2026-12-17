@@ -48,7 +48,10 @@ export function ChatCardView({
   const scrollRef = useRef<HTMLDivElement>(null);
   const isCockpit =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'cockpit';
-  const effectiveSessionId = activeSessionId ?? (isCockpit ? cockpitSessionId : null);
+  const isSynth =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'synth';
+  const effectiveSessionId =
+    activeSessionId ?? (isCockpit || isSynth ? cockpitSessionId : null);
   const activeSession = sessions.find((s) => s.id === effectiveSessionId);
   const messages = activeSession?.messages ?? [];
 
@@ -119,7 +122,18 @@ export function ChatCardView({
         minimalCockpitSubtitle={isCockpit}
         minimalCockpitSubtitleClassName={isCockpit ? 'text-[#10B981]' : undefined}
         headerRight={
-          isCockpit && hasApiKey ? (
+          isSynth && hasApiKey ? (
+            <button
+              type="button"
+              onClick={startCockpitChat}
+              className="inline-flex shrink-0 items-center gap-1 rounded-sm bg-[#FF5500] px-3 py-1.5 font-mono text-[11px] font-bold text-white transition-colors hover:bg-[#E64D00]"
+            >
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                add
+              </span>
+              <span>NEW</span>
+            </button>
+          ) : isCockpit && hasApiKey ? (
             <button
               type="button"
               onClick={startCockpitChat}
@@ -157,8 +171,20 @@ export function ChatCardView({
         onClose={onClose}
       >
         {!hasApiKey ? (
-          <div className="smoked-glass-subcard flex flex-col gap-gutter-sm rounded-sm p-gutter-md">
-            <p className="font-body text-body-sm text-dark-on-surface">
+          <div
+            className={
+              isSynth
+                ? 'te-key flex flex-col gap-gutter-sm rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] p-gutter-md'
+                : 'smoked-glass-subcard flex flex-col gap-gutter-sm rounded-sm p-gutter-md'
+            }
+          >
+            <p
+              className={
+                isSynth
+                  ? 'font-body text-body-sm text-[#1C1C1A]'
+                  : 'font-body text-body-sm text-dark-on-surface'
+              }
+            >
               Add your Gemini API key to talk to ATOM. The key and the whole conversation stay on this
               phone — nothing is sent to an ATOM server.
             </p>
@@ -166,7 +192,9 @@ export function ChatCardView({
               type="button"
               onClick={onOpenConfig}
               className={
-                isNothing
+                isSynth
+                  ? 'te-key-orange rounded-sm bg-[#FF5500] px-4 py-2 font-mono text-[11px] font-bold uppercase text-white'
+                  : isNothing
                   ? 'rounded-xl border border-[#D71921]/40 bg-[#2A1214] px-4 py-2 font-mono text-label-sm font-bold text-[#D71921] uppercase transition-colors hover:bg-[#D71921]/20'
                   : 'glass-btn rounded-sm px-gutter-md py-2.5 font-label text-label-lg font-semibold text-dark-primary'
               }
@@ -176,7 +204,7 @@ export function ChatCardView({
           </div>
         ) : (
           <>
-            {!isSpatial && !isEditorial && !isCockpit && (
+            {!isSpatial && !isEditorial && !isCockpit && !isSynth && (
               <div
                 className={
                   isTerminal
@@ -231,7 +259,18 @@ export function ChatCardView({
               }`}
             >
               {sessions.length === 0 &&
-                (isCockpit ? (
+                (isSynth ? (
+                  <div className="flex flex-1 min-h-[210px] flex-col items-center justify-center gap-3 rounded-md border border-[#C5C1B8] bg-[#F5F4F0] px-4 text-center">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#C5C1B8] bg-[#DCD9D2] text-[#1C1C1A]">
+                      <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                        chat_bubble_outline
+                      </span>
+                    </div>
+                    <p className="max-w-[240px] font-mono text-body-sm text-[#52524D]">
+                      No chats yet. Tap NEW to start a conversation.
+                    </p>
+                  </div>
+                ) : isCockpit ? (
                   <div className="flex flex-1 min-h-[210px] flex-col items-center justify-center gap-3 rounded-none border border-dashed border-[#232A27] bg-[#0B0E0D] px-4 text-center">
                     <span
                       className="material-symbols-outlined text-title-md text-[#F59E0B]"
@@ -303,13 +342,15 @@ export function ChatCardView({
                     No chats yet. Tap "New chat" to start a conversation.
                   </p>
                 ))}
-              {sessions.map((session) => (
+              {sessions.map((session, idx) => (
                 <button
                   key={session.id}
                   type="button"
                   onClick={() => onSwitchChat(session.id)}
                   className={
-                    isCockpit
+                    isSynth
+                      ? 'te-key flex items-center justify-between gap-3 rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] p-3 text-left transition-colors hover:border-[#FF5500]'
+                      : isCockpit
                       ? 'flex items-center justify-between gap-3 rounded-none border-l-2 border-[#F59E0B] bg-[#161D1A] p-3 text-left transition-colors hover:border-[#FBBF24]'
                       : isNothing
                       ? 'flex items-center justify-between gap-gutter-sm rounded-xl border border-white/[0.10] bg-[#1E1E22] px-3.5 py-3 text-left transition-colors hover:bg-[#27272A]/50'
@@ -318,7 +359,9 @@ export function ChatCardView({
                 >
                   <div className="min-w-0 flex-1">
                     <p className={
-                      isCockpit
+                      isSynth
+                        ? 'truncate font-body text-body-md font-medium text-[#1C1C1A]'
+                        : isCockpit
                         ? 'truncate font-body text-body-sm text-[#E5E7EB]'
                         : isNothing
                         ? 'font-hw text-[11px] text-[#F4F4F0] truncate'
@@ -328,9 +371,13 @@ export function ChatCardView({
                     </p>
                     <span
                       className={`font-mono uppercase ${
-                        isCockpit
-                          ? 'text-[10px] text-[#6B7280]'
-                          : 'text-mono-xs text-dark-on-surface-variant'
+                        isSynth
+                          ? `text-[10px] font-bold ${
+                              idx % 2 === 0 ? 'text-[#FF5500]' : 'text-[#1C1C1A]'
+                            }`
+                          : isCockpit
+                            ? 'text-[10px] text-[#6B7280]'
+                            : 'text-mono-xs text-dark-on-surface-variant'
                       }`}
                     >
                       {formatSessionDate(session.updatedAt)}
@@ -344,7 +391,9 @@ export function ChatCardView({
                     }}
                     aria-label={`Delete ${session.title}`}
                     className={
-                      isCockpit
+                      isSynth
+                        ? 'flex h-6 w-6 items-center justify-center rounded-sm text-[#8C8980] hover:text-[#DC2626]'
+                        : isCockpit
                         ? 'flex h-6 w-6 items-center justify-center rounded-none text-[#6B7280] hover:text-[#EF4444]'
                         : isNothing
                         ? 'flex h-6 w-6 items-center justify-center rounded text-[#D71921]/50 hover:text-[#D71921]'
@@ -362,7 +411,9 @@ export function ChatCardView({
             {sessions.length > 0 && (
               <p
                 className={`mt-gutter-sm text-center font-mono uppercase ${
-                  isCockpit
+                  isSynth
+                    ? 'text-[10px] text-[#787670]'
+                    : isCockpit
                     ? 'text-[10px] text-[#6B7280]'
                     : 'text-mono-xs text-dark-on-surface-variant'
                 }`}
@@ -402,7 +453,9 @@ export function ChatCardView({
           onClick={() => (isCockpit ? goToList() : onSwitchChat(null))}
           aria-label="Back to all chats"
           className={
-            isCockpit
+            isSynth
+              ? 'inline-flex shrink-0 items-center gap-1 rounded-sm bg-[#FF5500] px-3 py-1.5 font-mono text-[11px] font-bold uppercase text-white transition-colors hover:bg-[#E64D00]'
+              : isCockpit
               ? 'inline-flex shrink-0 items-center gap-1 rounded-none border border-[#232A27] bg-[#161D1A] px-2.5 py-1.5 font-mono text-[10px] uppercase text-[#F59E0B] transition-colors hover:border-[#F59E0B]/60 hover:text-[#FBBF24]'
               : isTerminal
               ? 'inline-flex shrink-0 items-center gap-1 border border-[#10B981]/40 bg-[#030604] px-2 py-0.5 font-mono text-[11px] uppercase text-[#34D399] transition-colors hover:border-[#34D399]'
@@ -425,8 +478,20 @@ export function ChatCardView({
       onClose={isCockpit ? goToList : () => onSwitchChat(null)}
     >
       {!hasApiKey ? (
-        <div className="smoked-glass-subcard flex flex-col gap-gutter-sm rounded-sm p-gutter-md">
-          <p className="font-body text-body-sm text-dark-on-surface">
+        <div
+          className={
+            isSynth
+              ? 'te-key flex flex-col gap-gutter-sm rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] p-gutter-md'
+              : 'smoked-glass-subcard flex flex-col gap-gutter-sm rounded-sm p-gutter-md'
+          }
+        >
+          <p
+            className={
+              isSynth
+                ? 'font-body text-body-sm text-[#1C1C1A]'
+                : 'font-body text-body-sm text-dark-on-surface'
+            }
+          >
             Add your Gemini API key to talk to ATOM. The key and the whole conversation stay on this
             phone — nothing is sent to an ATOM server.
           </p>
@@ -434,7 +499,9 @@ export function ChatCardView({
             type="button"
             onClick={onOpenConfig}
             className={
-              isNothing
+              isSynth
+                ? 'te-key-orange rounded-sm bg-[#FF5500] px-4 py-2 font-mono text-[11px] font-bold uppercase text-white'
+                : isNothing
                 ? 'rounded-xl border border-[#D71921]/40 bg-[#2A1214] px-4 py-2 font-mono text-label-sm font-bold text-[#D71921] uppercase transition-colors hover:bg-[#D71921]/20'
                 : 'rounded-sm bg-dark-primary-container py-2.5 font-label text-label-lg font-semibold text-dark-on-primary-container'
             }
@@ -450,19 +517,25 @@ export function ChatCardView({
           >
             {messages.length === 0 && (
               <div className={
-                isNothing
+                isSynth
+                  ? 'te-key self-start rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] p-gutter-md'
+                  : isNothing
                   ? 'flex flex-col items-start gap-gutter-sm rounded-xl border border-white/[0.15] bg-[#161618] px-gutter-md py-gutter-md self-start'
                   : 'smoked-glass-subcard self-start rounded-sm p-gutter-md'
               }>
                 <span className={
-                  isNothing
+                  isSynth
+                    ? 'mb-1 block font-mono text-[10px] font-bold uppercase text-[#FF5500]'
+                    : isNothing
                     ? 'mb-1 block font-mono text-label-sm uppercase text-[#D71921]'
                     : 'mb-1 block font-mono text-label-sm uppercase text-dark-primary'
                 }>
                   ATOM
                 </span>
                 <p className={
-                  isNothing
+                  isSynth
+                    ? 'font-body text-body-sm text-[#1C1C1A]'
+                    : isNothing
                     ? 'font-body text-body-sm text-[#F4F4F0]'
                     : 'font-body text-body-sm text-dark-on-surface'
                 }>
@@ -478,23 +551,35 @@ export function ChatCardView({
                   key={message.id}
                   className={`max-w-[88%] rounded-sm p-gutter-md ${
                     isUser
-                      ? isNothing
+                      ? isSynth
+                        ? 'self-end border border-[#FF5500]/40 bg-[#FF5500]/10'
+                        : isNothing
                         ? 'self-end border border-[#D71921]/40 bg-[#2A1214]/40'
                         : 'self-end border border-dark-primary/30 bg-dark-primary-container/20'
-                      : isNothing
-                        ? 'self-start rounded-xl border border-white/[0.10] bg-[#1E1E22]'
-                        : 'smoked-glass-subcard self-start'
+                      : isSynth
+                        ? 'te-key self-start border border-[#C5C1B8] bg-[#F5F4F0]'
+                        : isNothing
+                          ? 'self-start rounded-xl border border-white/[0.10] bg-[#1E1E22]'
+                          : 'smoked-glass-subcard self-start'
                   }`}
                 >
                   <span
                     className={`mb-1 block font-mono text-label-sm uppercase ${
-                      isUser ? 'text-[#D71921]' : 'text-dark-primary'
+                      isSynth
+                        ? isUser
+                          ? 'text-[#FF5500]'
+                          : 'text-[#52524D]'
+                        : isUser
+                          ? 'text-[#D71921]'
+                          : 'text-dark-primary'
                     }`}
                   >
                     {isUser ? 'YOU' : 'ATOM'} · {formatClock(message.timestamp)}
                   </span>
                   <p className={
-                    isNothing
+                    isSynth
+                      ? 'whitespace-pre-wrap font-body text-body-sm text-[#1C1C1A]'
+                      : isNothing
                       ? 'whitespace-pre-wrap font-body text-body-sm text-[#F4F4F0]'
                       : 'whitespace-pre-wrap font-body text-body-sm text-dark-on-surface'
                   }>
@@ -505,17 +590,23 @@ export function ChatCardView({
             })}
             {busy && (
               <div className={
-                isNothing
+                isSynth
+                  ? 'te-key flex items-center gap-gutter-sm self-start rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] px-gutter-md py-gutter-sm'
+                  : isNothing
                   ? 'flex items-center gap-gutter-sm self-start rounded-xl border border-white/[0.10] bg-[#1E1E22] px-gutter-md py-gutter-sm'
                   : 'smoked-glass-subcard flex items-center gap-gutter-sm self-start rounded-sm px-gutter-md py-gutter-sm'
               }>
                 <span className={
-                  isNothing
+                  isSynth
+                    ? 'h-1.5 w-1.5 animate-pulse rounded-full bg-[#FF5500]'
+                    : isNothing
                     ? 'h-1.5 w-1.5 animate-pulse rounded-full bg-[#D71921]'
                     : 'h-1.5 w-1.5 animate-pulse rounded-full bg-dark-tertiary'
                 } />
                 <span className={
-                  isNothing
+                  isSynth
+                    ? 'font-mono text-[10px] font-bold uppercase text-[#FF5500]'
+                    : isNothing
                     ? 'font-mono text-label-sm uppercase text-[#D71921]'
                     : 'font-mono text-label-sm uppercase text-dark-tertiary'
                 }>
@@ -527,7 +618,9 @@ export function ChatCardView({
 
           <form
             className={
-              isCockpit
+              isSynth
+                ? 'mt-auto flex items-center gap-gutter-sm'
+                : isCockpit
                 ? 'mt-auto flex items-center gap-gutter-xs border-t border-[#232A27] pt-2'
                 : isTerminal
                 ? 'mt-auto flex items-center gap-2 border border-[#10B981]/35 bg-[#030604] px-2.5 py-1.5'
@@ -552,7 +645,11 @@ export function ChatCardView({
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               placeholder={
-                isCockpit
+                isSynth
+                  ? busy
+                    ? 'WAITING FOR ATOM...'
+                    : 'MESSAGE ATOM...'
+                  : isCockpit
                   ? busy
                     ? 'WAITING FOR ATOM...'
                     : 'TRANSMIT DIRECTIVE...'
@@ -566,7 +663,9 @@ export function ChatCardView({
               }
               disabled={busy}
               className={
-                isCockpit
+                isSynth
+                  ? 'flex-1 rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] px-3 py-2.5 font-mono text-body-sm text-[#1C1C1A] placeholder:text-[#787670] focus:border-[#FF5500] focus:outline-none disabled:opacity-60'
+                  : isCockpit
                   ? 'flex-1 rounded-none border border-[#232A27] bg-[#0B0E0D] px-3 py-2 font-mono text-body-sm text-white placeholder:text-[#4B5563] focus:border-[#F59E0B] focus:outline-none disabled:opacity-60'
                   : isTerminal
                   ? 'flex-1 border-0 bg-transparent p-0 font-mono text-body-sm text-[#A7F3D0] placeholder:text-[#065F46] focus:outline-none disabled:opacity-60'
@@ -584,7 +683,9 @@ export function ChatCardView({
               aria-label="Send message"
               disabled={!draft.trim() || busy}
               className={
-                isCockpit
+                isSynth
+                  ? 'te-key-orange flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FF5500] text-white transition-colors hover:bg-[#E64D00] disabled:opacity-40'
+                  : isCockpit
                   ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-none bg-[#F59E0B] text-[#0B0E0D] transition-colors hover:bg-[#D98E0A] disabled:opacity-40'
                   : isTerminal
                   ? 'shrink-0 font-mono text-[11px] font-bold text-[#34D399] disabled:opacity-40'
@@ -614,7 +715,9 @@ export function ChatCardView({
               type="button"
               onClick={onClear}
               className={
-                isNothing
+                isSynth
+                  ? 'self-end font-mono text-[10px] font-bold uppercase text-[#52524D] hover:text-[#DC2626]'
+                  : isNothing
                   ? 'self-end font-mono text-label-sm uppercase text-[#D71921] hover:text-[#D71921]/70'
                   : 'self-end font-mono text-label-sm uppercase text-dark-on-surface-variant hover:text-dark-error'
               }

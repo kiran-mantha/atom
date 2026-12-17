@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { getTheme, type ThemeId } from '../lib/themes';
 
-type VizMode = 'ribbon' | 'prism-ribbon' | 'bars' | 'brutalist-bars' | 'phosphor-spectrum' | 'ink-wave' | 'ink-ripples' | 'm3-blob' | 'oscilloscope' | 'dot-matrix' | 'cockpit-wave';
+type VizMode = 'ribbon' | 'prism-ribbon' | 'bars' | 'brutalist-bars' | 'phosphor-spectrum' | 'ink-wave' | 'ink-ripples' | 'm3-blob' | 'oscilloscope' | 'dot-matrix' | 'cockpit-wave' | 'synth-wave';
 
 function getVizMode(themeId: ThemeId): VizMode {
   switch (themeId) {
@@ -12,6 +12,7 @@ function getVizMode(themeId: ThemeId): VizMode {
     case 'cockpit':
       return 'cockpit-wave';
     case 'synth':
+      return 'synth-wave';
     case 'utility':
     case 'cyberpunk':
       return 'bars';
@@ -276,6 +277,31 @@ export function RibbonCanvas({
           else ctx.lineTo(x, y);
         }
         ctx.stroke();
+      } else if (viz === 'synth-wave') {
+        // TE Synth OLED tape waveform: orange harmonic trace + amber playhead (themes/11 voice).
+        const amp = height * (0.1 + 0.24 * level) * (0.8 + 0.2 * Math.sin(time * 2.4));
+        ctx.strokeStyle = '#383834';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, centerY);
+        ctx.lineTo(width, centerY);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#FF5500';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let x = 0; x <= width; x += 4) {
+          const env = Math.sin((x / width) * Math.PI);
+          const y =
+            centerY +
+            Math.sin(x * 0.09 + time) * amp * env * Math.cos(x * 0.02 - time * 0.5);
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = '#EAB308';
+        ctx.fillRect(width / 2 - 1, 14, 2, height - 28);
       } else if (viz === 'bars') {
         const count = 28;
         const padX = 20;
@@ -508,7 +534,7 @@ export function RibbonCanvas({
       className={
         activeTheme.id === 'nothing'
           ? 'block h-60 w-60'
-          : activeTheme.id === 'cockpit'
+          : activeTheme.id === 'cockpit' || activeTheme.id === 'synth'
             ? 'block h-44 w-full'
             : 'block h-52 w-full'
       }

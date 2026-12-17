@@ -14,6 +14,14 @@ function formatTime(iso: string): string {
   return date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }).toLowerCase();
 }
 
+function formatSynthDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  const weekday = date.toLocaleDateString(undefined, { weekday: 'short' }).toUpperCase();
+  const month = date.toLocaleDateString(undefined, { month: 'short' }).toUpperCase();
+  return `${weekday}, ${String(date.getDate()).padStart(2, '0')} ${month}`;
+}
+
 function formatEditorialDate(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
@@ -97,6 +105,8 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'editorial';
   const isCockpit =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'cockpit';
+  const isSynth =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'synth';
   const monthBadge = (sorted[0] ? new Date(sorted[0].startIso) : new Date())
     .toLocaleString(undefined, { month: 'short' })
     .toUpperCase();
@@ -119,6 +129,13 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
       subtitle={`${upcoming.length} Upcoming`}
       minimalEditorial={isEditorial}
       minimalCockpit={isCockpit}
+      synthBadge={
+        isSynth ? (
+          <div className="shrink-0 rounded-sm border border-[#44443E] bg-[#2C2C28] px-3 py-1 font-mono text-headline-md text-[#FF5500]">
+            {String(events.length).padStart(2, '0')}
+          </div>
+        ) : undefined
+      }
       headerRight={
         isSpatial ? (
           <span className="rounded-full border border-[#C084FC]/40 bg-[#C084FC]/20 px-2.5 py-1 font-mono text-label-sm uppercase text-[#E9D5FF]">
@@ -139,7 +156,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
       {open ? (
         <form
           className={
-            isNothing
+            isSynth
+              ? 'te-key flex flex-col gap-gutter-sm rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] p-gutter-md'
+              : isNothing
               ? 'flex flex-col gap-3 rounded-xl border border-dashed border-white/[0.15] bg-[#161618] p-3.5'
               : isCockpit
                 ? 'flex flex-col gap-gutter-sm rounded-none border border-[#232A27] bg-[#161D1A] p-gutter-md'
@@ -153,7 +172,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
           <label className="flex flex-col gap-gutter-xs">
             <span
               className={
-                isNothing
+                isSynth
+                  ? 'font-mono text-[10px] font-bold uppercase text-[#52524D]'
+                  : isNothing
                   ? 'font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]'
                   : isCockpit
                     ? 'font-mono text-[10px] uppercase text-[#9CA3AF]'
@@ -166,10 +187,12 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
               type="text"
               value={title}
               onChange={(event) => setTitle(event.target.value)}
-              placeholder={isCockpit ? 'ENTER DESIGNATION...' : 'Enter a title'}
+              placeholder={isSynth ? 'ENTER TITLE...' : isCockpit ? 'ENTER DESIGNATION...' : 'Enter a title'}
               maxLength={120}
               className={
-                isNothing
+                isSynth
+                  ? 'rounded-sm border border-[#C5C1B8] bg-white px-3 py-2.5 font-mono text-body-sm text-[#1C1C1A] placeholder:text-[#787670] focus:border-[#FF5500] focus:outline-none'
+                  : isNothing
                   ? 'rounded-xl border border-white/[0.15] bg-[#0D0D0F] px-3.5 py-2.5 font-body text-body-sm text-[#F4F4F0] placeholder:text-[#71717A] focus:border-[#D71921] focus:outline-none'
                   : isCockpit
                     ? 'rounded-none border border-[#232A27] bg-[#0B0E0D] px-3 py-2 font-mono text-body-sm text-white placeholder:text-[#4B5563] focus:border-[#F59E0B] focus:outline-none'
@@ -181,7 +204,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
             <label className="flex flex-1 flex-col gap-gutter-xs">
               <span
                 className={
-                  isNothing
+                  isSynth
+                    ? 'font-mono text-[10px] font-bold uppercase text-[#52524D]'
+                    : isNothing
                     ? 'font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]'
                     : isCockpit
                       ? 'font-mono text-[10px] uppercase text-[#9CA3AF]'
@@ -195,7 +220,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                 value={start}
                 onChange={(event) => setStart(event.target.value)}
                 className={
-                  isNothing
+                  isSynth
+                    ? 'rounded-sm border border-[#C5C1B8] bg-white px-2.5 py-2 font-mono text-body-sm text-[#1C1C1A] focus:border-[#FF5500] focus:outline-none'
+                    : isNothing
                     ? 'rounded-xl border border-white/[0.15] bg-[#0D0D0F] px-3 py-2.5 font-body text-body-sm text-[#F4F4F0] focus:border-[#D71921] focus:outline-none'
                     : isCockpit
                       ? 'rounded-none border border-[#232A27] bg-[#0B0E0D] px-2.5 py-2 font-mono text-body-sm text-white focus:border-[#F59E0B] focus:outline-none'
@@ -206,7 +233,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
             <label className="flex w-[92px] flex-col gap-gutter-xs">
               <span
                 className={
-                  isNothing
+                  isSynth
+                    ? 'font-mono text-[10px] font-bold uppercase text-[#52524D]'
+                    : isNothing
                     ? 'font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]'
                     : isCockpit
                       ? 'font-mono text-[10px] uppercase text-[#9CA3AF]'
@@ -223,7 +252,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                 value={duration}
                 onChange={(event) => setDuration(Number(event.target.value))}
                 className={
-                  isNothing
+                  isSynth
+                    ? 'rounded-sm border border-[#C5C1B8] bg-white px-2.5 py-2 font-mono text-body-sm text-[#1C1C1A] focus:border-[#FF5500] focus:outline-none'
+                    : isNothing
                     ? 'rounded-xl border border-white/[0.15] bg-[#0D0D0F] px-3 py-2.5 font-body text-body-sm text-[#F4F4F0] focus:border-[#D71921] focus:outline-none'
                     : isCockpit
                       ? 'rounded-none border border-[#232A27] bg-[#0B0E0D] px-2.5 py-2 font-mono text-body-sm text-white focus:border-[#F59E0B] focus:outline-none'
@@ -237,7 +268,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
               type="button"
               onClick={() => setOpen(false)}
               className={
-                isNothing
+                isSynth
+                  ? 'flex-1 rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] py-2 font-mono text-[10px] uppercase text-[#4A4A45]'
+                  : isNothing
                   ? 'flex-1 rounded-xl border border-white/[0.15] py-2.5 font-mono text-[11px] uppercase text-[#A1A1AA] transition-colors hover:text-[#F4F4F0]'
                   : isCockpit
                     ? 'flex-1 rounded-none border border-[#232A27] bg-[#0B0E0D] py-2 font-mono text-[10px] uppercase text-[#9CA3AF] transition-colors hover:text-white'
@@ -250,17 +283,30 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
               type="submit"
               disabled={!title.trim()}
               className={
-                isNothing
+                isSynth
+                  ? 'te-key-orange flex-1 rounded-sm bg-[#FF5500] py-2 font-mono text-[10px] font-bold uppercase text-white transition-colors disabled:opacity-40'
+                  : isNothing
                   ? 'flex-1 rounded-xl bg-[#F4F4F0] py-2.5 font-mono text-[11px] uppercase font-bold text-[#0D0D0F] transition-colors disabled:opacity-40'
                   : isCockpit
                     ? 'flex-1 rounded-none bg-[#F59E0B] py-2 font-mono text-[10px] font-bold uppercase text-[#0B0E0D] transition-colors hover:bg-[#D98E0A] disabled:opacity-40'
                     : 'flex-1 rounded-sm bg-dark-secondary/25 py-2 font-label text-label-lg font-semibold text-dark-secondary disabled:opacity-40'
               }
             >
-              {isCockpit ? 'Add Block' : 'Add Event'}
+              {isSynth ? 'ADD BLOCK' : isCockpit ? 'Add Block' : 'Add Event'}
             </button>
           </div>
         </form>
+      ) : isSynth ? (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="te-key flex w-full items-center justify-center gap-2 rounded-sm border border-dashed border-[#8C8980] bg-[#F5F4F0] py-2.5 font-mono text-[11px] font-bold text-[#1C1C1A] transition-colors hover:border-[#FF5500]"
+        >
+          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+            add
+          </span>
+          <span>SCHEDULE BLOCK</span>
+        </button>
       ) : isNothing ? (
         <button
           type="button"
@@ -351,7 +397,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
         {sorted.length === 0 && (
           <p
             className={
-              isNothing
+              isSynth
+                ? 'py-gutter-lg text-center font-mono text-[11px] uppercase text-[#787670]'
+                : isNothing
                 ? 'py-gutter-lg text-center font-body text-body-sm text-[#71717A]'
                 : 'py-gutter-lg text-center font-body text-body-sm text-dark-on-surface-variant'
             }
@@ -366,7 +414,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
             <div
               key={event.id}
               className={`${
-                isCockpit
+                isSynth
+                  ? 'te-key flex items-center gap-3 rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] p-3'
+                  : isCockpit
                   ? `flex items-center gap-3 border-l-2 bg-[#161D1A] p-3 ${
                       idx % 2 === 0 ? 'border-[#F59E0B]' : 'border-[#10B981]'
                     }`
@@ -416,7 +466,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                 <>
                   <div
                     className={`flex shrink-0 flex-col ${
-                      isCockpit
+                      isSynth
+                        ? 'w-14 items-center rounded-sm bg-[#1D1D1B] py-1.5 text-[#F4F3EE]'
+                        : isCockpit
                         ? 'w-14 items-center border border-[#232A27] bg-[#0B0E0D] py-1.5'
                         : isTerminal
                         ? 'w-14 items-center border border-[#10B981]/30 bg-[#030604] py-1.5'
@@ -435,7 +487,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                   >
                     <span
                       className={`font-mono uppercase ${
-                        isCockpit
+                        isSynth
+                          ? 'text-[9px] text-[#9A9A92]'
+                          : isCockpit
                           ? 'text-[9px] text-[#6B7280]'
                           : isTerminal
                           ? 'text-[9px] text-[#34D399]'
@@ -450,7 +504,16 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                     >
                       {formatDay(event.startIso).split(',')[0]}
                     </span>
-                    {isCockpit ? (
+                    {isSynth ? (
+                      <>
+                        <span className="font-mono text-body-sm font-bold tabular-nums text-[#FF5500]">
+                          {cockpit.clock}
+                        </span>
+                        <span className="font-mono text-[9px] lowercase text-[#9A9A92]">
+                          {cockpit.meridiem.toLowerCase()}
+                        </span>
+                      </>
+                    ) : isCockpit ? (
                       <>
                         <span
                           className={`font-mono text-body-sm font-bold tabular-nums ${
@@ -537,7 +600,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                   <div className="flex min-w-0 flex-1 flex-col gap-gutter-xs">
                     <span
                       className={
-                        isCockpit
+                        isSynth
+                          ? 'font-body text-body-md font-medium text-[#1C1C1A]'
+                          : isCockpit
                           ? 'font-body text-body-sm text-[#E5E7EB]'
                           : isTerminal
                             ? 'font-mono text-body-sm text-[#D1FAE5]'
@@ -550,7 +615,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                     </span>
                     <span
                       className={`font-mono ${
-                        isCockpit
+                        isSynth
+                          ? 'text-[10px] font-bold text-[#52524D]'
+                          : isCockpit
                           ? `text-[10px] ${idx % 2 === 0 ? 'text-[#10B981]' : 'text-[#F59E0B]'}`
                           : isTerminal
                             ? 'text-[10px] text-[#34D399]'
@@ -561,7 +628,11 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                                 : 'text-label-sm uppercase text-dark-on-surface-variant'
                       }`}
                     >
-                      {isCockpit
+                      {isSynth
+                        ? `${formatSynthDate(event.startIso)} • ${event.durationMinutes} MIN${
+                            event.location ? ` • ${event.location}` : ''
+                          }`
+                        : isCockpit
                         ? `${formatEditorialDate(event.startIso)} // ${event.durationMinutes} MIN`
                         : isTerminal
                           ? `--date=${event.startIso.slice(0, 10)} --dur=${event.durationMinutes}m`
@@ -580,9 +651,11 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                       onClick={() => onDelete(event.id)}
                       aria-label={`Delete ${event.title}`}
                       className={
-                        isEditorial
-                          ? 'p-1 text-[#8A7D70] hover:text-[#EFE7DE]'
-                          : 'mt-0.5 text-dark-on-surface-variant hover:text-dark-error'
+                        isSynth
+                          ? 'mt-0.5 text-[#8C8980] hover:text-[#DC2626]'
+                          : isEditorial
+                            ? 'p-1 text-[#8A7D70] hover:text-[#EFE7DE]'
+                            : 'mt-0.5 text-dark-on-surface-variant hover:text-dark-error'
                       }
                     >
                       <span

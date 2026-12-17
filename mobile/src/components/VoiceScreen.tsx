@@ -909,8 +909,105 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
     );
   }
 
+  // 2d. TE Synth (Theme 11): TP-7 header, centered OLED tape screen, circular key footer
+  if (theme.id === 'synth') {
+    return (
+      <div
+        className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col justify-between gap-gutter-md px-gutter-md"
+        style={{
+          paddingTop: 'calc(env(safe-area-inset-top, 0px) + 1.5rem)',
+          paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 1.5rem)'
+        }}
+      >
+        <header className="flex items-center justify-between rounded-md border border-[#C5C1B8] bg-[#DCD9D2] px-gutter-md py-2.5">
+          <div className="flex items-center gap-2">
+            <span className="h-3 w-3 rounded-full bg-[#FF5500]" />
+            <span className="font-mono text-title-sm font-bold text-[#1C1C1A]">TP-7 // VOICE</span>
+          </div>
+          <button
+            type="button"
+            onClick={app.triggerBargeIn}
+            className="rounded-sm bg-[#222220] px-2 py-0.5 font-mono text-[11px] tabular-nums text-[#EAB308]"
+          >
+            {mm}:{ss}
+          </button>
+        </header>
+
+        <main className="flex flex-1 flex-col justify-center gap-gutter-md">
+          <div className="flex flex-col gap-gutter-sm rounded-md border-2 border-[#383834] bg-[#1D1D1B] p-gutter-md">
+            <div className="flex justify-between font-mono text-[10px] text-[#9A9A92]">
+              <span>TAPE: A1</span>
+              <span className="text-[#FF5500]">● REC</span>
+            </div>
+            <RibbonCanvas energy={energy} active={active} themeId={themeId} />
+          </div>
+          <div className="rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] p-3 font-mono text-body-sm text-[#1C1C1A]">
+            {app.liveModelText
+              ? `“${app.liveModelText}”`
+              : app.liveUserText
+                ? `“${app.liveUserText}”`
+                : '“Review my Deep Work block before 2 PM.”'}
+          </div>
+          {startOrKeyCta}
+          {errorBlock}
+        </main>
+
+        <footer className="flex items-center justify-around rounded-md border border-[#C5C1B8] bg-[#DCD9D2] p-3">
+          <button
+            type="button"
+            onClick={app.audio.toggleMicMute}
+            aria-label={app.audio.micMuted ? 'Unmute microphone' : 'Mute microphone'}
+            className={`te-key flex h-12 w-12 items-center justify-center rounded-full transition-colors ${
+              app.audio.micMuted
+                ? 'bg-[#1D1D1B] text-[#FF5500]'
+                : 'bg-[#F5F4F0] text-[#1C1C1A]'
+            }`}
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              {app.audio.micMuted ? 'mic_off' : 'mic'}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={app.audio.toggleSpeakerMute}
+            aria-label={app.audio.speakerMuted ? 'Unmute speaker' : 'Mute speaker'}
+            className={`te-key flex h-12 w-12 items-center justify-center rounded-full transition-colors ${
+              app.audio.speakerMuted
+                ? 'bg-[#1D1D1B] text-[#FF5500]'
+                : 'bg-[#F5F4F0] text-[#1C1C1A]'
+            }`}
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              {app.audio.speakerMuted ? 'volume_off' : 'volume_up'}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={onMinimize}
+            aria-label="Minimize voice session"
+            className="te-key flex h-12 w-12 items-center justify-center rounded-full bg-[#F5F4F0] text-[#1C1C1A] transition-colors"
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              picture_in_picture_alt
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={end}
+            aria-label="End voice session"
+            className="te-key-orange flex h-12 w-12 items-center justify-center rounded-full bg-[#FF5500] text-white transition-colors hover:bg-[#E64D00]"
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              call_end
+            </span>
+          </button>
+        </footer>
+      </div>
+    );
+  }
+
   // 3. Nothing OS & TE Synth: Hardware hero display + tactile bottom deck
-  const isHardware = theme.id === 'nothing' || theme.id === 'synth';
+  const isHardware = theme.id === 'nothing';
   // 4. Cyberpunk: Telemetry HUD + docked bottom deck
   const isTelemetry = theme.id === 'cyberpunk';
   // 5. Brutalist
@@ -989,27 +1086,6 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
               {mm}:{ss}
             </button>
           </div>
-        ) : theme.id === 'synth' ? (
-          <div className="flex items-center justify-between rounded-md border border-[#383834] bg-[#1D1D1B] p-gutter-md">
-            <div className="flex items-center gap-gutter-sm">
-              <span className="h-3 w-3 rounded-full bg-[#FF5500]" />
-              <div>
-                <span className="block font-mono text-[10px] uppercase tracking-wider text-[#9A9A92]">
-                  ATOM-01 // CH-02
-                </span>
-                <h1 className="font-mono text-headline-md uppercase text-[#F4F3EE]">
-                  VOICE_{state.label}
-                </h1>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={app.triggerBargeIn}
-              className="rounded-sm border border-[#44443E] bg-[#2C2C28] px-2.5 py-1 font-mono text-title-sm font-bold tabular-nums text-[#FF5500]"
-            >
-              {mm}:{ss}
-            </button>
-          </div>
         ) : (
           <div
             className={`smoked-glass-panel flex items-center justify-between gap-gutter-sm rounded-lg px-gutter-md py-gutter-sm ${
@@ -1071,17 +1147,15 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
       {/* Visualizer Container */}
       <div
         className={`flex flex-col items-center justify-center overflow-hidden ${
-          theme.id === 'synth'
-            ? 'rounded-md border border-[#383834] bg-[#1D1D1B] py-2'
-            : isNothing
-              ? 'flex-1 rounded-2xl border border-dashed border-white/[0.15] bg-[#111114] p-4'
-              : theme.id === 'material'
-                ? 'flex-1 rounded-[28px] border border-white/10 bg-[#1E1C22] p-5'
-                : theme.id === 'eink'
-                  ? 'flex-1 gap-gutter-lg'
-                  : isBrutal
-                    ? 'my-auto rounded-sm border-2 border-[#111111] bg-white p-gutter-md shadow-[4px_4px_0_#111111]'
-                    : 'smoked-glass-panel rounded-lg py-2'
+          isNothing
+            ? 'flex-1 rounded-2xl border border-dashed border-white/[0.15] bg-[#111114] p-4'
+            : theme.id === 'material'
+              ? 'flex-1 rounded-[28px] border border-white/10 bg-[#1E1C22] p-5'
+              : theme.id === 'eink'
+                ? 'flex-1 gap-gutter-lg'
+                : isBrutal
+                  ? 'my-auto rounded-sm border-2 border-[#111111] bg-white p-gutter-md shadow-[4px_4px_0_#111111]'
+                  : 'smoked-glass-panel rounded-lg py-2'
         }`}
       >
         <RibbonCanvas energy={energy} active={active} themeId={themeId} />
@@ -1224,11 +1298,7 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
               ? 'flex flex-col items-center justify-center gap-1 rounded-xl bg-[#D71921] py-2.5 font-mono text-[10px] font-bold uppercase text-white'
               : isBrutal
                 ? 'flex flex-col items-center justify-center gap-1 rounded-sm border-2 border-[#111111] bg-[#FF4D29] py-2.5 font-mono text-[10px] font-bold uppercase text-white shadow-[2px_2px_0_#111111]'
-                : `flex flex-col items-center justify-center gap-0.5 rounded-sm py-2 font-mono text-[10px] font-bold uppercase ${
-                  theme.id === 'synth'
-                    ? 'bg-[#FF5500] text-white'
-                    : 'bg-dark-error text-dark-on-error'
-                }`
+                : 'flex flex-col items-center justify-center gap-0.5 rounded-sm bg-dark-error py-2 font-mono text-[10px] font-bold uppercase text-dark-on-error'
           }
         >
           <span

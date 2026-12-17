@@ -29,11 +29,21 @@ interface CardShellProps {
   minimalCockpit?: boolean;
   minimalCockpitSubtitle?: boolean;
   minimalCockpitSubtitleClassName?: string;
+  synthBadge?: ReactNode;
   onClose: () => void;
   children: ReactNode;
 }
 
-export function CardShell({ icon, tone = 'primary', title, subtitle, headerRight, minimalEditorial = false, minimalEditorialSubtitle = false, minimalCockpit = false, minimalCockpitSubtitle = false, minimalCockpitSubtitleClassName = 'text-[#6B7280]', onClose, children }: CardShellProps) {
+const SYNTH_HEADERS: Record<string, { channel: string; title: string }> = {
+  'Daily Tasks': { channel: 'CH-01 // QUEUE', title: 'DAILY_TASK' },
+  'Daily Checklist': { channel: 'CH-01 // QUEUE', title: 'DAILY_TASK' },
+  Logs: { channel: 'CH-02 // TAPE LOG', title: 'DAILY_LOGS' },
+  'Agenda & Events': { channel: 'CH-03 // SEQUENCER', title: 'AGENDA_EVENTS' },
+  Notes: { channel: 'CH-04 // MEMORY BANK', title: 'NOTES_MD' },
+  'Atom Chat': { channel: 'CH-05 // GEMINI-3.5-FLASH', title: 'ATOM_CHAT' }
+};
+
+export function CardShell({ icon, tone = 'primary', title, subtitle, headerRight, minimalEditorial = false, minimalEditorialSubtitle = false, minimalCockpit = false, minimalCockpitSubtitle = false, minimalCockpitSubtitleClassName = 'text-[#6B7280]', synthBadge, onClose, children }: CardShellProps) {
   const styles = TONE_STYLES[tone];
   const themeId =
     typeof document !== 'undefined' ? document.documentElement.dataset.theme : undefined;
@@ -148,26 +158,22 @@ export function CardShell({ icon, tone = 'primary', title, subtitle, headerRight
   }
 
   if (theme.id === 'synth') {
+    const synthHeader = SYNTH_HEADERS[title] ?? {
+      channel: subtitle.toUpperCase(),
+      title: title.toUpperCase().replace(/\s+/g, '_')
+    };
     return (
-      <section className="card-expand-anim flex min-h-0 flex-1 flex-col gap-gutter-sm">
+      <section className="card-expand-anim flex min-h-0 flex-1 flex-col gap-gutter-md">
         <header className="flex items-center justify-between gap-gutter-sm rounded-md border border-[#383834] bg-[#1D1D1B] p-gutter-md">
-          <div>
-            <span className="block font-mono text-[10px] uppercase tracking-wider text-[#9A9A92]">
-              CH-01 // {subtitle}
-            </span>
-            <h2 className="font-mono text-headline-md uppercase tracking-wide text-[#F4F3EE]">
-              {title}
+          <div className="min-w-0">
+            <span className="block font-mono text-[10px] text-[#9A9A92]">{synthHeader.channel}</span>
+            <h2 className="truncate font-mono text-headline-md uppercase text-[#F4F3EE]">
+              {synthHeader.title}
             </h2>
           </div>
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-[#44443E] bg-[#2C2C28] text-[#FF5500]">
-            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
-              {icon}
-            </span>
-          </div>
+          {synthBadge ?? headerRight}
         </header>
-        <div className="smoked-glass-panel flex min-h-0 flex-1 flex-col gap-gutter-md rounded-md p-gutter-md">
-          {children}
-        </div>
+        <div className="flex min-h-0 flex-1 flex-col gap-gutter-md">{children}</div>
       </section>
     );
   }

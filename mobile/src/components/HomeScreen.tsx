@@ -116,7 +116,9 @@ export function HomeScreen({
       ? `relative z-30 shrink-0 px-2.5 pb-1 ${voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'}`
       : isCockpit
         ? `relative z-30 shrink-0 px-gutter-md ${voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'}`
-        : theme.headerStyle === 'flat-bordered'
+        : theme.id === 'synth'
+          ? `relative z-30 shrink-0 px-gutter-md pb-2 ${voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'}`
+          : theme.headerStyle === 'flat-bordered'
           ? `relative z-30 shrink-0 ${isUtility ? 'pb-0' : 'pb-1'} ${voiceMinimized ? 'pt-0' : 'safe-top'}`
           : `relative z-30 shrink-0 px-2.5 pb-1 ${voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'}`;
 
@@ -126,7 +128,9 @@ export function HomeScreen({
       ? 'flex items-center justify-between gap-2 border border-[#10B981]/40 bg-[#08120B] px-3 py-2'
       : isCockpit
         ? 'flex items-center justify-between gap-gutter-sm border border-[#232A27] bg-[#101513] px-gutter-md py-2.5'
-        : theme.headerStyle === 'floating-pill'
+        : theme.id === 'synth'
+          ? 'flex items-center justify-between gap-gutter-sm rounded-md border border-[#C5C1B8] bg-[#DCD9D2] px-gutter-md py-2.5 shadow-[0_4px_10px_rgba(28,28,26,0.10)]'
+          : theme.headerStyle === 'floating-pill'
           ? 'smoked-glass-panel flex items-center justify-between gap-gutter-sm rounded-full px-gutter-md py-2'
           : theme.headerStyle === 'flat-bordered'
             ? `flex items-center justify-between gap-gutter-sm bg-dark-surface-container px-gutter-md py-2.5 ${
@@ -145,9 +149,11 @@ export function HomeScreen({
   const isDockedNav = theme.navStyle === 'docked-grid' || theme.navStyle === 'minimal-rail';
   const navWrapperClass = isNothing
     ? 'fixed left-1/2 z-40 w-[calc(100%-32px)] max-w-[398px] -translate-x-1/2'
-    : isDockedNav
-      ? 'fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2'
-      : 'fixed left-1/2 z-40 w-[calc(100%-24px)] max-w-[404px] -translate-x-1/2';
+    : theme.id === 'synth'
+      ? 'fixed left-1/2 z-40 w-[calc(100%-32px)] max-w-[398px] -translate-x-1/2'
+      : isDockedNav
+        ? 'fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2'
+        : 'fixed left-1/2 z-40 w-[calc(100%-24px)] max-w-[404px] -translate-x-1/2';
 
   const navWrapperStyle = isDockedNav
     ? undefined
@@ -177,7 +183,9 @@ export function HomeScreen({
       : theme.navStyle === 'minimal-rail'
         ? 'atom-nav-dock grid grid-cols-5 border-t border-dark-outline-variant/60 px-1 py-1.5'
         : theme.navStyle === 'floating-box'
-          ? 'atom-nav-dock flex items-center justify-around rounded-sm px-2 py-2'
+          ? theme.id === 'synth'
+            ? 'atom-nav-dock flex items-center justify-around rounded-md border border-[#C5C1B8] bg-[#DCD9D2] px-3 py-2'
+            : 'atom-nav-dock flex items-center justify-around rounded-sm px-2 py-2'
           : 'atom-nav-dock flex items-center justify-around rounded-full px-3 py-2';
 
   const showTelemetryBar = theme.id === 'cyberpunk';
@@ -270,7 +278,9 @@ export function HomeScreen({
                         ? 'font-mono text-body-md font-bold text-[#34D399]'
                         : isEditorial
                           ? 'font-headline text-headline-lg text-[#EFE7DE]'
-                          : 'font-headline text-headline-md tracking-tight text-dark-on-surface'
+                          : theme.id === 'synth'
+                            ? 'font-mono text-title-sm font-bold tracking-wider text-[#1C1C1A]'
+                            : 'font-headline text-headline-md tracking-tight text-dark-on-surface'
                 }
               >
                 {isUtility
@@ -303,6 +313,10 @@ export function HomeScreen({
                 </span>
               ) : isEditorial ? (
                 <span className="rounded-full bg-[#26201C] px-2 py-0.5 font-mono text-mono-xs uppercase text-[#D4A373]">
+                  {status.label}
+                </span>
+              ) : theme.id === 'synth' ? (
+                <span className="rounded-sm bg-[#222220] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wide text-[#EAB308]">
                   {status.label}
                 </span>
               ) : (
@@ -368,7 +382,9 @@ export function HomeScreen({
                             : isNiagara
                               ? ''
                               : isEditorial
-                                ? 'bg-[#241E1A] text-[#C8BEB4] hover:bg-[#2E2722] hover:text-[#EFE7DE]'
+                              ? 'bg-[#241E1A] text-[#C8BEB4] hover:bg-[#2E2722] hover:text-[#EFE7DE]'
+                              : theme.id === 'synth'
+                                ? 'te-key border border-[#C5C1B8] bg-[#F5F4F0] text-[#1C1C1A] hover:text-[#1C1C1A]'
                                 : 'tray-glass-idle'
                         }`
                   } ${
@@ -379,7 +395,9 @@ export function HomeScreen({
                           ? 'text-[#F4F4F0]'
                           : isEditorial
                             ? 'text-[#C8BEB4]'
-                            : 'text-dark-on-surface-variant'
+                            : theme.id === 'synth'
+                              ? 'text-[#1C1C1A]'
+                              : 'text-dark-on-surface-variant'
                       : 'text-warning'
                   }`}
                 >
@@ -407,7 +425,9 @@ export function HomeScreen({
                           ? 'inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.30] bg-[#18181B] text-[#F4F4F0] transition-colors hover:text-dark-on-surface'
                           : isEditorial
                             ? 'inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#D4A373] text-[#161311] transition-colors hover:bg-[#E0B184]'
-                            : 'tray-glass-active inline-flex h-9 w-9 items-center justify-center rounded-full text-dark-primary transition-colors hover:text-dark-on-surface'
+                            : theme.id === 'synth'
+                              ? 'te-key-orange inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#FF5500] text-white transition-colors hover:text-white'
+                              : 'tray-glass-active inline-flex h-9 w-9 items-center justify-center rounded-full text-dark-primary transition-colors hover:text-dark-on-surface'
                     }
                   >
                     <span
@@ -436,7 +456,9 @@ export function HomeScreen({
               ? 'px-gutter-md pt-gutter-md'
               : isNothing
                 ? 'px-gutter-md pt-1'
-                : 'px-2.5 pt-1'
+                : theme.id === 'synth'
+                  ? 'px-gutter-md pt-1'
+                  : 'px-2.5 pt-1'
         }`}
       >
         {isEditorial && activeCard === 'checklist' && (
@@ -546,35 +568,7 @@ export function HomeScreen({
 
         <div className={isNiagara ? 'flex min-h-0 flex-1 gap-gutter-sm' : 'flex min-h-0 flex-1 flex-col'}>
           <div className="flex min-h-0 flex-1 flex-col">
-            {activeCard === null ? (
-          <section className="card-expand-anim flex flex-col items-center justify-center gap-gutter-lg py-gutter-xl text-center">
-            <div className="relative flex h-36 w-36 items-center justify-center">
-              <div className="absolute inset-0 rounded-full bg-dark-primary-container/15 blur-2xl" />
-              <img
-                src="/atom.svg"
-                alt="ATOM Core"
-                className="core-breath h-24 w-24 rounded-lg shadow-[0_0_32px_rgba(56,189,248,0.25)]"
-              />
-            </div>
-            <div className="flex max-w-[280px] flex-col items-center gap-gutter-xs">
-              <h1 className="font-headline text-headline-lg text-dark-on-surface">
-                Ready when you are
-              </h1>
-              <p className="text-pretty font-body text-body-sm text-dark-on-surface-variant">
-                Tap any round icon in the tray below to expand a card. Tap the same icon again to close
-                it.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center justify-center gap-gutter-sm">
-              <span className="smoked-glass-subcard rounded-full px-gutter-sm py-gutter-xs font-mono text-label-sm uppercase text-dark-primary">
-                {activeTasks} Active Task{activeTasks === 1 ? '' : 's'}
-              </span>
-              <span className="smoked-glass-subcard rounded-full px-gutter-sm py-gutter-xs font-mono text-label-sm uppercase text-dark-secondary">
-                {upcomingEvents} Agenda Block{upcomingEvents === 1 ? '' : 's'}
-              </span>
-            </div>
-          </section>
-        ) : (
+            {activeCard === null ? null : (
           <div key={activeCard} className="card-expand-anim flex flex-1 flex-col min-h-0">
             {activeCard === 'checklist' && (
               <ChecklistCardView
@@ -830,22 +824,26 @@ export function HomeScreen({
                 type="button"
                 aria-label={item.label}
                 aria-expanded={isActive}
-                onClick={() =>
-                  setActiveCard((current) => (current === item.id ? null : item.id))
-                }
+                onClick={() => setActiveCard(item.id)}
                 className="flex shrink-0 items-center justify-center"
               >
                 <span
                   className={`flex items-center justify-center transition-transform duration-state-change ${
-                    isTactile
-                      ? 'h-10 w-10 rounded-sm'
-                      : isNothing
-                        ? 'h-10 w-10 rounded-full'
-                        : isEditorial
+                    theme.id === 'synth'
+                      ? 'h-10 w-10 rounded-full'
+                      : isTactile
+                        ? 'h-10 w-10 rounded-sm'
+                        : isNothing
                           ? 'h-10 w-10 rounded-full'
-                          : 'h-11 w-11 rounded-full'
+                          : isEditorial
+                            ? 'h-10 w-10 rounded-full'
+                            : 'h-11 w-11 rounded-full'
                   } ${
-                    isNothing
+                    theme.id === 'synth'
+                      ? isActive
+                        ? 'te-key-orange bg-[#FF5500] text-white'
+                        : 'te-key bg-[#F5F4F0] text-[#4A4A45] hover:text-[#1C1C1A]'
+                      : isNothing
                       ? isActive
                         ? 'bg-[#F4F4F0] text-[#0D0D0F]'
                         : 'text-[#A1A1AA]'
@@ -861,10 +859,12 @@ export function HomeScreen({
                   }`}
                 >
                   <span
-                    className={`material-symbols-outlined ${isNothing ? 'text-title-sm' : 'text-headline-md'}`}
+                    className={`material-symbols-outlined ${
+                      isNothing || theme.id === 'synth' ? 'text-title-sm' : 'text-headline-md'
+                    }`}
                     aria-hidden="true"
                   >
-                    {item.icon}
+                    {theme.id === 'synth' && item.id === 'chat' ? 'chat_bubble_outline' : item.icon}
                   </span>
                 </span>
               </button>

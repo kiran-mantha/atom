@@ -1066,7 +1066,7 @@ export const THEMES: ThemeDefinition[] = [
       body: '"IBM Plex Sans", sans-serif',
       mono: '"IBM Plex Mono", monospace'
     },
-    radii: { sm: '4px', default: '6px', md: '8px', lg: '8px' },
+    radii: { sm: '6px', default: '8px', md: '12px', lg: '16px' },
     surfaces: {
       panelBg: '#DCD9D2',
       panelBorder: '1px solid #C5C1B8',
