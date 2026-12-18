@@ -98,7 +98,7 @@ export function ChecklistCardView({
       synthBadge={
         isSynth ? (
           <div className="shrink-0 rounded-sm border border-[#44443E] bg-[#2C2C28] px-3 py-1 font-mono text-headline-md text-[#FF5500]">
-            {String(items.length).padStart(2, '0')}
+            {String(allActive).padStart(2, '0')}
           </div>
         ) : undefined
       }
@@ -437,7 +437,9 @@ export function ChecklistCardView({
                     index % 2 === 0 ? 'border-[#FF1E56]' : 'border-[#FFAC41]'
                   }`
                 : isCockpit
-                ? `flex items-start gap-3 border-l-2 bg-[#161D1A] p-3 ${COCKPIT_TAG[item.tag].border}`
+                ? `flex items-start gap-3 border-l-2 bg-[#161D1A] p-3 ${
+                    index % 2 === 0 ? 'border-[#F59E0B]' : 'border-[#10B981]'
+                  }`
                 : isNothing
                 ? 'flex items-start gap-3 rounded-xl border border-dashed border-white/[0.15] bg-[#161618] p-3.5'
                 : isTerminal
@@ -590,7 +592,9 @@ export function ChecklistCardView({
                         index % 2 === 0 ? 'text-[#FFAC41]' : 'text-[#FF1E56]'
                       }`
                     : isCockpit
-                    ? `font-mono text-[10px] uppercase ${COCKPIT_TAG[item.tag].text}`
+                    ? `font-mono text-[10px] uppercase ${
+                        index % 2 === 0 ? 'text-[#10B981]' : 'text-[#F59E0B]'
+                      }`
                     : isNothing
                       ? 'font-mono text-[10px] uppercase text-[#D71921]'
                       : isTerminal
