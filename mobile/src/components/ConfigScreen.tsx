@@ -35,6 +35,14 @@ const COCKPIT_INPUT =
 const COCKPIT_BTN =
   'flex w-full items-center justify-center gap-2 rounded-md border border-[#F59E0B]/[0.26] bg-[#0D1210] px-4 py-2.5 text-[13px] font-semibold text-[#ECFDF5] transition-transform active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100';
 
+const CYBER_CARD =
+  'cyber-chamfer flex flex-col gap-3.5 border border-[#FF1E56]/40 bg-[#120911] p-4';
+const CYBER_INPUT =
+  'w-full rounded-none border border-[#FF1E56]/40 bg-[#09060A] px-3.5 py-2.5 font-mono text-[13px] text-white placeholder:text-[#7F3D57] focus:border-[#FFAC41] focus:outline-none';
+const CYBER_SELECT = `appearance-none ${CYBER_INPUT} pr-10`;
+const CYBER_BTN =
+  'flex w-full items-center justify-center gap-2 rounded-none border border-[#FF1E56]/60 bg-[#160B14] px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-wider text-white transition-colors hover:border-[#FF1E56] disabled:opacity-50';
+
 const BOT_CARD =
   'flex flex-col gap-3.5 rounded-[20px] border border-[#CFD8CA] bg-white p-4 shadow-[0_4px_16px_rgba(31,42,34,0.05)]';
 const BOT_SUB = 'rounded-[14px] border border-[#CFD8CA] bg-[#E8ECE1]';
@@ -77,7 +85,9 @@ function Section({
   return (
     <section
       className={
-        botanical
+        cyberpunk
+          ? CYBER_CARD
+          : botanical
           ? BOT_CARD
           : synth
           ? 'synth-config-card flex flex-col gap-[14px] p-4'
@@ -92,7 +102,9 @@ function Section({
     >
       <div
         className={
-          botanical
+          cyberpunk
+            ? 'flex items-center gap-3 border-b border-[#FF1E56]/30 pb-3'
+            : botanical
             ? 'flex items-center gap-3 border-b border-[#CFD8CA] pb-3'
             : synth
             ? 'flex items-center gap-3 border-b border-[#C9C6BE] pb-3'
@@ -122,7 +134,7 @@ function Section({
         >
           <span
             className={`material-symbols-outlined ${
-              synth || cockpit || botanical ? 'text-[18px]' : 'text-title-sm'
+              synth || cockpit || botanical || cyberpunk ? 'text-[18px]' : 'text-title-sm'
             }`}
             aria-hidden="true"
           >
@@ -141,7 +153,7 @@ function Section({
                 : nothing
                   ? 'font-headline text-[15px] font-semibold leading-tight text-[#F4F4F0]'
                   : cyberpunk
-                    ? 'font-mono text-[15px] font-bold uppercase tracking-wide text-[#FFAC41]'
+                    ? 'font-headline text-[15px] font-bold uppercase leading-tight tracking-wider text-[#FFAC41]'
                   : 'font-title text-title-sm text-dark-on-surface'
             }
           >
@@ -151,6 +163,8 @@ function Section({
             className={
               botanical
                 ? 'mt-0.5 block font-mono text-[11px] text-[#526356]'
+                : cyberpunk
+                ? 'mt-0.5 block font-mono text-[11px] text-[#9D6B82]'
                 : synth
                 ? 'mt-0.5 block font-mono text-[11px] text-[#52525B]'
                 : cockpit
@@ -197,8 +211,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
   const sectionTone = (fallback: string, alt = false) =>
     isCyberpunk
       ? alt
-        ? 'border-[#FFAC41]/50 bg-[#160B14] text-[#FFAC41]'
-        : 'border-[#FF1E56]/50 bg-[#160B14] text-[#FF1E56]'
+        ? 'border-[#FFAC41]/50 bg-[#FFAC41]/15 text-[#FFAC41]'
+        : 'border-[#FF1E56]/50 bg-[#FF1E56]/15 text-[#FF1E56]'
       : isCockpit
       ? alt
         ? 'border-[#10B981]/[0.42] bg-[#10B981]/[0.16] text-[#10B981]'
@@ -220,7 +234,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             ? 'border-[#EAB308] bg-[#242012] text-[#EAB308]'
             : 'border-[#84CC16] bg-[#252D20] text-[#84CC16]'
           : fallback;
-  const fieldClass = isBotanical
+  const fieldClass = isCyberpunk
+    ? CYBER_INPUT
+    : isBotanical
     ? BOT_INPUT
     : isSynth
     ? 'synth-config-input w-full px-3.5 py-2.5 font-mono text-[13px]'
@@ -229,7 +245,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
       : isNothing
         ? `${NOTHING_FIELD} font-body`
         : fieldClassDefault;
-  const selectClass = isBotanical
+  const selectClass = isCyberpunk
+    ? CYBER_SELECT
+    : isBotanical
     ? `appearance-none ${BOT_INPUT}`
     : isSynth
     ? 'synth-config-input w-full appearance-none px-3.5 py-2.5 pr-10 font-mono text-[13px]'
@@ -239,7 +257,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
         ? `appearance-none ${NOTHING_FIELD} pr-10 font-body`
         : 'recessed-glass-input w-full appearance-none rounded-sm py-gutter-sm pl-gutter-md pr-10 font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none';
   const labelClassSynth = 'flex flex-col gap-1.5';
-  const labelTextClass = isBotanical
+  const labelTextClass = isCyberpunk
+    ? 'text-[13px] font-medium text-[#FCE7F3]'
+    : isBotanical
     ? 'text-[13px] font-medium text-[#1F2A22]'
     : isSynth
     ? 'font-mono text-[13px] font-medium text-[#18181B]'
@@ -248,7 +268,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
       : isNothing
         ? 'font-body text-[13px] font-medium text-[#F4F4F0]'
         : 'font-label text-label-lg text-dark-on-surface';
-  const testResultClass = isBotanical
+  const testResultClass = isCyberpunk
+    ? 'rounded-none border p-3 font-mono text-[11px]'
+    : isBotanical
     ? 'rounded-[14px] border p-3 font-body text-[12px]'
     : isSynth
     ? 'rounded-[10px] border p-3 font-mono text-[12px]'
@@ -374,6 +396,15 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           ? `v${updater.update?.version ?? ''} available`
           : 'Up to date';
 
+  const cyberpunkStatus =
+    updater.status === 'checking'
+      ? 'CHECKING_FOR_UPDATES...'
+      : updater.status === 'error'
+        ? 'UPDATE_CHECK_FAILED'
+        : updater.status === 'available'
+          ? `V${updater.update?.version ?? ''}_AVAILABLE`
+          : 'UP_TO_DATE';
+
   return (
     <div
       className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col"
@@ -396,7 +427,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
       >
         <div
           className={
-            isBotanical
+            isCyberpunk
+              ? 'cyber-chamfer flex items-center justify-between gap-3 border border-[#FF1E56]/50 bg-[#160B14] px-gutter-md py-2.5'
+              : isBotanical
               ? 'flex items-center justify-between gap-3 rounded-[20px] border border-[#CFD8CA] bg-white px-3.5 py-2.5 shadow-[0_4px_16px_rgba(31,42,34,0.05)]'
               : isSynth
               ? 'synth-config-card flex items-center justify-between gap-3 px-3.5 py-2.5'
@@ -428,13 +461,13 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                     : isEditorial
                       ? 'flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(229,169,60,0.20)] bg-[#191512] text-[#F5EFE6] transition-colors hover:border-[#E5A93C]'
                       : isCyberpunk
-                        ? 'flex h-9 w-9 items-center justify-center rounded-none border border-[#FF1E56]/40 bg-[#160B14] text-[#FFAC41]'
+                        ? 'flex h-9 w-9 items-center justify-center rounded-none border border-[#FF1E56]/40 bg-[#24101E] text-[#FFAC41] transition-colors hover:border-[#FFAC41]'
                         : 'tray-glass-idle flex h-9 w-9 items-center justify-center rounded-full text-dark-on-surface-variant hover:text-dark-on-surface'
               }
             >
               <span
                 className={`material-symbols-outlined ${
-                  isEditorial || isCockpit || isSynth || isBotanical
+                  isEditorial || isCockpit || isSynth || isBotanical || isCyberpunk
                     ? 'text-[18px]'
                     : 'text-title-sm'
                 }`}
@@ -460,8 +493,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                 }
               >
                 {isCyberpunk ? (
-                  <span className="inline-flex items-center gap-2 font-mono text-[17px] font-bold uppercase tracking-wider text-white">
-                    <span className="h-4 w-1.5 bg-[#FF1E56]" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-2 font-headline text-[19px] font-bold uppercase tracking-widest text-white">
+                    <span className="h-5 w-2 bg-[#FF1E56]" aria-hidden="true" />
                     CONFIG // 2077
                   </span>
                 ) : (
@@ -480,7 +513,15 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             onClick={commit}
             disabled={!dirty}
             className={
-              isBotanical
+              isCyberpunk
+                ? `font-mono text-[11px] font-bold uppercase tracking-wider transition-colors ${
+                    saved
+                      ? 'text-[#10B981]'
+                      : dirty
+                        ? 'text-[#FF1E56]'
+                        : 'text-[#FFAC41]'
+                  }`
+                : isBotanical
                 ? `rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase transition-colors ${
                     saved
                       ? 'border-[#4A6B53] bg-[#4A6B53] text-white'
@@ -569,7 +610,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           title="Gemini API Key"
           subtitle="Stored only on this device"
         >
-          <label className={isSynth ? labelClassSynth : isBotanical ? 'flex flex-col gap-1.5' : labelClass}>
+          <label className={isBotanical || isSynth || isCyberpunk ? labelClassSynth : labelClass}>
             <span className={labelTextClass}>API key</span>
             <div className="relative">
               <input
@@ -580,7 +621,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                 autoComplete="off"
                 spellCheck={false}
                 className={
-                  isBotanical
+                  isCyberpunk
+                    ? `${CYBER_INPUT} pr-11`
+                    : isBotanical
                     ? `${fieldClass} w-full pr-11 font-mono`
                     : isSynth
                     ? `${fieldClass} pr-11`
@@ -596,7 +639,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                 onClick={() => setShowKey((value) => !value)}
                 aria-label={showKey ? 'Hide API key' : 'Show API key'}
                 className={`absolute right-2 top-1/2 -translate-y-1/2 ${
-                  isBotanical
+                  isCyberpunk
+                    ? 'text-[#9D6B82] transition-colors hover:text-[#FFAC41]'
+                    : isBotanical
                     ? 'text-[#526356]'
                     : isSynth
                     ? 'text-[#52525B]'
@@ -609,7 +654,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
               >
                 <span
                   className={`material-symbols-outlined ${
-                    isSynth || isBotanical ? 'text-[18px]' : 'text-title-sm'
+                    isSynth || isBotanical || isCyberpunk ? 'text-[18px]' : 'text-title-sm'
                   }`}
                   aria-hidden="true"
                 >
@@ -621,7 +666,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
 
           <p
             className={
-              isBotanical
+              isCyberpunk
+                ? 'text-[12px] leading-relaxed text-[#9D6B82]'
+                : isBotanical
                 ? 'text-[12px] leading-relaxed text-[#526356]'
                 : isSynth
                 ? 'font-mono text-[12px] leading-relaxed text-[#52525B]'
@@ -650,13 +697,13 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                 : isNothing
                   ? NOTHING_BTN
                   : isCyberpunk
-                    ? 'flex w-full items-center justify-center gap-gutter-sm rounded-none border border-[#FF1E56]/45 bg-[#160B14] py-2.5 font-mono text-label-sm font-bold uppercase tracking-wider text-white transition-colors hover:border-[#FF1E56] disabled:opacity-50'
+                    ? CYBER_BTN
                     : 'glass-btn flex w-full items-center justify-center gap-gutter-sm rounded-sm py-2.5 font-label text-label-lg font-semibold text-dark-primary disabled:opacity-50'
             }
           >
             <span
               className={`material-symbols-outlined ${
-                isCockpit || isSynth || isBotanical ? 'text-[17px]' : 'text-title-sm'
+                isCockpit || isSynth || isBotanical || isCyberpunk ? 'text-[17px]' : 'text-title-sm'
               } ${
                 isBotanical
                   ? 'text-[#4A6B53]'
@@ -686,7 +733,11 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           {testResult && (
             <p
               className={`${testResultClass} ${
-                isBotanical
+                isCyberpunk
+                  ? testResult.ok
+                    ? 'border-[#10B981]/50 bg-[#10B981]/10 text-[#10B981]'
+                    : 'border-[#FF1E56]/50 bg-[#FF1E56]/10 text-[#FF1E56]'
+                  : isBotanical
                   ? testResult.ok
                     ? 'border-[#4A6B53]/50 bg-[#4A6B53]/10 text-[#4A6B53]'
                     : 'border-[#C26D4A]/50 bg-[#C26D4A]/10 text-[#C26D4A]'
@@ -721,7 +772,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           title="Models"
           subtitle="Text and realtime voice"
         >
-          <label className={isBotanical || isSynth ? labelClassSynth : labelClass}>
+          <label className={isBotanical || isSynth || isCyberpunk ? labelClassSynth : labelClass}>
             <span className={labelTextClass}>Chat model</span>
             <div className="relative">
               <select
@@ -738,6 +789,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                         ? 'bg-[#E8ECE1] text-[#1F2A22]'
                         : isSynth
                         ? 'bg-[#DFDDD6] text-[#18181B]'
+                        : isCyberpunk
+                          ? 'bg-[#09060A] text-white'
                         : isCockpit
                           ? 'bg-[#0D1210]'
                           : 'bg-dark-surface-container'
@@ -751,6 +804,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                 className={`material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[18px] ${
                   isBotanical
                     ? 'hidden'
+                    : isCyberpunk
+                    ? 'text-[#9D6B82]'
                     : isSynth
                     ? 'text-[#52525B]'
                     : isCockpit
@@ -766,7 +821,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             </div>
           </label>
 
-          <label className={isBotanical || isSynth ? labelClassSynth : labelClass}>
+          <label className={isBotanical || isSynth || isCyberpunk ? labelClassSynth : labelClass}>
             <span className={labelTextClass}>Live voice model</span>
             <div className="relative">
               <select
@@ -783,6 +838,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                         ? 'bg-[#E8ECE1] text-[#1F2A22]'
                         : isSynth
                         ? 'bg-[#DFDDD6] text-[#18181B]'
+                        : isCyberpunk
+                          ? 'bg-[#09060A] text-white'
                         : isCockpit
                           ? 'bg-[#0D1210]'
                           : 'bg-dark-surface-container'
@@ -796,6 +853,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                 className={`material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[18px] ${
                   isBotanical
                     ? 'hidden'
+                    : isCyberpunk
+                    ? 'text-[#9D6B82]'
                     : isSynth
                     ? 'text-[#52525B]'
                     : isCockpit
@@ -824,7 +883,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           title="Voice & Persona"
           subtitle="How ATOM sounds and speaks to you"
         >
-          <label className={isBotanical || isSynth ? labelClassSynth : labelClass}>
+          <label className={isBotanical || isSynth || isCyberpunk ? labelClassSynth : labelClass}>
             <span className={labelTextClass}>Voice</span>
             <div className="relative">
               <select
@@ -841,6 +900,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                         ? 'bg-[#E8ECE1] text-[#1F2A22]'
                         : isSynth
                         ? 'bg-[#DFDDD6] text-[#18181B]'
+                        : isCyberpunk
+                          ? 'bg-[#09060A] text-white'
                         : isCockpit
                           ? 'bg-[#0D1210]'
                           : 'bg-dark-surface-container'
@@ -854,6 +915,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                 className={`material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[18px] ${
                   isBotanical
                     ? 'hidden'
+                    : isCyberpunk
+                    ? 'text-[#9D6B82]'
                     : isSynth
                     ? 'text-[#52525B]'
                     : isCockpit
@@ -869,7 +932,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             </div>
           </label>
 
-          <label className={isBotanical || isSynth ? labelClassSynth : labelClass}>
+          <label className={isBotanical || isSynth || isCyberpunk ? labelClassSynth : labelClass}>
             <span className={labelTextClass}>Preferred honorific</span>
             <input
               type="text"
@@ -893,7 +956,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           icon="eco"
           tone={sectionTone(
             'border-dark-primary/40 bg-dark-primary-container/20 text-dark-primary',
-            isCockpit || isEink
+            isCockpit || isEink || isCyberpunk
           )}
           title="Appearance & Battery"
           subtitle="Ambient effects & theme"
@@ -902,7 +965,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             type="button"
             onClick={onOpenThemes}
             className={
-              isBotanical
+              isCyberpunk
+                ? 'order-last flex w-full items-center justify-between gap-3 border-l-4 border-[#FF1E56] bg-[#1A0D18] px-3.5 py-3 text-left transition-colors'
+                : isBotanical
                 ? `order-last flex w-full items-center justify-between gap-2 ${BOT_SUB} px-3.5 py-3 text-left`
                 : isSynth
                 ? 'synth-config-sub order-last flex w-full items-center justify-between gap-2 px-3.5 py-3 text-left'
@@ -916,7 +981,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             <div className="min-w-0">
               <span
                 className={
-                  isBotanical
+                  isCyberpunk
+                    ? 'block text-[13px] font-medium text-[#FCE7F3]'
+                    : isBotanical
                     ? 'block text-[13px] font-medium text-[#1F2A22]'
                     : isSynth
                     ? 'block font-mono text-[13px] font-medium text-[#18181B]'
@@ -931,13 +998,21 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                           : 'block font-title text-title-sm text-dark-on-surface'
                 }
               >
-                {isBotanical || isSynth || isCockpit || isNothing || isEink || isEditorial
+                {isBotanical ||
+                isSynth ||
+                isCockpit ||
+                isNothing ||
+                isEink ||
+                isEditorial ||
+                isCyberpunk
                   ? 'Theme Selection'
                   : 'Theme'}
               </span>
               <span
                 className={
-                  isBotanical
+                  isCyberpunk
+                    ? 'block truncate font-mono text-[11px] uppercase text-[#FFAC41]'
+                    : isBotanical
                     ? 'block truncate font-mono text-[11px] text-[#4A6B53]'
                     : isSynth
                     ? 'block truncate font-mono text-[11px] text-[#FF5500]'
@@ -965,7 +1040,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             </div>
             <span
               className={`material-symbols-outlined shrink-0 ${
-                isBotanical
+                isCyberpunk
+                  ? 'text-[18px] text-[#FFAC41]'
+                  : isBotanical
                   ? 'text-[18px] text-[#526356]'
                   : isSynth
                   ? 'text-[18px] text-[#52525B]'
@@ -987,7 +1064,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             aria-checked={settings.fireflies}
             onClick={() => app.saveSettings({ fireflies: !settings.fireflies })}
             className={
-              isBotanical
+              isCyberpunk
+                ? 'flex w-full items-center justify-between gap-3 border-l-4 border-[#FF1E56] bg-[#1A0D18] px-3.5 py-3 text-left'
+                : isBotanical
                 ? `flex w-full items-center justify-between gap-2 ${BOT_SUB} px-3.5 py-3 text-left`
                 : isSynth
                 ? 'synth-config-sub flex w-full items-center justify-between gap-2 px-3.5 py-3 text-left'
@@ -1001,7 +1080,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             <span className="min-w-0">
               <span
                 className={
-                  isBotanical
+                  isCyberpunk
+                    ? 'block text-[13px] font-medium text-[#FCE7F3]'
+                    : isBotanical
                     ? 'block text-[13px] font-medium text-[#1F2A22]'
                     : isSynth
                     ? 'block font-mono text-[13px] font-medium text-[#18181B]'
@@ -1018,7 +1099,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
               >
                 Fireflies
               </span>
-              {!isEditorial && !isCockpit && !isSynth && !isBotanical && (
+              {!isEditorial && !isCockpit && !isSynth && !isBotanical && !isCyberpunk && (
                 <span
                   className={
                     isNothing
@@ -1033,7 +1114,13 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             <span
               aria-hidden="true"
               className={`relative shrink-0 transition-colors ${
-                isBotanical
+                isCyberpunk
+                  ? `h-[26px] w-[46px] rounded-[2px] border ${
+                      settings.fireflies
+                        ? 'border-[#FF1E56] bg-[#FF1E56]'
+                        : 'border-[#FF1E56]/40 bg-[#09060A]'
+                    }`
+                  : isBotanical
                   ? `h-[26px] w-[46px] rounded-full border ${
                       settings.fireflies
                         ? 'border-[#4A6B53] bg-[#4A6B53]'
@@ -1070,7 +1157,13 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             >
               <span
                 className={`absolute transition-transform ${
-                  isBotanical
+                  isCyberpunk
+                    ? `left-[3px] top-[3px] h-[18px] w-[18px] rounded-[1px] transition-transform ${
+                        settings.fireflies
+                          ? 'translate-x-[20px] bg-white'
+                          : 'bg-[#FCE7F3]'
+                      }`
+                    : isBotanical
                     ? `left-[3px] top-[3px] h-[18px] w-[18px] rounded-full transition-colors ${
                         settings.fireflies
                           ? 'translate-x-[20px] bg-white'
@@ -1121,7 +1214,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
         >
           <div
             className={
-              isBotanical
+              isCyberpunk
+                ? 'flex items-center justify-between gap-3 border-l-4 border-[#FF1E56] bg-[#1A0D18] px-3.5 py-3'
+                : isBotanical
                 ? `flex items-center justify-between gap-2 ${BOT_SUB} px-3.5 py-3`
                 : isSynth
                 ? 'synth-config-sub flex items-center justify-between gap-2 px-3.5 py-3'
@@ -1135,7 +1230,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             <div className="min-w-0">
               <span
                 className={
-                  isBotanical
+                  isCyberpunk
+                    ? 'block text-[13px] font-semibold text-[#FCE7F3]'
+                    : isBotanical
                     ? 'block text-[13px] font-semibold text-[#1F2A22]'
                     : isSynth
                     ? 'block font-mono text-[13px] font-semibold text-[#18181B]'
@@ -1154,7 +1251,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
               </span>
               <span
                 className={
-                  isBotanical
+                  isCyberpunk
+                    ? 'block font-mono text-[11px] text-[#9D6B82]'
+                    : isBotanical
                     ? 'block font-mono text-[11px] text-[#526356]'
                     : isSynth
                     ? 'block font-mono text-[11px] text-[#52525B]'
@@ -1170,7 +1269,17 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             </div>
             <span
               className={
-                isBotanical
+                isCyberpunk
+                  ? `shrink-0 border px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${
+                      updater.status === 'error'
+                        ? 'border-[#FF1E56] bg-[#FF1E56]/10 text-[#FF1E56]'
+                        : updater.status === 'available'
+                          ? 'border-[#FFAC41] bg-[#FFAC41]/10 text-[#FFAC41]'
+                          : updater.status === 'checking'
+                            ? 'border-[#FFAC41] bg-transparent text-[#FFAC41]'
+                            : 'border-[#FF1E56] bg-[#FF1E56]/10 text-[#FF1E56]'
+                    }`
+                  : isBotanical
                   ? `shrink-0 rounded-full border border-[#4A6B53] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#4A6B53] ${
                       updater.status === 'error' ? '!border-[#C26D4A] !text-[#C26D4A]' : ''
                     }`
@@ -1187,38 +1296,55 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                       : `shrink-0 rounded-full border px-gutter-sm py-0.5 font-mono text-label-sm uppercase ${updateBadgeTone}`
               }
             >
-              {(isBotanical || isEditorial || isCockpit || isSynth) && updater.status === 'idle'
+              {(isBotanical || isEditorial || isCockpit || isSynth || isCyberpunk) &&
+              updater.status === 'idle'
                 ? 'Current'
                 : updateBadgeLabel}
             </span>
           </div>
 
-          {(isBotanical || isNothing || isEink || isEditorial || isCockpit || isSynth) && (
+          {(isBotanical ||
+            isNothing ||
+            isEink ||
+            isEditorial ||
+            isCockpit ||
+            isSynth ||
+            isCyberpunk) && (
             <p
-              className={`text-[12px] font-medium ${
-                isBotanical
-                  ? 'text-[#4A6B53]'
-                  : isSynth
-                  ? 'text-[#FF5500]'
-                  : isCockpit
-                  ? 'text-[#F59E0B]'
-                  : isNothing
-                    ? 'text-[#D71921]'
-                    : isEink
-                      ? 'text-[#B45309]'
-                      : 'text-[#E5A93C]'
-              }`}
+              className={
+                isCyberpunk
+                  ? `font-mono text-[11px] font-bold uppercase tracking-wider ${
+                      updater.status === 'error' ? 'text-[#FF1E56]' : 'text-[#FFAC41]'
+                    }`
+                  : `text-[12px] font-medium ${
+                      isBotanical
+                        ? 'text-[#4A6B53]'
+                        : isSynth
+                        ? 'text-[#FF5500]'
+                        : isCockpit
+                        ? 'text-[#F59E0B]'
+                        : isNothing
+                          ? 'text-[#D71921]'
+                          : isEink
+                            ? 'text-[#B45309]'
+                            : 'text-[#E5A93C]'
+                    }`
+              }
             >
-              {isBotanical || isEditorial || isCockpit || isSynth
-                ? editorialStatus
-                : nothingStatus}
+              {isCyberpunk
+                ? cyberpunkStatus
+                : isBotanical || isEditorial || isCockpit || isSynth
+                  ? editorialStatus
+                  : nothingStatus}
             </p>
           )}
 
           {pendingUpdate && (
             <div
               className={
-                isBotanical
+                isCyberpunk
+                  ? 'flex flex-col gap-3 border border-[#FFAC41]/40 bg-[#09060A] p-3.5'
+                  : isBotanical
                   ? 'flex flex-col gap-3 rounded-[14px] border border-[#CFD8CA] bg-[#E8ECE1] p-4'
                   : isSynth
                   ? 'synth-config-sub flex flex-col gap-3 p-4'
@@ -1232,7 +1358,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
               <div className="min-w-0">
                 <span
                   className={
-                    isBotanical
+                    isCyberpunk
+                      ? 'block truncate font-headline text-[14px] font-bold uppercase tracking-wide text-white'
+                      : isBotanical
                       ? 'block truncate text-[13px] font-semibold text-[#1F2A22]'
                       : isSynth
                       ? 'block truncate font-mono text-[13px] font-semibold text-[#18181B]'
@@ -1245,7 +1373,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                 </span>
                 <span
                   className={
-                    isBotanical
+                    isCyberpunk
+                      ? 'block font-mono text-[11px] text-[#FFAC41]'
+                      : isBotanical
                       ? 'block font-mono text-[11px] text-[#4A6B53]'
                       : isSynth
                       ? 'block font-mono text-[11px] text-[#FF5500]'
@@ -1262,7 +1392,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
               </div>
               <div
                 className={
-                  isBotanical
+                  isCyberpunk
+                    ? 'no-scrollbar max-h-40 overflow-y-auto whitespace-pre-wrap font-body text-[12px] text-[#9D6B82]'
+                    : isBotanical
                     ? 'no-scrollbar max-h-40 overflow-y-auto whitespace-pre-wrap font-body text-[12px] text-[#526356]'
                     : isSynth
                     ? 'no-scrollbar max-h-40 overflow-y-auto whitespace-pre-wrap font-mono text-[12px] text-[#52525B]'
@@ -1277,7 +1409,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                 type="button"
                 onClick={() => updater.openDownload(pendingUpdate)}
                 className={
-                  isBotanical
+                  isCyberpunk
+                    ? 'flex w-full items-center justify-center gap-2 rounded-none border border-[#FFAC41]/60 bg-[#FFAC41]/10 px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#FFAC41] transition-colors hover:bg-[#FFAC41]/20'
+                    : isBotanical
                     ? `${BOT_BTN} !text-[#4A6B53]`
                     : isSynth
                     ? 'synth-config-btn flex w-full items-center justify-center gap-2 px-4 py-2.5 font-mono text-[13px] font-semibold !text-[#FF5500]'
@@ -1312,13 +1446,13 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                 : isNothing
                   ? NOTHING_BTN
                   : isCyberpunk
-                    ? 'flex w-full items-center justify-center gap-gutter-sm rounded-none border border-[#FF1E56]/45 bg-[#160B14] py-2.5 font-mono text-label-sm font-bold uppercase tracking-wider text-white transition-colors hover:border-[#FF1E56] disabled:opacity-50'
+                    ? CYBER_BTN
                     : 'glass-btn flex w-full items-center justify-center gap-gutter-sm rounded-sm py-2.5 font-label text-label-lg font-semibold text-dark-primary disabled:opacity-50'
             }
           >
             <span
               className={`material-symbols-outlined ${
-                isCockpit || isSynth || isBotanical ? 'text-[17px]' : 'text-title-sm'
+                isCockpit || isSynth || isBotanical || isCyberpunk ? 'text-[17px]' : 'text-title-sm'
               } ${
                 updater.checking ? 'animate-spin' : ''
               }`}
@@ -1345,7 +1479,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
         >
           <div
             className={
-              isBotanical
+              isCyberpunk
+                ? 'flex items-center justify-between gap-2 border-l-4 border-[#FF1E56] bg-[#1A0D18] px-3.5 py-2.5 font-mono text-[11px] text-[#9D6B82]'
+                : isBotanical
                 ? `flex items-center justify-between ${BOT_SUB} px-3.5 py-2.5 font-mono text-[11px] text-[#526356]`
                 : isSynth
                 ? 'synth-config-sub flex items-center justify-between px-3.5 py-2.5 font-mono text-[11px] text-[#52525B]'
@@ -1359,11 +1495,15 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             <span>
               {app.store.data.checklist.length} tasks · {app.store.data.agenda.length} events · {app.store.data.notes.length} logs
             </span>
-            <span>On-device JSON</span>
+            <span className={isCyberpunk ? 'uppercase tracking-wide text-[#FFAC41]' : undefined}>
+              On-device JSON
+            </span>
           </div>
           <div
             className={
-              isCockpit || isSynth || isBotanical ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-2 gap-gutter-sm'
+              isCockpit || isSynth || isBotanical || isCyberpunk
+                ? 'grid grid-cols-2 gap-3'
+                : 'grid grid-cols-2 gap-gutter-sm'
             }
           >
             <button
@@ -1371,7 +1511,15 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
               disabled={exportState === 'saving'}
               onClick={() => void handleExport()}
               className={
-                isBotanical
+                isCyberpunk
+                  ? `flex items-center justify-center gap-2 rounded-none border px-3 py-2.5 font-mono text-[11px] font-bold uppercase tracking-wider transition-colors disabled:opacity-70 ${
+                      exportState === 'done'
+                        ? 'border-[#10B981]/60 bg-[#10B981]/10 text-[#10B981]'
+                        : exportState === 'error'
+                          ? 'border-[#FF1E56]/60 bg-[#FF1E56]/10 text-[#FF1E56]'
+                          : 'border-[#FF1E56]/50 bg-[#160B14] text-white hover:border-[#FFAC41] hover:text-[#FFAC41]'
+                    }`
+                  : isBotanical
                   ? `flex items-center justify-center gap-2 rounded-[14px] border bg-[#E8ECE1] px-3 py-2.5 text-[13px] font-semibold transition-transform active:scale-[0.98] disabled:opacity-70 ${
                       exportState === 'done'
                         ? 'border-[#4A6B53]/60 text-[#4A6B53]'
@@ -1413,9 +1561,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
               }
             >
               <span
-                className={`material-symbols-outlined ${isSynth || isBotanical ? 'text-[17px]' : 'text-[16px]'} ${
-                  exportState === 'saving' ? 'animate-spin' : ''
-                }`}
+                className={`material-symbols-outlined ${
+                  isSynth || isBotanical || isCyberpunk ? 'text-[17px]' : 'text-[16px]'
+                } ${exportState === 'saving' ? 'animate-spin' : ''}`}
                 aria-hidden="true"
               >
                 {exportState === 'saving'
@@ -1436,7 +1584,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             </button>
             <label
               className={
-                isBotanical
+                isCyberpunk
+                  ? 'flex cursor-pointer items-center justify-center gap-2 rounded-none border border-[#FF1E56]/50 bg-[#160B14] px-3 py-2.5 font-mono text-[11px] font-bold uppercase tracking-wider text-white transition-colors hover:border-[#FFAC41] hover:text-[#FFAC41]'
+                  : isBotanical
                   ? 'flex cursor-pointer items-center justify-center gap-2 rounded-[14px] border border-[#CFD8CA] bg-[#E8ECE1] px-3 py-2.5 text-[13px] font-semibold text-[#1F2A22]'
                   : isSynth
                   ? 'synth-config-btn flex cursor-pointer items-center justify-center gap-2 px-3 py-2.5 font-mono text-[13px] font-semibold text-[#18181B]'
@@ -1448,7 +1598,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
               }
             >
               <span
-                className={`material-symbols-outlined ${isSynth || isBotanical ? 'text-[17px]' : 'text-[16px]'}`}
+                className={`material-symbols-outlined ${
+                  isSynth || isBotanical || isCyberpunk ? 'text-[17px]' : 'text-[16px]'
+                }`}
                 aria-hidden="true"
               >
                 download
@@ -1470,7 +1622,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
 
         <p
           className={
-            isBotanical
+            isCyberpunk
+              ? 'text-center text-[11px] leading-relaxed text-[#9D6B82]'
+              : isBotanical
               ? 'text-center text-[11px] leading-relaxed text-[#526356]'
               : isSynth
               ? 'text-center font-mono text-[11px] leading-relaxed text-[#52525B]'
@@ -1487,7 +1641,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
 
         <p
           className={
-            isBotanical
+            isCyberpunk
+              ? 'text-center font-mono text-[11px] text-[#9D6B82]'
+              : isBotanical
               ? 'text-center font-mono text-[11px] text-[#526356]'
               : isSynth
               ? 'text-center font-mono text-[11px] text-[#52525B]'
