@@ -211,29 +211,35 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
           </button>
         </header>
 
-        <main className="flex flex-1 flex-col items-center justify-center gap-gutter-lg">
-          <EditorialHalo energy={energy} active={active} />
-          <div className="flex max-w-xs flex-col items-center gap-gutter-sm text-center">
-            {app.liveModelText ? (
-              <p className="font-display text-headline-md leading-snug text-[#EFE7DE]">
-                “{app.liveModelText}”
-              </p>
-            ) : (
-              !active &&
-              !app.liveUserText && (
-                <p className="font-body text-body-sm leading-relaxed text-[#A89B8E]">
-                  Tap Start Voice Session for a live, hands-free conversation.
-                </p>
-              )
-            )}
-            {app.liveUserText && (
-              <p className="font-body text-body-sm italic leading-relaxed text-[#A89B8E]">
-                {app.liveUserText}
-              </p>
-            )}
+        <main className="flex flex-1 flex-col items-center justify-center">
+          <div className="relative flex w-full flex-col items-center">
+            <EditorialHalo energy={energy} active={active} />
+            <div
+              className="no-scrollbar absolute inset-x-0 top-full mt-gutter-lg flex max-h-[24vh] flex-col items-center gap-gutter-sm overflow-y-auto text-center"
+            >
+              <div className="flex max-w-xs flex-col items-center gap-gutter-sm text-center">
+                {app.liveModelText ? (
+                  <p className="font-display text-headline-md leading-snug text-[#EFE7DE]">
+                    “{app.liveModelText}”
+                  </p>
+                ) : (
+                  !active &&
+                  !app.liveUserText && (
+                    <p className="font-body text-body-sm leading-relaxed text-[#A89B8E]">
+                      Tap Start Voice Session for a live, hands-free conversation.
+                    </p>
+                  )
+                )}
+                {app.liveUserText && (
+                  <p className="font-body text-body-sm italic leading-relaxed text-[#A89B8E]">
+                    {app.liveUserText}
+                  </p>
+                )}
+              </div>
+              {startOrKeyCta}
+              {errorBlock}
+            </div>
           </div>
-          {startOrKeyCta}
-          {errorBlock}
         </main>
 
         <footer className="flex items-center justify-around rounded-full border border-[#382F29] bg-[#221D1A] p-2.5">
@@ -311,33 +317,37 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
           </div>
         </header>
 
-        <main className="flex flex-1 flex-col justify-center gap-gutter-md">
-          <div className="border border-[#232A27] bg-[#101513] p-3">
-            <div className="mb-2 flex justify-between font-mono text-[10px] text-[#6B7280]">
-              <span>PITCH: +2.4dB</span>
-              <span>GAIN: AUTO</span>
+        <main className="flex flex-1 flex-col justify-center">
+          <div className="relative w-full">
+            <div className="border border-[#232A27] bg-[#101513] p-3">
+              <div className="mb-2 flex justify-between font-mono text-[10px] text-[#6B7280]">
+                <span>PITCH: +2.4dB</span>
+                <span>GAIN: AUTO</span>
+              </div>
+              <RibbonCanvas energy={energy} active={active} themeId={themeId} />
             </div>
-            <RibbonCanvas energy={energy} active={active} themeId={themeId} />
-          </div>
 
-          <div className="max-h-[24vh] overflow-y-auto border-l-2 border-[#F59E0B] bg-[#161D1A] p-3 font-mono text-body-sm text-[#E5E7EB]">
-            {app.liveModelText && <p>“{app.liveModelText}”</p>}
-            {app.liveUserText && (
-              <p className={app.liveModelText ? 'mt-1 italic text-[#9CA3AF]' : 'italic'}>
-                “{app.liveUserText}”
-              </p>
-            )}
-            {!app.liveModelText && !app.liveUserText && (
-              <p className="text-[#9CA3AF]">
-                {active
-                  ? 'Listening...'
-                  : 'Tap Start Voice Session for a live, hands-free conversation.'}
-              </p>
-            )}
-          </div>
+            <div className="no-scrollbar absolute inset-x-0 top-full mt-gutter-md flex max-h-[28vh] flex-col gap-gutter-md overflow-y-auto">
+              <div className="max-h-[22vh] overflow-y-auto border-l-2 border-[#F59E0B] bg-[#161D1A] p-3 font-mono text-body-sm text-[#E5E7EB]">
+                {app.liveModelText && <p>“{app.liveModelText}”</p>}
+                {app.liveUserText && (
+                  <p className={app.liveModelText ? 'mt-1 italic text-[#9CA3AF]' : 'italic'}>
+                    “{app.liveUserText}”
+                  </p>
+                )}
+                {!app.liveModelText && !app.liveUserText && (
+                  <p className="text-[#9CA3AF]">
+                    {active
+                      ? 'Listening...'
+                      : 'Tap Start Voice Session for a live, hands-free conversation.'}
+                  </p>
+                )}
+              </div>
 
-          {startOrKeyCta}
-          {errorBlock}
+              {startOrKeyCta}
+              {errorBlock}
+            </div>
+          </div>
         </main>
 
         <footer className="grid grid-cols-4 divide-x divide-[#232A27] border border-[#232A27] bg-[#101513]">
@@ -466,9 +476,13 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
         </header>
 
         <div className="flex w-full flex-1 flex-col items-center justify-center">
-          <RibbonCanvas energy={energy} active={active} themeId={themeId} />
-          {startOrKeyCta}
-          {errorBlock}
+          <div className="relative flex w-full flex-col items-center">
+            <RibbonCanvas energy={energy} active={active} themeId={themeId} />
+            <div className="no-scrollbar absolute inset-x-0 top-full mt-gutter-md flex max-h-[16vh] w-full flex-col items-center gap-gutter-sm overflow-y-auto">
+              {startOrKeyCta}
+              {errorBlock}
+            </div>
+          </div>
         </div>
 
         <section
@@ -502,15 +516,19 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
         </header>
 
         <div className="flex w-full flex-1 flex-col items-center justify-center">
-          <RibbonCanvas energy={energy} active={active} themeId={themeId} />
-          {startOrKeyCta}
-          {errorBlock}
+          <div className="relative flex w-full flex-col items-center">
+            <RibbonCanvas energy={energy} active={active} themeId={themeId} />
+            <div className="no-scrollbar absolute inset-x-0 top-full mt-gutter-md flex max-h-[16vh] w-full flex-col items-center gap-gutter-sm overflow-y-auto">
+              {startOrKeyCta}
+              {errorBlock}
+            </div>
+          </div>
         </div>
 
         <div className="relative flex items-end justify-between gap-gutter-md">
           <section
             aria-label="Voice transcript"
-            className="flex max-h-[28vh] min-w-0 flex-1 flex-col justify-end"
+            className="flex max-h-[200px] min-w-0 flex-1 flex-col justify-end"
           >
             {transcriptList}
           </section>
@@ -589,25 +607,29 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
           </button>
         </header>
 
-        <main className="flex flex-1 flex-col justify-center gap-gutter-md p-gutter-md">
-          <div className="border border-[#384036] bg-[#0B0D0A] p-3">
-            <div className="mb-2 flex items-center justify-between font-mono text-[10px] text-[#A3B19B]">
-              <span>CH1: MIC_IN</span>
-              <span>16KHZ / PCM</span>
+        <main className="flex flex-1 flex-col justify-center p-gutter-md">
+          <div className="relative">
+            <div className="border border-[#384036] bg-[#0B0D0A] p-3">
+              <div className="mb-2 flex items-center justify-between font-mono text-[10px] text-[#A3B19B]">
+                <span>CH1: MIC_IN</span>
+                <span>16KHZ / PCM</span>
+              </div>
+              <div className="border border-[#252A23] bg-[#070907]">
+                <RibbonCanvas energy={energy} active={active} themeId={themeId} />
+              </div>
             </div>
-            <div className="border border-[#252A23] bg-[#070907]">
-              <RibbonCanvas energy={energy} active={active} themeId={themeId} />
-            </div>
-            {startOrKeyCta}
-            {errorBlock}
-          </div>
 
-          <section
-            aria-label="Voice transcript"
-            className="flex max-h-[28vh] min-h-[84px] flex-col justify-end border border-[#2B3129] bg-[#181B17] p-3 font-mono text-body-sm text-[#E5E9E3]"
-          >
-            {transcriptList}
-          </section>
+            <div className="no-scrollbar absolute inset-x-0 top-full mt-gutter-md flex max-h-[30vh] flex-col gap-gutter-md overflow-y-auto">
+              {startOrKeyCta}
+              {errorBlock}
+              <section
+                aria-label="Voice transcript"
+                className="flex max-h-[20vh] min-h-[84px] flex-col justify-end overflow-y-auto border border-[#2B3129] bg-[#181B17] p-3 font-mono text-body-sm text-[#E5E9E3]"
+              >
+                {transcriptList}
+              </section>
+            </div>
+          </div>
         </main>
 
         <footer className="grid grid-cols-4 divide-x divide-[#333A31] border-t border-[#333A31] bg-[#1E221D]">
@@ -669,92 +691,132 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
     return (
       <div
         className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col border-x border-[#0A0A0A] bg-white"
-        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+        style={{
+          paddingTop: 'env(safe-area-inset-top, 0px)',
+          paddingBottom: 'env(safe-area-inset-bottom, 0px)'
+        }}
       >
-        <header className="grid grid-cols-3 border-b-2 border-[#0A0A0A] safe-top">
-          <div className="col-span-2 border-r border-[#0A0A0A] p-gutter-md">
-            <span className="block font-mono text-[10px] uppercase tracking-widest text-[#DC2626]">
-              VOICE / {state.label}
+        <header className="flex items-center justify-between border-b-2 border-[#0A0A0A] px-gutter-md py-3">
+          <div className="flex items-center gap-2">
+            <span className="inline-block h-4 w-4 bg-[#DC2626]" aria-hidden="true" />
+            <span className="font-headline text-headline-md font-bold uppercase text-[#0A0A0A]">
+              VOICE
             </span>
-            <h1 className="font-headline text-headline-lg font-bold uppercase tracking-tight text-[#0A0A0A]">
-              Live Audio
-            </h1>
           </div>
-          <button
-            type="button"
-            onClick={app.triggerBargeIn}
-            className="flex flex-col justify-between bg-[#F5F5F5] p-gutter-md text-left"
-          >
-            <span className="font-mono text-[10px] uppercase text-[#525252]">TIMER</span>
-            <span className="font-mono text-headline-md font-bold tabular-nums text-[#0A0A0A]">
-              {mm}:{ss}
-            </span>
-          </button>
+          <span className="font-mono text-body-sm font-bold tabular-nums text-[#0A0A0A]">
+            {mm}:{ss}
+          </span>
         </header>
 
-        <div className="flex flex-col items-center justify-center border-b border-[#0A0A0A] py-2">
-          <RibbonCanvas energy={energy} active={active} themeId={themeId} />
-          {startOrKeyCta}
-          {errorBlock}
-        </div>
+        <main className="flex flex-1 flex-col justify-center p-gutter-md">
+          <div className="relative">
+            <div className="border-2 border-[#0A0A0A] p-gutter-md">
+              <RibbonCanvas energy={energy} active={active} themeId={themeId} />
+            </div>
+            {(app.liveModelText ||
+              app.liveUserText ||
+              !active ||
+              app.audio.micError ||
+              app.error) && (
+              <div className="no-scrollbar absolute inset-x-0 top-full mt-gutter-md flex max-h-[140px] flex-col gap-2 overflow-y-auto">
+                {app.liveModelText && (
+                  <p className="text-left font-headline text-headline-md font-bold leading-snug text-[#0A0A0A]">
+                    {app.liveModelText}
+                  </p>
+                )}
+                {app.liveUserText && (
+                  <p className="text-right font-headline text-headline-md font-bold leading-snug text-[#525252]">
+                    {app.liveUserText}
+                  </p>
+                )}
+                {!active && (
+                  <div className="flex">
+                    {hasApiKey ? (
+                      <button
+                        type="button"
+                        onClick={() => void app.startLiveVoice()}
+                        className="inline-flex items-center gap-1.5 bg-[#0A0A0A] px-4 py-2 font-mono text-[11px] uppercase text-white transition-colors hover:bg-[#171717]"
+                      >
+                        <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                          mic
+                        </span>
+                        <span>Start session</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={onOpenConfig}
+                        className="inline-flex items-center gap-1.5 bg-[#0A0A0A] px-4 py-2 font-mono text-[11px] uppercase text-white transition-colors hover:bg-[#171717]"
+                      >
+                        <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                          key
+                        </span>
+                        <span>Add API key</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+                {app.audio.micError && (
+                  <p className="font-body text-body-sm text-[#DC2626]">{app.audio.micError}</p>
+                )}
+                {app.error && (
+                  <p className="font-body text-body-sm text-[#DC2626]">{app.error}</p>
+                )}
+              </div>
+            )}
+          </div>
+        </main>
 
-        <section
-          aria-label="Voice transcript"
-          className="flex flex-1 flex-col justify-end p-gutter-md"
-        >
-          {transcriptList}
-        </section>
-
-        <div className="grid grid-cols-4 divide-x divide-[#0A0A0A] border-t-2 border-[#0A0A0A] bg-white">
+        <footer className="grid grid-cols-4 divide-x divide-[#0A0A0A] border-t-2 border-[#0A0A0A] bg-white">
           <button
             type="button"
             onClick={app.audio.toggleMicMute}
             aria-label={app.audio.micMuted ? 'Unmute microphone' : 'Mute microphone'}
-            className={`flex flex-col items-center justify-center gap-1 py-3 font-mono text-[10px] uppercase ${
-              app.audio.micMuted ? 'bg-[#0A0A0A] text-white' : 'text-[#0A0A0A]'
+            className={`flex items-center justify-center py-4 transition-colors ${
+              app.audio.micMuted
+                ? 'bg-[#0A0A0A] text-white'
+                : 'text-[#0A0A0A] hover:bg-[#F5F5F5]'
             }`}
           >
             <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
               {app.audio.micMuted ? 'mic_off' : 'mic'}
             </span>
-            MIC
           </button>
           <button
             type="button"
             onClick={app.audio.toggleSpeakerMute}
             aria-label={app.audio.speakerMuted ? 'Unmute speaker' : 'Mute speaker'}
-            className={`flex flex-col items-center justify-center gap-1 py-3 font-mono text-[10px] uppercase ${
-              app.audio.speakerMuted ? 'bg-[#0A0A0A] text-white' : 'text-[#0A0A0A]'
+            className={`flex items-center justify-center py-4 transition-colors ${
+              app.audio.speakerMuted
+                ? 'bg-[#0A0A0A] text-white'
+                : 'text-[#0A0A0A] hover:bg-[#F5F5F5]'
             }`}
           >
             <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
               {app.audio.speakerMuted ? 'volume_off' : 'volume_up'}
             </span>
-            SPK
           </button>
           <button
             type="button"
             onClick={onMinimize}
             aria-label="Minimize voice session"
-            className="flex flex-col items-center justify-center gap-1 py-3 font-mono text-[10px] uppercase text-[#0A0A0A]"
+            className="flex items-center justify-center py-4 text-[#0A0A0A] transition-colors hover:bg-[#F5F5F5]"
           >
             <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
               picture_in_picture_alt
             </span>
-            MIN
           </button>
           <button
             type="button"
             onClick={end}
             aria-label="End voice session"
-            className="flex flex-col items-center justify-center gap-1 bg-[#DC2626] py-3 font-mono text-[10px] font-bold uppercase text-white"
+            className="flex items-center justify-center bg-[#DC2626] py-4 text-white transition-colors hover:bg-[#B91C1C]"
           >
             <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
               call_end
             </span>
-            END
           </button>
-        </div>
+        </footer>
       </div>
     );
   }
@@ -826,12 +888,14 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
         </header>
 
         <main className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 flex-col items-center justify-center">
-          <div className="w-full">
-            <RibbonCanvas energy={energy} active={active} themeId={themeId} />
-          </div>
-          <div className="pointer-events-auto">
-            {startOrKeyCta}
-            {errorBlock}
+          <div className="relative w-full">
+            <div className="w-full">
+              <RibbonCanvas energy={energy} active={active} themeId={themeId} />
+            </div>
+            <div className="no-scrollbar pointer-events-auto absolute inset-x-0 top-full mt-gutter-md flex max-h-[20vh] flex-col items-center gap-gutter-sm overflow-y-auto">
+              {startOrKeyCta}
+              {errorBlock}
+            </div>
           </div>
         </main>
 
@@ -860,15 +924,20 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
           </div>
         </header>
 
-        <main className="flex flex-1 flex-col justify-center gap-gutter-md">
-          <div className="border border-[#10B981]/35 bg-[#070E09] p-3">
-            <div className="mb-2 font-mono text-[10px] text-[#34D399]">// FFT_AUDIO_SPECTRUM</div>
-            <RibbonCanvas energy={energy} active={active} themeId={themeId} />
-            {startOrKeyCta}
-            {errorBlock}
-          </div>
-          <div className="max-h-[24vh] overflow-y-auto border border-[#10B981]/25 bg-[#08120B] p-3 font-mono text-body-sm text-[#D1FAE5]">
-            {transcriptList}
+        <main className="flex flex-1 flex-col justify-center">
+          <div className="relative">
+            <div className="border border-[#10B981]/35 bg-[#070E09] p-3">
+              <div className="mb-2 font-mono text-[10px] text-[#34D399]">// FFT_AUDIO_SPECTRUM</div>
+              <RibbonCanvas energy={energy} active={active} themeId={themeId} />
+            </div>
+
+            <div className="no-scrollbar absolute inset-x-0 top-full mt-gutter-md flex max-h-[30vh] flex-col gap-gutter-sm overflow-y-auto">
+              {startOrKeyCta}
+              {errorBlock}
+              <div className="max-h-[20vh] overflow-y-auto border border-[#10B981]/25 bg-[#08120B] p-3 font-mono text-body-sm text-[#D1FAE5]">
+                {transcriptList}
+              </div>
+            </div>
           </div>
         </main>
 
@@ -927,48 +996,52 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
           </span>
         </header>
 
-        <main className="flex flex-1 flex-col items-center justify-center gap-gutter-lg">
-          <BotanicalPetals
-            energy={
-              app.status === 'speaking'
-                ? Math.min(0.5, 0.08 + app.audio.level * 0.5)
-                : energy
-            }
-            active={active}
-          />
-          {(app.liveModelText || app.liveUserText) && (
-            <p className="max-w-xs text-center font-headline text-headline-md font-semibold text-[#1E2D24]">
-              “{app.liveModelText || app.liveUserText}”
-            </p>
-          )}
-          {!active && (
-            <div className="flex max-w-[320px] flex-col items-center gap-gutter-sm px-gutter-md text-center">
-              {hasApiKey ? (
-                <button
-                  type="button"
-                  onClick={() => void app.startLiveVoice()}
-                  className="flex items-center gap-gutter-sm rounded-full bg-[#2F4F3E] px-gutter-lg py-2.5 font-body text-body-sm font-medium text-[#F3F4EE] transition-colors hover:bg-[#254031]"
-                >
-                  <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
-                    mic
-                  </span>
-                  Start Voice Session
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={onOpenConfig}
-                  className="flex items-center gap-gutter-sm rounded-full bg-[#C97A5B]/15 px-gutter-lg py-2.5 font-body text-body-sm font-medium text-[#C97A5B]"
-                >
-                  <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
-                    key
-                  </span>
-                  Add API key to talk
-                </button>
+        <main className="flex flex-1 flex-col items-center justify-center">
+          <div className="relative flex w-full flex-col items-center">
+            <BotanicalPetals
+              energy={
+                app.status === 'speaking'
+                  ? Math.min(0.5, 0.08 + app.audio.level * 0.5)
+                  : energy
+              }
+              active={active}
+            />
+            <div className="no-scrollbar absolute inset-x-0 top-full mt-gutter-md flex max-h-[24vh] flex-col items-center gap-gutter-md overflow-y-auto text-center">
+              {(app.liveModelText || app.liveUserText) && (
+                <p className="max-w-xs text-center font-headline text-headline-md font-semibold text-[#1E2D24]">
+                  “{app.liveModelText || app.liveUserText}”
+                </p>
               )}
+              {!active && (
+                <div className="flex max-w-[320px] flex-col items-center gap-gutter-sm px-gutter-md text-center">
+                  {hasApiKey ? (
+                    <button
+                      type="button"
+                      onClick={() => void app.startLiveVoice()}
+                      className="flex items-center gap-gutter-sm rounded-full bg-[#2F4F3E] px-gutter-lg py-2.5 font-body text-body-sm font-medium text-[#F3F4EE] transition-colors hover:bg-[#254031]"
+                    >
+                      <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                        mic
+                      </span>
+                      Start Voice Session
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={onOpenConfig}
+                      className="flex items-center gap-gutter-sm rounded-full bg-[#C97A5B]/15 px-gutter-lg py-2.5 font-body text-body-sm font-medium text-[#C97A5B]"
+                    >
+                      <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                        key
+                      </span>
+                      Add API key to talk
+                    </button>
+                  )}
+                </div>
+              )}
+              {errorBlock}
             </div>
-          )}
-          {errorBlock}
+          </div>
         </main>
 
         <footer className="flex items-center justify-around rounded-full bg-[#1E2D24] p-2.5">
@@ -1049,21 +1122,26 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
           </button>
         </header>
 
-        <main className="flex flex-1 flex-col justify-center gap-gutter-md">
-          <div className="flex flex-col gap-gutter-sm rounded-md border-2 border-[#383834] bg-[#1D1D1B] p-gutter-md">
-            <div className="flex justify-between font-mono text-[10px] text-[#9A9A92]">
-              <span>TAPE: A1</span>
-              <span className="text-[#FF5500]">● REC</span>
+        <main className="flex flex-1 flex-col justify-center">
+          <div className="relative">
+            <div className="flex flex-col gap-gutter-sm rounded-md border-2 border-[#383834] bg-[#1D1D1B] p-gutter-md">
+              <div className="flex justify-between font-mono text-[10px] text-[#9A9A92]">
+                <span>TAPE: A1</span>
+                <span className="text-[#FF5500]">● REC</span>
+              </div>
+              <RibbonCanvas energy={energy} active={active} themeId={themeId} />
             </div>
-            <RibbonCanvas energy={energy} active={active} themeId={themeId} />
+
+            <div className="no-scrollbar absolute inset-x-0 top-full mt-gutter-md flex max-h-[28vh] flex-col gap-gutter-md overflow-y-auto">
+              {(app.liveModelText || app.liveUserText) && (
+                <div className="rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] p-3 font-mono text-body-sm text-[#1C1C1A]">
+                  {`“${app.liveModelText || app.liveUserText}”`}
+                </div>
+              )}
+              {startOrKeyCta}
+              {errorBlock}
+            </div>
           </div>
-          {(app.liveModelText || app.liveUserText) && (
-            <div className="rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] p-3 font-mono text-body-sm text-[#1C1C1A]">
-              {`“${app.liveModelText || app.liveUserText}”`}
-            </div>
-          )}
-          {startOrKeyCta}
-          {errorBlock}
         </main>
 
         <footer className="flex items-center justify-around rounded-md border border-[#C5C1B8] bg-[#DCD9D2] p-3">
@@ -1144,47 +1222,52 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
           </button>
         </header>
 
-        <main className="flex flex-1 flex-col justify-center gap-gutter-md">
-          <div className="cyber-chamfer border border-[#FF1E56]/45 bg-[#120911] p-gutter-md">
-            <RibbonCanvas energy={energy} active={active} themeId={themeId} />
-          </div>
-          <div className="border-l-4 border-[#FF1E56] bg-[#1A0D18] p-3 font-mono text-body-sm text-white">
-            {quote ? (
-              <p>“{quote}”</p>
-            ) : (
-              active && !app.audio.micMuted && app.status !== 'idle' ? (
-                <p className="text-[#9D6B82]">Listening...</p>
-              ) : null
-            )}
-          </div>
-          {!active && (
-            <div className="flex justify-center">
-              {hasApiKey ? (
-                <button
-                  type="button"
-                  onClick={() => void app.startLiveVoice()}
-                  className="flex items-center gap-2 bg-[#FFAC41] px-gutter-lg py-2.5 font-mono text-[11px] font-bold uppercase text-[#09060A] transition-colors hover:bg-[#FFC46B]"
-                >
-                  <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
-                    mic
-                  </span>
-                  START_SESSION
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={onOpenConfig}
-                  className="flex items-center gap-2 border border-[#FFAC41]/60 bg-[#09060A] px-gutter-lg py-2.5 font-mono text-[11px] font-bold uppercase text-[#FFAC41] transition-colors hover:border-[#FFAC41]"
-                >
-                  <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
-                    key
-                  </span>
-                  ADD_API_KEY
-                </button>
-              )}
+        <main className="flex flex-1 flex-col justify-center">
+          <div className="relative">
+            <div className="cyber-chamfer border border-[#FF1E56]/45 bg-[#120911] p-gutter-md">
+              <RibbonCanvas energy={energy} active={active} themeId={themeId} />
             </div>
-          )}
-          {errorBlock}
+
+            <div className="no-scrollbar absolute inset-x-0 top-full mt-gutter-md flex max-h-[28vh] flex-col gap-gutter-md overflow-y-auto">
+              <div className="border-l-4 border-[#FF1E56] bg-[#1A0D18] p-3 font-mono text-body-sm text-white">
+                {quote ? (
+                  <p>“{quote}”</p>
+                ) : (
+                  active && !app.audio.micMuted && app.status !== 'idle' ? (
+                    <p className="text-[#9D6B82]">Listening...</p>
+                  ) : null
+                )}
+              </div>
+              {!active && (
+                <div className="flex justify-center">
+                  {hasApiKey ? (
+                    <button
+                      type="button"
+                      onClick={() => void app.startLiveVoice()}
+                      className="flex items-center gap-2 bg-[#FFAC41] px-gutter-lg py-2.5 font-mono text-[11px] font-bold uppercase text-[#09060A] transition-colors hover:bg-[#FFC46B]"
+                    >
+                      <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                        mic
+                      </span>
+                      START_SESSION
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={onOpenConfig}
+                      className="flex items-center gap-2 border border-[#FFAC41]/60 bg-[#09060A] px-gutter-lg py-2.5 font-mono text-[11px] font-bold uppercase text-[#FFAC41] transition-colors hover:border-[#FFAC41]"
+                    >
+                      <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                        key
+                      </span>
+                      ADD_API_KEY
+                    </button>
+                  )}
+                </div>
+              )}
+              {errorBlock}
+            </div>
+          </div>
         </main>
 
         <footer className="grid grid-cols-4 divide-x divide-[#FF1E56]/30 border-t-2 border-[#FF1E56] bg-[#120911]">
@@ -1243,6 +1326,9 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
   const isTelemetry = false;
   // 5. Brutalist
   const isBrutal = theme.id === 'brutalist';
+  const isEink = theme.id === 'eink';
+  const isMaterial = theme.id === 'material';
+  const showTranscriptControls = isNothing || isEink || isBrutal;
 
   return (
     <div
@@ -1376,40 +1462,52 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
       )}
 
       {/* Visualizer Container */}
-      <div
-        className={`flex flex-col items-center justify-center overflow-hidden ${
-          isNothing
-            ? 'flex-1 rounded-2xl border border-dashed border-white/[0.15] bg-[#111114] p-4'
-            : theme.id === 'material'
-              ? 'flex-1 rounded-[28px] border border-white/10 bg-[#1E1C22] p-5'
-              : theme.id === 'eink'
+      {isMaterial ? (
+        <div className="flex flex-1 flex-col overflow-hidden rounded-[28px] border border-white/10 bg-[#1E1C22] p-5">
+          <div className="flex min-h-0 flex-1 items-center justify-center">
+            <RibbonCanvas energy={energy} active={active} themeId={themeId} />
+          </div>
+          <div className="no-scrollbar mt-4 flex h-[20vh] min-h-[96px] shrink-0 flex-col gap-2 overflow-y-auto">
+            <div className="w-full rounded-[20px] border border-white/10 bg-[#25232A] px-4 py-3 text-center">
+              {transcriptList}
+            </div>
+            {startOrKeyCta}
+            {errorBlock}
+          </div>
+        </div>
+      ) : (
+        <div
+          className={`flex flex-col items-center justify-center overflow-hidden ${
+            isNothing
+              ? 'flex-1 rounded-2xl border border-dashed border-white/[0.15] bg-[#111114] p-4'
+              : isEink
                 ? 'flex-1 gap-gutter-lg'
                 : isBrutal
                   ? 'my-auto rounded-sm border-2 border-[#111111] bg-white p-gutter-md shadow-[4px_4px_0_#111111]'
                   : 'smoked-glass-panel rounded-lg py-2'
-        }`}
-      >
-        <RibbonCanvas energy={energy} active={active} themeId={themeId} />
-        {theme.id === 'material' && (
-          <div className="mt-4 w-full max-h-[22vh] overflow-y-auto rounded-[20px] border border-white/10 bg-[#25232A] px-4 py-3 text-center">
-            {transcriptList}
-          </div>
-        )}
-        {startOrKeyCta}
-        {errorBlock}
-      </div>
+          }`}
+        >
+          <RibbonCanvas energy={energy} active={active} themeId={themeId} />
+          {!showTranscriptControls && (
+            <>
+              {startOrKeyCta}
+              {errorBlock}
+            </>
+          )}
+        </div>
+      )}
 
       {/* Transcript Area */}
-      {theme.id !== 'material' && (
+      {!isMaterial && (
         <section
           aria-label="Voice transcript"
           className={
             isNothing
-              ? 'flex max-h-[22vh] min-h-0 flex-col justify-center overflow-y-auto rounded-2xl border border-dashed border-white/[0.15] bg-[#161618] px-gutter-md py-4 text-center'
-              : theme.id === 'eink'
-                ? 'flex max-h-[22vh] min-h-0 flex-col justify-center overflow-y-auto px-gutter-md py-2 text-center'
+              ? 'flex h-[22vh] min-h-0 flex-col justify-center overflow-y-auto rounded-2xl border border-dashed border-white/[0.15] bg-[#161618] px-gutter-md py-4 text-center'
+              : isEink
+                ? 'flex h-[22vh] min-h-0 flex-col justify-center overflow-y-auto px-gutter-md py-2 text-center'
                 : isBrutal
-                  ? 'mb-auto flex max-h-[24vh] min-h-[110px] flex-col justify-between gap-2 overflow-y-auto rounded-sm border-2 border-[#111111] bg-[#FFFDF9] p-gutter-md shadow-[4px_4px_0_#111111]'
+                  ? 'mb-auto flex h-[24vh] min-h-[110px] flex-col justify-between gap-2 overflow-y-auto rounded-sm border-2 border-[#111111] bg-[#FFFDF9] p-gutter-md shadow-[4px_4px_0_#111111]'
                   : 'smoked-glass-panel flex min-h-0 flex-1 flex-col justify-end rounded-lg p-gutter-md'
           }
         >
@@ -1419,6 +1517,12 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
             </span>
           )}
           {transcriptList}
+          {showTranscriptControls && (
+            <div className="mt-2 flex flex-col items-center gap-gutter-sm">
+              {startOrKeyCta}
+              {errorBlock}
+            </div>
+          )}
         </section>
       )}
 

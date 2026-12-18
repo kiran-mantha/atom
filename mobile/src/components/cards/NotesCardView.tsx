@@ -159,6 +159,8 @@ export function NotesCardView({
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'botanical';
   const isCyberpunk =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'cyberpunk';
+  const isSwiss =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'swiss';
 
   const openNew = () => {
     const id = onAdd('', '');
@@ -178,12 +180,18 @@ export function NotesCardView({
         minimalBotanical={isBotanical}
         minimalBotanicalSubtitle={isBotanical}
         minimalCyberpunkSubtitle={isCyberpunk}
+        swissFlush={isSwiss}
+        swissEyebrow="04 / NOTES"
+        swissStatLabel="MARKDOWN"
+        swissStatValue={String(notes.length).padStart(2, '0')}
         onClose={onClose}
       >
         {/* Top bar: Back, Edit/Preview toggle, and Delete at top-right */}
         <div
           className={
-            isCyberpunk
+            isSwiss
+              ? 'flex items-center justify-between gap-gutter-sm border-b border-[#0A0A0A] px-gutter-md py-3'
+              : isCyberpunk
               ? 'flex items-center justify-between gap-gutter-sm border-b border-[#FF1E56]/30 pb-gutter-sm'
               : isBotanical
               ? 'flex items-center justify-between gap-gutter-sm border-b border-[#DCE2D6] pb-gutter-sm'
@@ -206,7 +214,9 @@ export function NotesCardView({
             type="button"
             onClick={() => setActiveId(null)}
             className={
-              isCyberpunk
+              isSwiss
+                ? 'inline-flex items-center gap-1 bg-[#0A0A0A] px-2.5 py-1.5 font-mono text-[10px] uppercase text-white transition-colors hover:bg-[#171717]'
+                : isCyberpunk
                 ? 'flex items-center gap-1 border border-[#FF1E56]/40 bg-[#09060A] px-2.5 py-1.5 font-mono text-[10px] uppercase text-[#FFAC41] transition-colors hover:border-[#FFAC41]'
                 : isBotanical
                 ? 'inline-flex items-center gap-1 rounded-full border border-[#D4DDD0] bg-[#F3F4EE] px-3 py-1.5 font-body text-body-sm text-[#2F4F3E] transition-colors hover:border-[#2F4F3E]'
@@ -239,7 +249,9 @@ export function NotesCardView({
               type="button"
               onClick={() => setPreview((p) => !p)}
               className={
-                isCyberpunk
+                isSwiss
+                  ? 'bg-[#DC2626] px-2.5 py-1.5 font-mono text-[10px] uppercase text-white transition-colors hover:bg-[#B91C1C]'
+                  : isCyberpunk
                   ? 'border border-[#FFAC41]/60 bg-[#FFAC41]/15 px-2.5 py-1.5 font-mono text-[10px] uppercase text-[#FFAC41] transition-colors hover:bg-[#FFAC41]/25'
                   : isBotanical
                   ? 'rounded-full bg-[#2F4F3E] px-3.5 py-2 font-body text-body-sm font-medium text-[#F3F4EE] transition-colors hover:bg-[#254031]'
@@ -266,7 +278,9 @@ export function NotesCardView({
               }}
               aria-label="Delete note"
               className={
-                isCyberpunk
+                isSwiss
+                  ? 'flex h-8 w-8 items-center justify-center border border-[#0A0A0A] bg-white text-[#525252] transition-colors hover:text-[#DC2626]'
+                  : isCyberpunk
                   ? 'flex h-8 w-8 items-center justify-center border border-[#FF1E56]/40 bg-[#09060A] text-[#9D6B82] transition-colors hover:text-[#FF1E56]'
                   : isBotanical
                   ? 'flex h-9 w-9 items-center justify-center rounded-full border border-[#DCE2D6] bg-[#F3F4EE] text-[#7D9183] transition-colors hover:text-[#B91C1C]'
@@ -296,7 +310,9 @@ export function NotesCardView({
           onChange={(e) => onUpdate(activeNote.id, e.target.value, activeNote.content)}
           placeholder="Title..."
           className={
-            isCyberpunk
+            isSwiss
+              ? 'w-full border-b border-[#0A0A0A] bg-white px-gutter-md py-3 font-body text-body-md font-medium text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none'
+              : isCyberpunk
               ? 'border border-[#FF1E56]/40 bg-[#09060A] px-3 py-2 font-mono text-body-sm text-white placeholder:text-[#7F3D57] focus:border-[#FFAC41] focus:outline-none'
               : isBotanical
               ? 'rounded-full border border-[#D4DDD0] bg-[#F3F4EE] px-4 py-2.5 font-body text-body-sm text-[#1E2D24] placeholder:text-[#7D9183] focus:border-[#2F4F3E] focus:outline-none'
@@ -317,7 +333,9 @@ export function NotesCardView({
         {preview ? (
           <div
             className={
-              isCyberpunk
+              isSwiss
+                ? 'no-scrollbar flex-1 min-h-0 overflow-y-auto bg-white px-gutter-md py-3'
+                : isCyberpunk
                 ? 'no-scrollbar flex-1 min-h-0 overflow-y-auto border border-[#FF1E56]/30 bg-[#09060A] p-gutter-md'
                 : isBotanical
                 ? 'no-scrollbar flex-1 min-h-0 overflow-y-auto rounded-[16px] border border-[#DCE2D6] bg-[#F3F4EE] p-gutter-md'
@@ -339,7 +357,9 @@ export function NotesCardView({
             ) : (
               <p
                 className={
-                  isCyberpunk
+                  isSwiss
+                    ? 'font-body text-body-sm text-[#525252]'
+                    : isCyberpunk
                     ? 'font-mono text-body-sm text-[#9D6B82]'
                     : isBotanical
                     ? 'font-body text-body-sm text-[#4E6B58]'
@@ -358,7 +378,9 @@ export function NotesCardView({
             onChange={(e) => onUpdate(activeNote.id, activeNote.title, e.target.value)}
             placeholder="Write your note..."
             className={
-              isCyberpunk
+              isSwiss
+                ? 'no-scrollbar flex-1 min-h-0 w-full resize-none border-0 bg-white px-gutter-md py-3 font-body text-body-sm text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none'
+                : isCyberpunk
                 ? 'no-scrollbar flex-1 min-h-0 w-full resize-none border border-[#FF1E56]/30 bg-[#09060A] p-gutter-md font-mono text-body-sm text-white placeholder:text-[#7F3D57] focus:border-[#FFAC41] focus:outline-none'
                 : isBotanical
                 ? 'no-scrollbar flex-1 min-h-0 w-full resize-none rounded-[16px] border border-[#DCE2D6] bg-[#F3F4EE] p-gutter-md font-body text-body-sm text-[#1E2D24] placeholder:text-[#7D9183] focus:border-[#2F4F3E] focus:outline-none'
@@ -401,6 +423,10 @@ export function NotesCardView({
       minimalBotanical={isBotanical}
       minimalBotanicalSubtitle={isBotanical}
       minimalCyberpunkSubtitle={isCyberpunk}
+      swissFlush={isSwiss}
+      swissEyebrow="04 / NOTES"
+      swissStatLabel="MARKDOWN"
+      swissStatValue={String(notes.length).padStart(2, '0')}
       synthBadge={
         isSynth ? (
           <div className="shrink-0 rounded-sm border border-[#44443E] bg-[#2C2C28] px-3 py-1 font-mono text-headline-md text-[#FF5500]">
@@ -471,7 +497,9 @@ export function NotesCardView({
       {!isSpatial && !isEditorial && !isCockpit && !isBotanical && !isCyberpunk && (
         <div
           className={
-            isSynth
+            isSwiss
+              ? 'border-b border-[#0A0A0A] px-gutter-md py-3'
+              : isSynth
               ? 'flex items-center'
               : isTerminal
               ? 'flex items-center'
@@ -486,7 +514,9 @@ export function NotesCardView({
             type="button"
             onClick={openNew}
             className={
-              isSynth
+              isSwiss
+                ? 'inline-flex items-center gap-1.5 bg-[#0A0A0A] px-4 py-2 font-mono text-[11px] uppercase text-white transition-colors hover:bg-[#171717]'
+                : isSynth
                 ? 'te-key-orange inline-flex items-center gap-1.5 rounded-sm bg-[#FF5500] px-4 py-2 font-mono text-[11px] font-bold text-white transition-opacity hover:opacity-90'
                 : isTerminal
                 ? 'bg-[#34D399] px-3 py-1.5 font-mono text-[11px] font-bold text-[#042F21] transition-opacity hover:opacity-90'
@@ -505,15 +535,17 @@ export function NotesCardView({
               '+ NEW_NOTE.MD'
             ) : (
               <>
-                {(isBrutalist || isSynth) && (
+                {(isBrutalist || isSynth || isSwiss) && (
                   <span
-                    className={`material-symbols-outlined ${isSynth ? 'text-[16px]' : 'text-[18px]'}`}
+                    className={`material-symbols-outlined ${
+                      isSwiss || isSynth ? 'text-[16px]' : 'text-[18px]'
+                    }`}
                     aria-hidden="true"
                   >
                     add
                   </span>
                 )}
-                <span>{isSynth ? 'NEW NOTE' : 'New note'}</span>
+                <span>{isSynth || isSwiss ? 'NEW NOTE' : 'New note'}</span>
               </>
             )}
           </button>
@@ -522,7 +554,9 @@ export function NotesCardView({
 
       <div
         className={`no-scrollbar flex flex-1 min-h-0 flex-col overflow-y-auto ${
-          isUtility
+          isSwiss
+            ? 'divide-y divide-[#0A0A0A]'
+            : isUtility
             ? '-mx-gutter-md divide-y divide-[#252A23]'
             : isCockpit
               ? 'gap-gutter-xs'
@@ -530,7 +564,18 @@ export function NotesCardView({
         }`}
       >
         {notes.length === 0 &&
-          (isCyberpunk ? (
+          (isSwiss ? (
+            <div className="flex flex-1 min-h-[260px] flex-col items-center justify-center gap-3 px-6 text-center">
+              <div className="flex h-12 w-12 items-center justify-center border border-[#0A0A0A] text-[#DC2626]">
+                <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                  description
+                </span>
+              </div>
+              <p className="max-w-[240px] font-body text-body-sm text-[#525252]">
+                No notes yet. Tap New note to create a markdown document.
+              </p>
+            </div>
+          ) : isCyberpunk ? (
             <div className="flex flex-1 min-h-[260px] flex-col items-center justify-center gap-3 border border-dashed border-[#FF1E56]/30 bg-[#09060A] px-4 text-center">
               <span className="material-symbols-outlined text-title-md text-[#FF1E56]" aria-hidden="true">
                 description
@@ -627,7 +672,9 @@ export function NotesCardView({
               setPreview(note.content.trim().length > 0);
             }}
             className={
-              isCyberpunk
+              isSwiss
+                ? 'flex items-start gap-3 px-gutter-md py-4 text-left'
+                : isCyberpunk
                 ? `flex items-start gap-3 border-l-4 bg-[#1A0D18] p-3 text-left transition-colors ${
                     idx % 2 === 0 ? 'border-[#FF1E56]' : 'border-[#FFAC41]'
                   }`
@@ -642,7 +689,7 @@ export function NotesCardView({
                 : 'smoked-glass-subcard flex items-start gap-gutter-sm rounded-sm p-gutter-md text-left transition-colors hover:border-dark-primary/40'
             }
           >
-            {!isUtility && (
+            {!isUtility && !isSwiss && (
               <span
                 className={`material-symbols-outlined mt-0.5 text-title-sm ${
                   isCyberpunk
@@ -665,7 +712,9 @@ export function NotesCardView({
             <div className="min-w-0 flex-1">
               <p
                 className={`truncate ${
-                  isCyberpunk
+                  isSwiss
+                    ? 'font-body text-body-md font-medium text-[#0A0A0A]'
+                    : isCyberpunk
                     ? 'font-headline text-body-md font-semibold text-white'
                     : isBotanical
                     ? 'font-body text-body-md text-[#1E2D24]'
@@ -680,7 +729,9 @@ export function NotesCardView({
               </p>
               <span
                 className={`block font-mono uppercase ${
-                  isCyberpunk
+                  isSwiss
+                    ? `text-[10px] ${idx % 2 === 0 ? 'text-[#DC2626]' : 'text-[#525252]'}`
+                    : isCyberpunk
                     ? `text-[11px] ${idx % 2 === 0 ? 'text-[#FF1E56]' : 'text-[#FFAC41]'}`
                     : isBotanical
                     ? 'text-mono-xs text-[#4E6B58]'
@@ -693,7 +744,11 @@ export function NotesCardView({
                     : `text-mono-xs ${isUtility ? 'mt-1 text-[#EAB308]' : 'text-dark-on-surface-variant'}`
                 }`}
               >
-                {isUtility ? `MARKDOWN · ${formatStamp(note.updatedAt)}` : formatStamp(note.updatedAt)}
+                {isSwiss
+                  ? `MARKDOWN · ${formatStamp(note.updatedAt)}`
+                  : isUtility
+                    ? `MARKDOWN · ${formatStamp(note.updatedAt)}`
+                    : formatStamp(note.updatedAt)}
               </span>
             </div>
             {isUtility && (

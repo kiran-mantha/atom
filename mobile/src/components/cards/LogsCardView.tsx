@@ -95,6 +95,8 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'botanical';
   const isCyberpunk =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'cyberpunk';
+  const isSwiss =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'swiss';
 
   const shiftMonth = (delta: number) => {
     setCalMonth(({ year, month }) => {
@@ -124,15 +126,25 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
     <CardShell
       icon="history"
       tone="secondary"
-      title={isCockpit ? 'Flight Logs' : isCyberpunk ? 'Event Logs' : 'Logs'}
       subtitle={
         isTerminal
           ? `${visibleLogs.length}_${selectedDate === todayIso ? 'TODAY' : selectedDate === yesterdayIso ? 'YESTERDAY' : selectedDate}`
           : `${visibleLogs.length} Entr${visibleLogs.length === 1 ? 'y' : 'ies'} · ${selectedDate === todayIso ? 'Today' : selectedDate === yesterdayIso ? 'Yesterday' : selectedDate}`
       }
+      title={isCockpit ? 'Flight Logs' : isCyberpunk ? 'Event Logs' : isSwiss ? 'Daily Logs' : 'Logs'}
       minimalEditorial={isEditorial}
       minimalCockpit={isCockpit}
       minimalBotanical={isBotanical}
+      swissFlush={isSwiss}
+      swissEyebrow="02 / LOGS"
+      swissStatLabel={
+        selectedDate === todayIso
+          ? 'TODAY'
+          : selectedDate === yesterdayIso
+            ? 'YESTERDAY'
+            : selectedDate
+      }
+      swissStatValue={String(visibleLogs.length).padStart(2, '0')}
       synthBadge={
         isSynth ? (
           <div className="shrink-0 rounded-sm border border-[#44443E] bg-[#2C2C28] px-3 py-1 font-mono text-headline-md text-[#FF5500]">
@@ -179,13 +191,21 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
     >
       {/* Date selector pills + customized calendar toggle */}
       <div
-        className={`flex items-center justify-between ${isCockpit || isSynth || isCyberpunk ? 'gap-2' : 'gap-gutter-xs'} ${
-          isCyberpunk ? 'font-mono text-[11px]' : ''
-        } ${
-          isUtility ? '-mx-gutter-md -mt-gutter-md border-b border-[#2B3129] bg-[#141713] px-gutter-md py-2.5' : ''
+        className={`flex items-center justify-between ${
+          isSwiss
+            ? 'border-b border-[#0A0A0A] px-gutter-md py-2'
+            : `${isCockpit || isSynth || isCyberpunk ? 'gap-2' : 'gap-gutter-xs'} ${
+                isCyberpunk ? 'font-mono text-[11px]' : ''
+              } ${
+                isUtility ? '-mx-gutter-md -mt-gutter-md border-b border-[#2B3129] bg-[#141713] px-gutter-md py-2.5' : ''
+              }`
         }`}
       >
-        <div className={`flex items-center ${isCockpit || isSynth || isCyberpunk ? 'gap-2' : 'gap-gutter-xs'}`}>
+        <div
+          className={`flex items-center ${
+            isSwiss ? 'gap-3' : isCockpit || isSynth || isCyberpunk ? 'gap-2' : 'gap-gutter-xs'
+          }`}
+        >
           {[
             { label: 'Today', ymd: todayIso },
             { label: 'Yesterday', ymd: yesterdayIso }
@@ -200,7 +220,13 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                   setCalendarOpen(false);
                 }}
                 className={
-                  isBotanical
+                  isSwiss
+                    ? `border px-2.5 py-1 font-mono text-[10px] uppercase transition-colors ${
+                        active
+                          ? 'border-[#DC2626] bg-[#DC2626] text-white'
+                          : 'border-[#0A0A0A] bg-white text-[#0A0A0A]'
+                      }`
+                    : isBotanical
                     ? `rounded-full px-3 py-1 font-mono text-[11px] transition-colors ${
                         active
                           ? 'bg-[#2F4F3E] text-[#F3F4EE]'
@@ -280,7 +306,9 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
             aria-label="Choose log date"
             aria-expanded={calendarOpen}
             className={
-              isBotanical
+              isSwiss
+                ? 'ml-auto font-mono text-[10px] text-[#525252] transition-colors hover:text-[#0A0A0A]'
+                : isBotanical
                 ? 'ml-auto font-mono text-[11px] text-[#6B8F71] transition-colors hover:text-[#2F4F3E]'
                 : isSynth
                 ? 'ml-auto font-mono text-[11px] text-[#52524D] transition-colors hover:text-[#1C1C1A]'
@@ -305,7 +333,7 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                       }`
             }
           >
-            {!isTerminal && !isEditorial && !isCockpit && !isSynth && !isBotanical && !isCyberpunk && (
+            {!isTerminal && !isEditorial && !isCockpit && !isSynth && !isBotanical && !isCyberpunk && !isSwiss && (
               <span
                 className={`material-symbols-outlined text-[15px] ${isUtility ? 'text-[#84CC16]' : ''}`}
                 aria-hidden="true"
@@ -320,28 +348,54 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
 
       {/* Customized Calendar Popover */}
       {calendarOpen && (
-        <div className="smoked-glass-subcard rounded-md p-gutter-sm flex flex-col gap-gutter-xs">
+        <div
+          className={
+            isSwiss
+              ? 'mx-gutter-md my-gutter-sm flex flex-col gap-gutter-xs border border-[#0A0A0A] bg-white p-gutter-sm'
+              : 'smoked-glass-subcard rounded-md p-gutter-sm flex flex-col gap-gutter-xs'
+          }
+        >
           <div className="flex items-center justify-between px-1">
             <button
               type="button"
               onClick={() => shiftMonth(-1)}
               aria-label="Previous month"
-              className="flex h-7 w-7 items-center justify-center rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container-high"
+              className={
+                isSwiss
+                  ? 'flex h-7 w-7 items-center justify-center rounded-none text-[#0A0A0A] hover:bg-[#F5F5F5]'
+                  : 'flex h-7 w-7 items-center justify-center rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container-high'
+              }
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
             </button>
-            <span className="font-title text-title-sm text-dark-on-surface">{monthLabel}</span>
+            <span
+              className={
+                isSwiss
+                  ? 'font-mono text-[10px] uppercase text-[#0A0A0A]'
+                  : 'font-title text-title-sm text-dark-on-surface'
+              }
+            >
+              {monthLabel}
+            </span>
             <button
               type="button"
               onClick={() => shiftMonth(1)}
               aria-label="Next month"
-              className="flex h-7 w-7 items-center justify-center rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container-high"
+              className={
+                isSwiss
+                  ? 'flex h-7 w-7 items-center justify-center rounded-none text-[#0A0A0A] hover:bg-[#F5F5F5]'
+                  : 'flex h-7 w-7 items-center justify-center rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container-high'
+              }
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
             </button>
           </div>
 
-          <div className="grid grid-cols-7 text-center font-mono text-mono-xs text-dark-on-surface-variant">
+          <div
+            className={`grid grid-cols-7 text-center font-mono text-mono-xs ${
+              isSwiss ? 'text-[#525252]' : 'text-dark-on-surface-variant'
+            }`}
+          >
             {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
               <span key={i} className="py-1">{d}</span>
             ))}
@@ -362,18 +416,32 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                     setSelectedDate(ymd);
                     setCalendarOpen(false);
                   }}
-                  className={`relative flex h-8 flex-col items-center justify-center rounded-sm font-mono text-mono-xs transition-colors ${
-                    isSelected
-                      ? 'bg-dark-secondary text-dark-on-secondary font-semibold'
-                      : isToday
-                        ? 'border border-dark-primary/60 text-dark-primary'
-                        : 'text-dark-on-surface hover:bg-dark-surface-container-high'
+                  className={`relative flex h-8 flex-col items-center justify-center font-mono text-mono-xs transition-colors ${
+                    isSwiss
+                      ? isSelected
+                        ? 'bg-[#DC2626] font-semibold text-white'
+                        : isToday
+                          ? 'border border-[#0A0A0A] text-[#0A0A0A]'
+                          : 'rounded-none text-[#0A0A0A] hover:bg-[#F5F5F5]'
+                      : isSelected
+                        ? 'rounded-sm bg-dark-secondary text-dark-on-secondary font-semibold'
+                        : isToday
+                          ? 'rounded-sm border border-dark-primary/60 text-dark-primary'
+                          : 'rounded-sm text-dark-on-surface hover:bg-dark-surface-container-high'
                   }`}
                 >
                   <span>{day}</span>
                   {hasLogs && (
                     <span
-                      className={`h-1 w-1 rounded-full ${isSelected ? 'bg-dark-on-secondary' : 'bg-dark-secondary'}`}
+                      className={`h-1 w-1 rounded-full ${
+                        isSwiss
+                          ? isSelected
+                            ? 'bg-white'
+                            : 'bg-[#DC2626]'
+                          : isSelected
+                            ? 'bg-dark-on-secondary'
+                            : 'bg-dark-secondary'
+                      }`}
                     />
                   )}
                 </button>
@@ -385,15 +453,19 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
 
       {/* Direct log input (defaults to Today) */}
       <form
-        className={`flex items-center ${isCockpit || isCyberpunk ? 'gap-gutter-xs' : 'gap-gutter-sm'} ${
-          isTerminal
-            ? 'border border-[#10B981]/35 bg-[#030604] px-2.5 py-1.5'
-            : isUtility
-              ? '-mx-gutter-md border-b border-[#2B3129] bg-[#141713] p-gutter-md'
-              : isNiagara
-                ? 'flex-row-reverse'
-                : ''
-        }`}
+        className={
+          isSwiss
+            ? 'flex items-center border-b border-[#0A0A0A]'
+            : `flex items-center ${isCockpit || isCyberpunk ? 'gap-gutter-xs' : 'gap-gutter-sm'} ${
+                isTerminal
+                  ? 'border border-[#10B981]/35 bg-[#030604] px-2.5 py-1.5'
+                  : isUtility
+                    ? '-mx-gutter-md border-b border-[#2B3129] bg-[#141713] p-gutter-md'
+                    : isNiagara
+                      ? 'flex-row-reverse'
+                      : ''
+              }`
+        }
         onSubmit={(event) => {
           event.preventDefault();
           submit();
@@ -409,7 +481,9 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           placeholder={
-            isBotanical
+            isSwiss
+              ? `Add log for ${selectedDate === todayIso ? 'today' : selectedDate}...`
+              : isBotanical
               ? 'Add a mindful log...'
               : isCyberpunk
               ? 'APPEND_LOG...'
@@ -423,7 +497,9 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
           }
           maxLength={300}
           className={
-            isBotanical
+            isSwiss
+              ? 'min-w-0 flex-1 rounded-none border-0 bg-white px-gutter-md py-3 font-body text-body-sm text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none'
+              : isBotanical
               ? 'flex-1 rounded-full border border-[#D4DDD0] bg-[#F3F4EE] px-4 py-2.5 font-body text-body-sm text-[#1E2D24] placeholder:text-[#7D9183] focus:border-[#2F4F3E] focus:outline-none'
               : isCyberpunk
               ? 'flex-1 border border-[#FF1E56]/40 bg-[#09060A] px-3 py-2 font-mono text-body-sm text-white placeholder:text-[#7F3D57] focus:border-[#FFAC41] focus:outline-none'
@@ -445,7 +521,9 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
           aria-label="Add log entry"
           disabled={!draft.trim()}
           className={
-            isBotanical
+            isSwiss
+              ? 'flex shrink-0 items-center justify-center self-stretch bg-[#0A0A0A] px-5 font-mono text-label-sm font-medium uppercase text-white transition-colors hover:bg-[#171717] disabled:opacity-40'
+              : isBotanical
               ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#C97A5B] text-white transition-colors hover:bg-[#B86A4C] disabled:opacity-40'
               : isCyberpunk
               ? 'flex h-10 w-10 shrink-0 items-center justify-center bg-[#FFAC41] text-[#09060A] transition-colors hover:bg-[#FFC46B] disabled:opacity-40'
@@ -464,6 +542,8 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
         >
           {isTerminal ? (
             '[ENTER]'
+          ) : isSwiss ? (
+            'ADD'
           ) : (
             <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
               add
@@ -474,7 +554,9 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
 
       <div
         className={`no-scrollbar flex flex-1 min-h-0 flex-col overflow-y-auto ${
-          isUtility
+          isSwiss
+            ? 'divide-y divide-[#0A0A0A]'
+            : isUtility
             ? '-mx-gutter-md divide-y divide-[#252A23]'
             : isCockpit
               ? 'gap-gutter-xs'
@@ -484,7 +566,9 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
         {visibleLogs.length === 0 && (
           <p
             className={
-              isSynth
+              isSwiss
+                ? 'py-gutter-lg text-center font-body text-body-sm text-[#525252]'
+                : isSynth
                 ? 'py-gutter-lg text-center font-mono text-[11px] uppercase text-[#787670]'
                 : isCyberpunk
                 ? 'py-gutter-lg text-center font-mono text-[11px] uppercase text-[#9D6B82]'
@@ -498,10 +582,16 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
           <div
             key={entry.id}
             className={`flex items-start ${
-              isEditorial || isBotanical ? 'gap-3' : 'gap-gutter-sm'
+              isSwiss
+                ? 'gap-3 px-gutter-md py-4'
+                : isEditorial || isBotanical
+                ? 'gap-3'
+                : 'gap-gutter-sm'
             } ${
               isBotanical
                 ? 'rounded-[16px] bg-[#F3F4EE] p-3.5'
+                : isSwiss
+                ? ''
                 : isSynth
                 ? 'te-key rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] p-3'
                 : isCyberpunk
@@ -521,7 +611,7 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                       : 'smoked-glass-subcard rounded-sm p-gutter-md'
             }`}
           >
-            {!isTerminal && !isCockpit && !isSynth && !isCyberpunk && (
+            {!isTerminal && !isCockpit && !isSynth && !isCyberpunk && !isSwiss && (
               <span
                 className={`material-symbols-outlined mt-0.5 ${
                   isBotanical ? 'text-[18px]' : 'text-title-sm'
@@ -544,7 +634,9 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
             <div className="min-w-0 flex-1">
               <p
                 className={
-                  isBotanical
+                  isSwiss
+                    ? 'font-body text-body-md font-medium text-[#0A0A0A]'
+                    : isBotanical
                     ? 'font-body text-body-md text-[#1E2D24]'
                     : isSynth
                     ? 'font-body text-body-md font-medium text-[#1C1C1A]'
@@ -563,7 +655,11 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
               </p>
               <span
                 className={
-                  isBotanical
+                  isSwiss
+                    ? `font-mono text-[10px] uppercase ${
+                        idx % 2 === 0 ? 'text-[#DC2626]' : 'text-[#525252]'
+                      }`
+                    : isBotanical
                     ? 'font-mono text-mono-xs text-[#4E6B58]'
                     : isSynth
                     ? `font-mono text-[10px] font-bold uppercase ${
@@ -586,7 +682,9 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                         }`
                 }
               >
-                {isSynth
+                {isSwiss
+                  ? `${formatStamp12(entry.createdAt)} · LOG`
+                  : isSynth
                   ? `${formatStamp(entry.createdAt)} • CH-02`
                   : isCyberpunk
                   ? `${formatStamp12(entry.createdAt)} // LOG_OK`
@@ -603,7 +701,9 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                 onClick={() => onDelete(entry.id)}
                 aria-label={`Delete ${entry.text}`}
                 className={
-                  isBotanical
+                  isSwiss
+                    ? 'mt-0.5 text-[#525252] hover:text-[#DC2626]'
+                    : isBotanical
                     ? 'mt-0.5 text-[#7D9183] hover:text-[#B91C1C]'
                     : isSynth
                     ? 'mt-0.5 text-[#8C8980] hover:text-[#DC2626]'

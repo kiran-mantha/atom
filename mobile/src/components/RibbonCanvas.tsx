@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { getTheme, type ThemeId } from '../lib/themes';
 
-type VizMode = 'ribbon' | 'prism-ribbon' | 'bars' | 'brutalist-bars' | 'phosphor-spectrum' | 'ink-wave' | 'ink-ripples' | 'm3-blob' | 'oscilloscope' | 'dot-matrix' | 'cockpit-wave' | 'synth-wave' | 'cyber-wave';
+type VizMode = 'ribbon' | 'prism-ribbon' | 'bars' | 'brutalist-bars' | 'swiss-bars' | 'phosphor-spectrum' | 'ink-wave' | 'ink-ripples' | 'm3-blob' | 'oscilloscope' | 'dot-matrix' | 'cockpit-wave' | 'synth-wave' | 'cyber-wave';
 
 function getVizMode(themeId: ThemeId): VizMode {
   switch (themeId) {
@@ -22,7 +22,7 @@ function getVizMode(themeId: ThemeId): VizMode {
     case 'terminal':
       return 'phosphor-spectrum';
     case 'swiss':
-      return 'oscilloscope';
+      return 'swiss-bars';
     case 'eink':
       return 'ink-ripples';
     case 'material':
@@ -141,6 +141,7 @@ export function RibbonCanvas({
         viz === 'dot-matrix' ||
         viz === 'm3-blob' ||
         viz === 'brutalist-bars' ||
+        viz === 'swiss-bars' ||
         viz === 'prism-ribbon' ||
         viz === 'phosphor-spectrum' ||
         viz === 'cockpit-wave' ||
@@ -367,6 +368,21 @@ export function RibbonCanvas({
           ctx.globalAlpha = i % 5 === 0 ? 0.95 : 0.72;
           ctx.fillRect(x, y, barW, barH);
         }
+      } else if (viz === 'swiss-bars') {
+        // Swiss Grid: 16 bottom-aligned bars, every fourth crimson (themes/14/voice_14_swiss_grid_bars/code.html)
+        const count = 16;
+        const marginX = 4;
+        const usableW = Math.max(40, width - marginX * 2);
+        const slotW = usableW / count;
+        const barW = Math.max(2, slotW * 0.7);
+        const baseH = height * 0.14;
+        const ampH = height * 0.68;
+        for (let i = 0; i < count; i++) {
+          const barH = baseH + Math.abs(Math.sin(time + i * 0.5)) * ampH;
+          const x = marginX + i * slotW + (slotW - barW) / 2;
+          ctx.fillStyle = i % 4 === 0 ? '#DC2626' : '#0A0A0A';
+          ctx.fillRect(x, height - barH, barW, barH);
+        }
       } else if (viz === 'oscilloscope') {
         // Technical gridlines
         ctx.strokeStyle = isLight ? 'rgba(10,10,10,0.08)' : 'rgba(16,185,129,0.14)';
@@ -545,7 +561,7 @@ export function RibbonCanvas({
       ctx.restore();
 
       if (!reduced) {
-        time += 0.026;
+        time += viz === 'swiss-bars' ? 0.06 : 0.026;
         raf = requestAnimationFrame(draw);
       }
     };
@@ -565,7 +581,7 @@ export function RibbonCanvas({
       className={
         activeTheme.id === 'nothing'
           ? 'block h-60 w-60'
-          : activeTheme.id === 'cockpit' || activeTheme.id === 'synth'
+          : activeTheme.id === 'cockpit' || activeTheme.id === 'synth' || activeTheme.id === 'swiss'
             ? 'block h-44 w-full'
             : activeTheme.id === 'cyberpunk'
               ? 'block h-48 w-full'

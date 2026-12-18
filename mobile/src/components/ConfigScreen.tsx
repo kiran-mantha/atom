@@ -65,6 +65,7 @@ function Section({
   botanical = false,
   botanicalAlt = false,
   cyberpunk = false,
+  swiss = false,
   children
 }: {
   icon: string;
@@ -80,6 +81,7 @@ function Section({
   botanical?: boolean;
   botanicalAlt?: boolean;
   cyberpunk?: boolean;
+  swiss?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -95,9 +97,11 @@ function Section({
           ? COCKPIT_CARD
           : nothing
             ? NOTHING_CARD
-            : minimal
-              ? 'flex flex-col gap-gutter-md border-b border-dark-outline-variant/50 pb-gutter-lg'
-              : 'smoked-glass-panel flex flex-col gap-gutter-md rounded-lg p-gutter-md'
+            : swiss
+              ? 'flex flex-col gap-3.5 border-[1.5px] border-[#0A0A0A] bg-[#F4F4F5] p-4 shadow-none'
+              : minimal
+                ? 'flex flex-col gap-gutter-md border-b border-dark-outline-variant/50 pb-gutter-lg'
+                : 'smoked-glass-panel flex flex-col gap-gutter-md rounded-lg p-gutter-md'
       }
     >
       <div
@@ -112,9 +116,11 @@ function Section({
             ? 'flex items-center gap-3 border-b border-[#F59E0B]/[0.26] pb-3'
             : nothing
               ? 'flex items-center gap-3 border-b border-white/[0.18] pb-3'
-              : `flex items-center gap-gutter-sm ${
-                  minimal ? '' : 'border-b border-dark-outline-variant/60 pb-gutter-sm'
-                }`
+              : swiss
+                ? 'flex items-center gap-3 border-b border-[#0A0A0A] pb-3'
+                : `flex items-center gap-gutter-sm ${
+                    minimal ? '' : 'border-b border-dark-outline-variant/60 pb-gutter-sm'
+                  }`
         }
       >
         <div
@@ -134,7 +140,7 @@ function Section({
         >
           <span
             className={`material-symbols-outlined ${
-              synth || cockpit || botanical || cyberpunk ? 'text-[18px]' : 'text-title-sm'
+              synth || cockpit || botanical || cyberpunk || swiss ? 'text-[18px]' : 'text-title-sm'
             }`}
             aria-hidden="true"
           >
@@ -154,7 +160,9 @@ function Section({
                   ? 'font-headline text-[15px] font-semibold leading-tight text-[#F4F4F0]'
                   : cyberpunk
                     ? 'font-headline text-[15px] font-bold uppercase leading-tight tracking-wider text-[#FFAC41]'
-                  : 'font-title text-title-sm text-dark-on-surface'
+                    : swiss
+                      ? 'font-headline text-[15px] font-semibold leading-tight text-[#111111]'
+                      : 'font-title text-title-sm text-dark-on-surface'
             }
           >
             {title}
@@ -171,7 +179,9 @@ function Section({
                 ? 'mt-0.5 block font-mono text-[11px] text-[#86EFAC]'
                 : nothing
                   ? 'mt-0.5 block font-mono text-[11px] text-[#8E8E93]'
-                  : 'font-mono text-mono-xs text-dark-on-surface-variant'
+                  : swiss
+                    ? 'mt-0.5 block font-mono text-[11px] text-[#52525B]'
+                    : 'font-mono text-mono-xs text-dark-on-surface-variant'
             }
           >
             {subtitle}
@@ -208,6 +218,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
   const isCockpit = settings.themeId === 'cockpit';
   const isSynth = settings.themeId === 'synth';
   const isBotanical = settings.themeId === 'botanical';
+  const isSwiss = settings.themeId === 'swiss';
   const sectionTone = (fallback: string, alt = false) =>
     isCyberpunk
       ? alt
@@ -233,7 +244,11 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           ? alt
             ? 'border-[#EAB308] bg-[#242012] text-[#EAB308]'
             : 'border-[#84CC16] bg-[#252D20] text-[#84CC16]'
-          : fallback;
+          : isSwiss
+            ? alt
+              ? 'border-[#0A0A0A]/[0.42] bg-[#0A0A0A]/[0.16] text-[#0A0A0A]'
+              : 'border-[#DC2626]/[0.42] bg-[#DC2626]/[0.16] text-[#DC2626]'
+            : fallback;
   const fieldClass = isCyberpunk
     ? CYBER_INPUT
     : isBotanical
@@ -244,7 +259,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
       ? COCKPIT_INPUT
       : isNothing
         ? `${NOTHING_FIELD} font-body`
-        : fieldClassDefault;
+        : isSwiss
+          ? 'w-full border border-[#0A0A0A] bg-white px-3.5 py-2.5 text-[13px] text-[#111111] placeholder:text-[#737373] focus:border-[#DC2626] focus:outline-none'
+          : fieldClassDefault;
   const selectClass = isCyberpunk
     ? CYBER_SELECT
     : isBotanical
@@ -255,7 +272,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
       ? `appearance-none ${COCKPIT_INPUT} pr-10`
       : isNothing
         ? `appearance-none ${NOTHING_FIELD} pr-10 font-body`
-        : 'recessed-glass-input w-full appearance-none rounded-sm py-gutter-sm pl-gutter-md pr-10 font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none';
+        : isSwiss
+          ? 'w-full appearance-none border border-[#0A0A0A] bg-white px-3.5 py-2.5 pr-10 text-[13px] text-[#111111] focus:border-[#DC2626] focus:outline-none'
+          : 'recessed-glass-input w-full appearance-none rounded-sm py-gutter-sm pl-gutter-md pr-10 font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:outline-none';
   const labelClassSynth = 'flex flex-col gap-1.5';
   const labelTextClass = isCyberpunk
     ? 'text-[13px] font-medium text-[#FCE7F3]'
@@ -267,7 +286,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
       ? 'text-[13px] font-medium text-[#ECFDF5]'
       : isNothing
         ? 'font-body text-[13px] font-medium text-[#F4F4F0]'
-        : 'font-label text-label-lg text-dark-on-surface';
+        : isSwiss
+          ? 'text-[13px] font-medium text-[#111111]'
+          : 'font-label text-label-lg text-dark-on-surface';
   const testResultClass = isCyberpunk
     ? 'rounded-none border p-3 font-mono text-[11px]'
     : isBotanical
@@ -278,7 +299,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
       ? 'rounded-md border p-3 font-body text-[12px]'
       : isNothing
         ? 'rounded-[14px] border p-3 font-body text-[12px]'
-        : 'rounded-sm border p-gutter-sm font-body text-body-sm';
+        : isSwiss
+          ? 'border p-3 font-body text-[12px]'
+          : 'rounded-sm border p-gutter-sm font-body text-body-sm';
   const [apiKey, setApiKey] = useState(settings.apiKey);
   const [textModel, setTextModel] = useState(settings.textModel);
   const [liveModel, setLiveModel] = useState(settings.liveModel);

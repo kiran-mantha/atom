@@ -97,6 +97,7 @@ export function HomeScreen({
   const isCockpit = theme.id === 'cockpit';
   const isBotanical = theme.id === 'botanical';
   const isCyberpunk = theme.id === 'cyberpunk';
+  const isSwiss = theme.id === 'swiss';
   const status = STATUS[app.status] ?? STATUS.idle;
   const hasApiKey = app.hasApiKey;
 
@@ -125,7 +126,7 @@ export function HomeScreen({
           : isBotanical
             ? `relative z-30 shrink-0 px-gutter-lg pb-1 ${voiceMinimized ? 'pt-1' : 'pt-gutter-lg safe-top'}`
             : theme.headerStyle === 'flat-bordered'
-          ? `relative z-30 shrink-0 ${isUtility ? 'pb-0' : 'pb-1'} ${voiceMinimized ? 'pt-0' : 'safe-top'}`
+          ? `relative z-30 shrink-0 ${isUtility || isSwiss ? 'pb-0' : 'pb-1'} ${voiceMinimized ? 'pt-0' : 'safe-top'}`
           : `relative z-30 shrink-0 px-2.5 pb-1 ${voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'}`;
 
   const headerInnerClass = isNothing
@@ -143,10 +144,14 @@ export function HomeScreen({
             : theme.headerStyle === 'floating-pill'
           ? 'smoked-glass-panel flex items-center justify-between gap-gutter-sm rounded-full px-gutter-md py-2'
           : theme.headerStyle === 'flat-bordered'
-            ? `flex items-center justify-between gap-gutter-sm bg-dark-surface-container px-gutter-md py-2.5 ${
-                theme.id === 'swiss' || theme.id === 'cyberpunk'
-                  ? 'border-b-2 border-dark-outline'
-                  : 'border-b border-dark-outline-variant'
+            ? `flex items-center justify-between gap-gutter-sm bg-dark-surface-container px-gutter-md ${
+                isSwiss
+                  ? 'border-b-2 border-dark-outline py-3'
+                  : `py-2.5 ${
+                      theme.id === 'cyberpunk'
+                        ? 'border-b-2 border-dark-outline'
+                        : 'border-b border-dark-outline-variant'
+                    }`
               }`
             : isNiagara
               ? 'flex items-center justify-between gap-gutter-sm px-2 py-2.5'
@@ -225,7 +230,10 @@ export function HomeScreen({
         theme.id === 'swiss' ? 'border-x border-dark-outline' : ''
       }`}
       style={{
-        paddingBottom: `calc(env(safe-area-inset-bottom, 0px) + ${isDockedNav ? '76px' : '90px'})`
+        paddingBottom:
+          theme.id === 'swiss'
+            ? 'calc(env(safe-area-inset-bottom, 0px) + 40px)'
+            : `calc(env(safe-area-inset-bottom, 0px) + ${isDockedNav ? '76px' : '90px'})`
       }}
     >
       <header className={headerOuterClass}>
@@ -288,7 +296,9 @@ export function HomeScreen({
                   ? 'flex flex-col'
                   : isUtility
                     ? 'flex flex-col'
-                    : isCyberpunk
+                    : isSwiss
+                      ? 'flex items-center gap-gutter-sm'
+                      : isCyberpunk
                       ? 'flex items-center gap-gutter-sm'
                       : isEditorial
                       ? 'flex items-center gap-gutter-sm'
@@ -299,7 +309,9 @@ export function HomeScreen({
                 className={
                   isCockpit
                     ? 'block font-headline text-title-sm uppercase leading-none tracking-widest text-white'
-                    : isCyberpunk
+                    : isSwiss
+                      ? 'font-headline text-headline-md font-bold uppercase tracking-tight text-[#0A0A0A]'
+                      : isCyberpunk
                       ? 'font-headline text-headline-md font-bold tracking-widest text-white'
                       : isNothing
                         ? 'font-headline text-headline-md uppercase tracking-wider text-[#F4F4F0]'
@@ -325,6 +337,10 @@ export function HomeScreen({
               {isCockpit ? (
                 <span className="font-mono text-[10px] text-[#F59E0B]">
                   SYS // {status.label} · SYNC OK
+                </span>
+              ) : isSwiss ? (
+                <span className="font-mono text-[10px] uppercase text-[#525252]">
+                  {status.label}
                 </span>
               ) : isCyberpunk ? (
                 <span className="font-mono text-[11px] text-[#FFAC41]">[{status.label}]</span>
@@ -412,7 +428,9 @@ export function HomeScreen({
                   onClick={onOpenConfig}
                   aria-label="Open Configuration"
                   className={`relative inline-flex h-9 w-9 items-center justify-center transition-colors ${
-                    isCyberpunk
+                    isSwiss
+                      ? 'rounded-none border border-[#0A0A0A] bg-white text-[#0A0A0A] hover:text-[#0A0A0A]'
+                      : isCyberpunk
                       ? 'border border-[#FF1E56]/40 bg-[#24101E] text-[#FFAC41] hover:text-[#FFAC41]'
                       : isCockpit
                       ? 'border border-[#232A27] bg-[#161D1A] text-[#9CA3AF] hover:text-white'
@@ -431,7 +449,9 @@ export function HomeScreen({
                         }`
                   } ${
                     hasApiKey
-                      ? isCyberpunk
+                      ? isSwiss
+                        ? 'text-[#0A0A0A]'
+                        : isCyberpunk
                         ? 'text-[#FFAC41]'
                         : isCockpit
                         ? 'text-[#9CA3AF]'
@@ -449,7 +469,9 @@ export function HomeScreen({
                 >
                   <span
                     className={`material-symbols-outlined ${
-                      isCyberpunk
+                      isSwiss
+                        ? 'text-title-sm'
+                        : isCyberpunk
                         ? 'text-title-sm'
                         : isEditorial
                           ? 'text-[16px]'
@@ -473,7 +495,9 @@ export function HomeScreen({
                     onClick={onOpenVoice}
                     aria-label="Open Voice Mode"
                     className={
-                      isCyberpunk
+                      isSwiss
+                        ? 'inline-flex h-9 w-9 items-center justify-center rounded-none bg-[#DC2626] text-white transition-colors hover:text-white'
+                        : isCyberpunk
                         ? 'inline-flex h-9 w-9 items-center justify-center bg-[#FF1E56] text-white transition-colors hover:text-white'
                         : isCockpit
                         ? 'inline-flex h-9 w-9 items-center justify-center border border-[#F59E0B]/60 bg-[#F59E0B]/20 text-[#F59E0B] transition-colors hover:bg-[#F59E0B]/30'
@@ -490,7 +514,9 @@ export function HomeScreen({
                   >
                     <span
                       className={`material-symbols-outlined ${
-                        isCyberpunk
+                        isSwiss
+                          ? 'text-title-sm'
+                          : isCyberpunk
                           ? 'text-title-sm'
                           : isEditorial
                             ? 'text-[16px]'
@@ -516,9 +542,17 @@ export function HomeScreen({
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         className={`flex min-h-0 flex-1 flex-col ${
-          isUtility
+          isUtility ||
+          (isSwiss &&
+            (activeCard === 'checklist' ||
+              activeCard === 'logs' ||
+              activeCard === 'agenda' ||
+              activeCard === 'notes' ||
+              activeCard === 'chat'))
             ? 'px-0 pt-0'
-            : isCyberpunk
+            : isSwiss
+              ? 'px-0 pt-1'
+              : isCyberpunk
               ? 'px-gutter-md pt-gutter-md'
               : isCockpit
                 ? 'px-gutter-md pt-gutter-md'
@@ -770,6 +804,26 @@ export function HomeScreen({
 
             if (theme.navItemStyle === 'block-fill') {
               const isCyber = theme.id === 'cyberpunk';
+              if (isSwiss) {
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-label={item.label}
+                    aria-expanded={isActive}
+                    onClick={() => setActiveCard(item.id)}
+                    className={`flex items-center justify-center py-3 transition-colors ${
+                      isActive
+                        ? 'bg-[#DC2626] text-white'
+                        : 'bg-white text-[#0A0A0A] hover:bg-[#F5F5F5]'
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                      {item.id === 'chat' ? 'chat_bubble_outline' : item.icon}
+                    </span>
+                  </button>
+                );
+              }
               return (
                 <button
                   key={item.id}

@@ -33,6 +33,11 @@ interface CardShellProps {
   minimalBotanicalSubtitle?: boolean;
   minimalCyberpunkSubtitle?: boolean;
   minimalCyberpunkSubtitleClassName?: string;
+  swissFlush?: boolean;
+  swissEyebrow?: string;
+  swissStatLabel?: string;
+  swissStatValue?: string;
+  swissStatValueClassName?: string;
   synthBadge?: ReactNode;
   onClose: () => void;
   children: ReactNode;
@@ -47,7 +52,7 @@ const SYNTH_HEADERS: Record<string, { channel: string; title: string }> = {
   'Atom Chat': { channel: 'CH-05 // GEMINI-3.5-FLASH', title: 'ATOM_CHAT' }
 };
 
-export function CardShell({ icon, tone = 'primary', title, subtitle, headerRight, minimalEditorial = false, minimalEditorialSubtitle = false, minimalCockpit = false, minimalCockpitSubtitle = false, minimalCockpitSubtitleClassName = 'text-[#6B7280]', minimalBotanical = false, minimalBotanicalSubtitle = false, minimalCyberpunkSubtitle = false, minimalCyberpunkSubtitleClassName = 'text-[#9D6B82]', synthBadge, onClose, children }: CardShellProps) {
+export function CardShell({ icon, tone = 'primary', title, subtitle, headerRight, minimalEditorial = false, minimalEditorialSubtitle = false, minimalCockpit = false, minimalCockpitSubtitle = false, minimalCockpitSubtitleClassName = 'text-[#6B7280]', minimalBotanical = false, minimalBotanicalSubtitle = false, minimalCyberpunkSubtitle = false, minimalCyberpunkSubtitleClassName = 'text-[#9D6B82]', swissFlush = false, swissEyebrow, swissStatLabel, swissStatValue, swissStatValueClassName = 'font-bold text-display-lg leading-none text-[#0A0A0A]', synthBadge, onClose, children }: CardShellProps) {
   const styles = TONE_STYLES[tone];
   const themeId =
     typeof document !== 'undefined' ? document.documentElement.dataset.theme : undefined;
@@ -238,6 +243,31 @@ export function CardShell({ icon, tone = 'primary', title, subtitle, headerRight
   }
 
   if (theme.id === 'swiss') {
+    if (swissFlush) {
+      return (
+        <section className="card-expand-anim flex min-h-0 flex-1 flex-col bg-white">
+          <header className="grid grid-cols-3 border-b-2 border-[#0A0A0A]">
+            <div className="col-span-2 border-r border-[#0A0A0A] p-gutter-md">
+              <span className="block font-mono text-[10px] uppercase tracking-widest text-[#DC2626]">
+                {swissEyebrow ?? `MODULE / ${subtitle}`}
+              </span>
+              <h2 className="font-headline text-display-lg-mobile font-bold leading-tight tracking-tight text-[#0A0A0A]">
+                {title}
+              </h2>
+            </div>
+            <div className="flex flex-col justify-between bg-[#F5F5F5] p-gutter-md">
+              <span className="font-mono text-[10px] uppercase text-[#525252]">
+                {swissStatLabel ?? 'ACTIVE'}
+              </span>
+              <span className={swissStatValueClassName}>
+                {swissStatValue ?? '00'}
+              </span>
+            </div>
+          </header>
+          <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+        </section>
+      );
+    }
     return (
       <section className="card-expand-anim flex min-h-0 flex-1 flex-col border-2 border-[#0A0A0A] bg-white">
         <header className="grid grid-cols-3 border-b-2 border-[#0A0A0A]">

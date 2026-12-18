@@ -25,6 +25,7 @@ export function MiniVoiceBar({ app, onExpand, onEnd }: MiniVoiceBarProps) {
   const isUtility = theme.id === 'utility';
   const isBotanical = theme.id === 'botanical';
   const isCyberpunk = theme.id === 'cyberpunk';
+  const isSwiss = theme.id === 'swiss';
   const isBoxy =
     isUtility ||
     theme.navStyle === 'docked-grid' ||
@@ -45,35 +46,41 @@ export function MiniVoiceBar({ app, onExpand, onEnd }: MiniVoiceBarProps) {
       style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 10px)' }}
     >
       <div
-        className={`atom-nav-dock pointer-events-auto flex w-full max-w-[410px] items-center gap-gutter-xs ${
-          isBotanical ? 'rounded-full bg-[#1E2D24] p-2' : 'px-1.5 py-1.5'
-        } ${
-          isUtility
-            ? 'rounded-sm border-[#333A31] bg-[#1E221D]'
-            : isBotanical
-              ? ''
-              : isCyberpunk
-                ? 'rounded-none border border-[#FF1E56]/35 border-t-2 border-t-[#FF1E56] bg-[#160B14]'
-                : isBoxy
-                  ? 'rounded-sm'
-                  : 'rounded-full'
+        className={`pointer-events-auto flex w-full max-w-[410px] items-center gap-gutter-xs ${
+          isSwiss
+            ? 'rounded-none border-2 border-[#0A0A0A] bg-white p-1.5 shadow-none'
+            : `atom-nav-dock px-1.5 py-1.5 ${
+                isBotanical
+                  ? 'rounded-full bg-[#1E2D24] p-2'
+                  : isUtility
+                    ? 'rounded-sm border-[#333A31] bg-[#1E221D]'
+                    : isCyberpunk
+                      ? 'rounded-none border border-[#FF1E56]/35 border-t-2 border-t-[#FF1E56] bg-[#160B14]'
+                      : isBoxy
+                        ? 'rounded-sm'
+                        : 'rounded-full'
+              }`
         }`}
       >
         <button
           type="button"
           onClick={onExpand}
           aria-label="Open voice mode"
-          className="flex min-w-0 flex-1 items-center gap-gutter-sm rounded-full pl-1 pr-gutter-sm text-left"
+          className={`flex min-w-0 flex-1 items-center gap-gutter-sm text-left ${
+            isSwiss ? 'pl-1 pr-1' : 'rounded-full pl-1 pr-gutter-sm'
+          }`}
         >
           <span
             className={`relative flex h-8 w-8 shrink-0 items-center justify-center ${
-              isCyberpunk ? 'rounded-none' : 'rounded-full'
+              isCyberpunk || isSwiss ? 'rounded-none' : 'rounded-full'
             } ${
-              isBotanical
-                ? 'bg-[#6B8F71] text-white'
-                : isCyberpunk
-                  ? 'border border-[#FF1E56]/50 bg-[#FF1E56]/15 text-[#FF1E56]'
-                  : 'bg-dark-primary-container/25 text-dark-primary'
+              isSwiss
+                ? 'bg-[#DC2626] text-white'
+                : isBotanical
+                  ? 'bg-[#6B8F71] text-white'
+                  : isCyberpunk
+                    ? 'border border-[#FF1E56]/50 bg-[#FF1E56]/15 text-[#FF1E56]'
+                    : 'bg-dark-primary-container/25 text-dark-primary'
             }`}
           >
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
@@ -82,15 +89,19 @@ export function MiniVoiceBar({ app, onExpand, onEnd }: MiniVoiceBarProps) {
             {(app.status === 'listening' || app.status === 'speaking') && (
               <span
                 className={`absolute inset-0 animate-ping border ${
-                  isCyberpunk ? 'rounded-none' : 'rounded-full'
+                  isCyberpunk || isSwiss ? 'rounded-none' : 'rounded-full'
                 } ${
-                  isBotanical
+                  isSwiss
                     ? app.status === 'speaking'
-                      ? 'border-[#C97A5B]/60'
-                      : 'border-[#A7BDB0]/60'
-                    : app.status === 'speaking'
-                      ? 'border-dark-primary/40'
-                      : 'border-dark-secondary/40'
+                      ? 'border-[#DC2626]/60'
+                      : 'border-[#0A0A0A]/35'
+                    : isBotanical
+                      ? app.status === 'speaking'
+                        ? 'border-[#C97A5B]/60'
+                        : 'border-[#A7BDB0]/60'
+                      : app.status === 'speaking'
+                        ? 'border-dark-primary/40'
+                        : 'border-dark-secondary/40'
                 }`}
               />
             )}
@@ -98,13 +109,17 @@ export function MiniVoiceBar({ app, onExpand, onEnd }: MiniVoiceBarProps) {
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="flex items-center gap-1.5">
               <span
-                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                  isBotanical ? 'bg-[#A7BDB0]' : state.dot
+                className={`h-1.5 w-1.5 shrink-0 ${
+                  isSwiss
+                    ? `rounded-none ${label === 'idle' || label === 'connecting' ? 'bg-[#525252]' : 'bg-[#DC2626]'}`
+                    : `rounded-full ${isBotanical ? 'bg-[#A7BDB0]' : state.dot}`
                 }`}
               />
               <span
-                className={`font-mono text-[10px] uppercase tracking-[0.18em] ${
-                  isBotanical ? 'text-[#A7BDB0]' : state.text
+                className={`font-mono text-[10px] uppercase ${
+                  isSwiss
+                    ? 'font-bold tracking-[0.14em] text-[#0A0A0A]'
+                    : `tracking-[0.18em] ${isBotanical ? 'text-[#A7BDB0]' : state.text}`
                 }`}
               >
                 {state.label}
@@ -112,7 +127,11 @@ export function MiniVoiceBar({ app, onExpand, onEnd }: MiniVoiceBarProps) {
               {app.audio.micMuted && (
                 <span
                   className={`material-symbols-outlined text-[12px] ${
-                    isBotanical ? 'text-[#C97A5B]' : 'text-dark-error'
+                    isSwiss
+                      ? 'text-[#DC2626]'
+                      : isBotanical
+                        ? 'text-[#C97A5B]'
+                        : 'text-dark-error'
                   }`}
                   aria-hidden="true"
                 >
@@ -122,7 +141,11 @@ export function MiniVoiceBar({ app, onExpand, onEnd }: MiniVoiceBarProps) {
             </span>
             <span
               className={`truncate font-body text-[11px] leading-tight ${
-                isBotanical ? 'text-[#B8C9BC]' : 'text-dark-on-surface-variant'
+                isSwiss
+                  ? 'text-[#525252]'
+                  : isBotanical
+                    ? 'text-[#B8C9BC]'
+                    : 'text-dark-on-surface-variant'
               }`}
             >
               {caption || 'Voice session running · tap to open'}
@@ -135,13 +158,15 @@ export function MiniVoiceBar({ app, onExpand, onEnd }: MiniVoiceBarProps) {
           onClick={onEnd}
           aria-label="End voice session"
           className={`flex h-8 w-8 shrink-0 items-center justify-center transition-colors ${
-            isBotanical
-              ? 'rounded-full bg-[#C97A5B] text-white hover:bg-[#B86A4C]'
-              : isUtility
-                ? 'rounded-sm bg-[#7F1D1D] text-white'
-                : isBoxy
-                  ? 'rounded-sm border border-dark-error/40 bg-dark-error-container/50 text-dark-error'
-                  : 'rounded-full border border-dark-error/40 bg-dark-error-container/50 text-dark-error'
+            isSwiss
+              ? 'rounded-none bg-[#DC2626] text-white hover:bg-[#B91C1C]'
+              : isBotanical
+                ? 'rounded-full bg-[#C97A5B] text-white hover:bg-[#B86A4C]'
+                : isUtility
+                  ? 'rounded-sm bg-[#7F1D1D] text-white'
+                  : isBoxy
+                    ? 'rounded-sm border border-dark-error/40 bg-dark-error-container/50 text-dark-error'
+                    : 'rounded-full border border-dark-error/40 bg-dark-error-container/50 text-dark-error'
           }`}
         >
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
