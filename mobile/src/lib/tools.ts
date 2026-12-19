@@ -2,14 +2,17 @@ import { Type, type FunctionDeclaration } from '@google/genai';
 import {
   addAgendaEvent,
   addChecklistItem,
+  addDocNote,
   deleteAgendaEvent,
   deleteChecklistItem,
+  deleteDocNote,
   rememberNote,
   toggleChecklistItem,
+  updateDocNote,
   updateSettings
 } from './data';
 import { THEMES, getTheme, type ThemeDefinition } from './themes';
-import type { AppData, ChecklistItem } from './types';
+import type { AppData, ChecklistItem, DocNote } from './types';
 
 export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
   {
@@ -139,6 +142,54 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
     }
   },
   {
+    name: 'list_notes',
+    description:
+      'List all saved notes on the Notes page (separate from daily logs). Returns title, content, and updatedAt.',
+    parameters: { type: Type.OBJECT, properties: {} }
+  },
+  {
+    name: 'create_note',
+    description: 'Create a new note on the Notes page (separate from daily logs).',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        title: { type: Type.STRING, description: 'Note title.' },
+        content: { type: Type.STRING, description: 'Note body content.' }
+      },
+      required: ['title']
+    }
+  },
+  {
+    name: 'update_note',
+    description:
+      'Update an existing note on the Notes page. Matches the closest title (case-insensitive). Provide newTitle and/or content to update.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        title: { type: Type.STRING, description: 'Current title of the note to update.' },
+        newTitle: { type: Type.STRING, description: 'Optional new title.' },
+        content: { type: Type.STRING, description: 'Optional new body content.' }
+      },
+      required: ['title']
+    }
+  },
+  {
+    name: 'delete_note',
+    description:
+      'Delete a single note from the Notes page by title (closest match). Always confirm the exact matched title with the user before passing confirmed=true.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        title: { type: Type.STRING, description: 'Title of the note to delete.' },
+        confirmed: {
+          type: Type.BOOLEAN,
+          description: 'Set true only after the user explicitly confirms deleting this exact note.'
+        }
+      },
+      required: ['title']
+    }
+  },
+  {
     name: 'list_themes',
     description:
       'List all available ATOM app themes (id, code, name, light/dark scheme, subtitle) and indicate which theme is currently active.',
@@ -176,6 +227,16 @@ function textArg(args: Record<string, unknown>, key: string): string {
 }
 
 function findTask(items: ChecklistItem[], query: string): ChecklistItem | undefined {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return undefined;
+  return (
+    items.find((item) => item.title.toLowerCase() === needle) ??
+    items.find((item) => item.title.toLowerCase().includes(needle)) ??
+    items.find((item) => needle.includes(item.title.toLowerCase()))
+  );
+}
+
+function findDocNote(items: DocNote[], query: string): DocNote | undefined {
   const needle = query.trim().toLowerCase();
   if (!needle) return undefined;
   return (
@@ -364,6 +425,87 @@ export function runTool(name: string, args: Record<string, unknown>, data: AppDa
       return {
         data: rememberNote(data, content, date),
         response: { added: content, date: date ?? 'today' }
+      };
+    }
+    case 'list_notes': {
+      const notes = (data.docNotes ?? []).map((n) => ({
+        id: n.id,
+        title: n.title,
+        content: n.content,
+        updatedAt: n.updatedAt
+      }));
+      return {
+        data,
+        response: {
+          count: notes.length,
+          notes
+        }
+      };
+    }
+    case 'create_note': {
+      const title = textArg(args, 'title');
+      const content = typeof args.content === 'string' ? args.content.trim() : '';
+      if (!title) return { data, response: { error: 'title is required' } };
+      const { data: next, note } = addDocNote(data, title, content);
+      return {
+        data: next,
+        response: {
+          created: true,
+          id: note.id,
+          title: note.title
+        }
+      };
+    }
+    case 'update_note': {
+      const query = textArg(args, 'title');
+      const notes = data.docNotes ?? [];
+      const match = findDocNote(notes, query);
+      if (!match) {
+        return {
+          data,
+          response: {
+            error: `No note matched "${query}".`,
+            availableNotes: notes.map((n) => n.title)
+          }
+        };
+      }
+      const nextTitle = textArg(args, 'newTitle') || match.title;
+      const nextContent = typeof args.content === 'string' ? args.content : match.content;
+      return {
+        data: updateDocNote(data, match.id, nextTitle, nextContent),
+        response: {
+          updated: true,
+          previousTitle: match.title,
+          title: nextTitle
+        }
+      };
+    }
+    case 'delete_note': {
+      const query = textArg(args, 'title');
+      const notes = data.docNotes ?? [];
+      const match = findDocNote(notes, query);
+      if (!match) {
+        return {
+          data,
+          response: {
+            error: `No note matched "${query}".`,
+            availableNotes: notes.map((n) => n.title)
+          }
+        };
+      }
+      if (args.confirmed !== true) {
+        return {
+          data,
+          response: {
+            needsConfirmation: true,
+            matchedTitle: match.title,
+            message: `Confirm with the user that they want to delete note "${match.title}" before calling delete_note again with confirmed=true.`
+          }
+        };
+      }
+      return {
+        data: deleteDocNote(data, match.id),
+        response: { deleted: match.title }
       };
     }
     case 'list_themes': {

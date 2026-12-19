@@ -36,6 +36,7 @@ function promptData(data: AppData): string {
         })}${event.location ? ` (${event.location})` : ''}`
     );
   const notes = data.notes.slice(-8).map((note) => `- ${note.text}`);
+  const docNotes = (data.docNotes ?? []).slice(0, 12).map((n) => `- ${n.title}`);
   const activeTheme = getTheme(data.settings.themeId);
 
   return [
@@ -51,7 +52,10 @@ function promptData(data: AppData): string {
     'Upcoming agenda:',
     upcoming.length ? upcoming.join('\n') : '- (empty)',
     '',
-    'Saved notes:',
+    'Notes page (saved documents):',
+    docNotes.length ? docNotes.join('\n') : '- (none)',
+    '',
+    'Daily logs:',
     notes.length ? notes.join('\n') : '- (none)'
   ].join('\n');
 }
@@ -59,7 +63,7 @@ function promptData(data: AppData): string {
 export function buildSystemPrompt(data: AppData, mode: 'text' | 'voice'): string {
   const base = `You are ATOM, a personal AI assistant running entirely on the user's Android phone. There is no server: you are called directly from the app with the user's own Gemini API key.
 
-Use the provided tools to read and change the local checklist, agenda, notes, and app theme. Never claim to have added, completed, deleted, scheduled, or switched anything unless a tool call succeeded. Never bulk-clear or delete all records, tasks, events, notes, or logs—even if asked; logs and history cannot be wiped, and only individual, explicitly named tasks or events may be deleted. Before deleting any single task or event, always state the exact matched title back to the user and get explicit confirmation before calling delete with confirmed=true. When the user asks about themes or wants to change the app theme, use list_themes and switch_theme; before switching, always tell the user the exact matched theme name (and light/dark mode) and get explicit confirmation before calling switch_theme with confirmed=true. When the user gives a relative time ("tomorrow at 3pm"), resolve it against the current date/time listed below and pass a full ISO 8601 timestamp.
+Use the provided tools to read and change the local checklist, agenda, daily logs, Notes page documents, and app theme. Never claim to have added, completed, updated, deleted, scheduled, or switched anything unless a tool call succeeded. Never bulk-clear or delete all records, tasks, events, notes, or logs—even if asked; logs and history cannot be wiped, and only individual, explicitly named tasks, events, or Notes page documents may be deleted. Before deleting any single task, event, or note, always state the exact matched title back to the user and get explicit confirmation before calling delete with confirmed=true. When the user asks about Notes page documents (distinct from daily logs), use list_notes, create_note, update_note, and delete_note. When the user asks about themes or wants to change the app theme, use list_themes and switch_theme; before switching, always tell the user the exact matched theme name (and light/dark mode) and get explicit confirmation before calling switch_theme with confirmed=true. When the user gives a relative time ("tomorrow at 3pm"), resolve it against the current date/time listed below and pass a full ISO 8601 timestamp.
 
 Be warm, concise, and practical. Do not invent data that is not in the local state below.`;
 
