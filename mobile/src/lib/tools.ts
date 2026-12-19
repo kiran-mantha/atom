@@ -5,8 +5,10 @@ import {
   deleteAgendaEvent,
   deleteChecklistItem,
   rememberNote,
-  toggleChecklistItem
+  toggleChecklistItem,
+  updateSettings
 } from './data';
+import { THEMES, getTheme, type ThemeDefinition } from './themes';
 import type { AppData, ChecklistItem } from './types';
 
 export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
@@ -135,6 +137,31 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
       },
       required: ['content']
     }
+  },
+  {
+    name: 'list_themes',
+    description:
+      'List all available ATOM app themes (id, code, name, light/dark scheme, subtitle) and indicate which theme is currently active.',
+    parameters: { type: Type.OBJECT, properties: {} }
+  },
+  {
+    name: 'switch_theme',
+    description:
+      'Switch the ATOM app theme. Matches by id, code, or closest name. Always state the exact matched theme name (and light/dark mode) and get explicit user confirmation before passing confirmed=true.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        theme: {
+          type: Type.STRING,
+          description: 'Theme id, code (e.g. "15"), or name (e.g. "Kyoto", "E-Ink Paper", "Orbital Glass").'
+        },
+        confirmed: {
+          type: Type.BOOLEAN,
+          description: 'Set true only after the user explicitly confirms switching to this exact theme.'
+        }
+      },
+      required: ['theme']
+    }
   }
 ];
 
@@ -155,6 +182,18 @@ function findTask(items: ChecklistItem[], query: string): ChecklistItem | undefi
     items.find((item) => item.title.toLowerCase() === needle) ??
     items.find((item) => item.title.toLowerCase().includes(needle)) ??
     items.find((item) => needle.includes(item.title.toLowerCase()))
+  );
+}
+
+function findTheme(query: string): ThemeDefinition | undefined {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return undefined;
+  return (
+    THEMES.find((t) => t.id.toLowerCase() === needle) ??
+    THEMES.find((t) => t.code === needle || t.code === needle.padStart(2, '0')) ??
+    THEMES.find((t) => t.name.toLowerCase() === needle) ??
+    THEMES.find((t) => t.name.toLowerCase().includes(needle) || needle.includes(t.id.toLowerCase())) ??
+    THEMES.find((t) => needle.includes(t.name.toLowerCase()))
   );
 }
 
@@ -325,6 +364,77 @@ export function runTool(name: string, args: Record<string, unknown>, data: AppDa
       return {
         data: rememberNote(data, content, date),
         response: { added: content, date: date ?? 'today' }
+      };
+    }
+    case 'list_themes': {
+      const active = getTheme(data.settings.themeId);
+      return {
+        data,
+        response: {
+          currentThemeId: active.id,
+          currentThemeName: active.name,
+          currentScheme: active.scheme,
+          themes: THEMES.map((t) => ({
+            id: t.id,
+            code: t.code,
+            name: t.name,
+            scheme: t.scheme,
+            subtitle: t.subtitle,
+            active: t.id === active.id
+          }))
+        }
+      };
+    }
+    case 'switch_theme': {
+      const query = textArg(args, 'theme');
+      const match = findTheme(query);
+      if (!match) {
+        return {
+          data,
+          response: {
+            error: `No theme matched "${query}".`,
+            availableThemes: THEMES.map((t) => ({
+              id: t.id,
+              code: t.code,
+              name: t.name,
+              scheme: t.scheme
+            }))
+          }
+        };
+      }
+      const current = getTheme(data.settings.themeId);
+      if (match.id === current.id) {
+        return {
+          data,
+          response: {
+            switched: false,
+            alreadyActive: true,
+            themeId: current.id,
+            name: current.name,
+            scheme: current.scheme,
+            message: `Already using "${current.name}" (${current.scheme}).`
+          }
+        };
+      }
+      if (args.confirmed !== true) {
+        return {
+          data,
+          response: {
+            needsConfirmation: true,
+            currentTheme: { id: current.id, name: current.name, scheme: current.scheme },
+            matchedTheme: { id: match.id, name: match.name, scheme: match.scheme },
+            message: `Confirm with the user that they want to switch from "${current.name}" (${current.scheme}) to "${match.name}" (${match.scheme}) before calling switch_theme again with confirmed=true.`
+          }
+        };
+      }
+      return {
+        data: updateSettings(data, { themeId: match.id }),
+        response: {
+          switched: true,
+          themeId: match.id,
+          name: match.name,
+          scheme: match.scheme
+        }
       };
     }
     default:

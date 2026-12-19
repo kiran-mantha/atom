@@ -146,7 +146,7 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
       synthBadge={
         isSynth ? (
           <div className="shrink-0 rounded-sm border border-[#44443E] bg-[#2C2C28] px-3 py-1 font-mono text-headline-md text-[#FF5500]">
-            {String(events.length).padStart(2, '0')}
+            {String(upcoming.length).padStart(2, '0')}
           </div>
         ) : undefined
       }
