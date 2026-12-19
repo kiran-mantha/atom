@@ -51,6 +51,9 @@ const BOT_INPUT =
 const BOT_BTN =
   'flex w-full items-center justify-center gap-2 rounded-[14px] border border-[#CFD8CA] bg-[#E8ECE1] px-4 py-2.5 text-[13px] font-semibold text-[#1F2A22] transition-transform active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100';
 
+const SWISS_BTN =
+  'flex w-full items-center justify-center gap-2 border border-[#111111] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#111111] transition-transform active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100';
+
 function Section({
   icon,
   tone,
@@ -98,7 +101,7 @@ function Section({
           : nothing
             ? NOTHING_CARD
             : swiss
-              ? 'flex flex-col gap-3.5 border-[1.5px] border-[#0A0A0A] bg-[#F4F4F5] p-4 shadow-none'
+              ? 'flex flex-col gap-3.5 border-[1.5px] border-[#111111] bg-[#F4F4F5] p-4 shadow-none'
               : minimal
                 ? 'flex flex-col gap-gutter-md border-b border-dark-outline-variant/50 pb-gutter-lg'
                 : 'smoked-glass-panel flex flex-col gap-gutter-md rounded-lg p-gutter-md'
@@ -117,7 +120,7 @@ function Section({
             : nothing
               ? 'flex items-center gap-3 border-b border-white/[0.18] pb-3'
               : swiss
-                ? 'flex items-center gap-3 border-b border-[#0A0A0A] pb-3'
+                ? 'flex items-center gap-3 border-b border-[#111111] pb-3'
                 : `flex items-center gap-gutter-sm ${
                     minimal ? '' : 'border-b border-dark-outline-variant/60 pb-gutter-sm'
                   }`
@@ -246,7 +249,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             : 'border-[#84CC16] bg-[#252D20] text-[#84CC16]'
           : isSwiss
             ? alt
-              ? 'border-[#0A0A0A]/[0.42] bg-[#0A0A0A]/[0.16] text-[#0A0A0A]'
+              ? 'border-[#111111]/[0.42] bg-[#111111]/[0.16] text-[#111111]'
               : 'border-[#DC2626]/[0.42] bg-[#DC2626]/[0.16] text-[#DC2626]'
             : fallback;
   const fieldClass = isCyberpunk
@@ -356,7 +359,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
   const liveOptions = LIVE_PRESETS;
   const pendingUpdate = updater.update;
 
-  const updateBadgeTone = isSynth
+  const updateBadgeTone = isSwiss
+    ? 'border-[#DC2626] bg-transparent text-[#DC2626]'
+    : isSynth
     ? updater.status === 'error'
       ? 'border-[#DC2626] bg-transparent text-[#DC2626]'
       : 'border-[#FF5500] bg-transparent text-[#FF5500]'
@@ -435,7 +440,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
     >
       <header
         className={
-          isBotanical
+          isBotanical || isSwiss
             ? 'sticky top-0 z-30 px-4 pb-2 pt-4 safe-top'
             : isSynth
             ? 'sticky top-0 z-30 px-4 pb-2 pt-4 safe-top'
@@ -456,6 +461,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
               ? 'flex items-center justify-between gap-3 rounded-[20px] border border-[#CFD8CA] bg-white px-3.5 py-2.5 shadow-[0_4px_16px_rgba(31,42,34,0.05)]'
               : isSynth
               ? 'synth-config-card flex items-center justify-between gap-3 px-3.5 py-2.5'
+              : isSwiss
+              ? 'flex items-center justify-between gap-3 border-[1.5px] border-[#111111] bg-[#F4F4F5] px-3.5 py-2.5'
               : isCockpit
               ? 'flex items-center justify-between gap-3 rounded-lg border border-[#F59E0B]/[0.26] bg-[#121816] px-3.5 py-2.5'
               : isNothing
@@ -485,12 +492,14 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                       ? 'flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(229,169,60,0.20)] bg-[#191512] text-[#F5EFE6] transition-colors hover:border-[#E5A93C]'
                       : isCyberpunk
                         ? 'flex h-9 w-9 items-center justify-center rounded-none border border-[#FF1E56]/40 bg-[#24101E] text-[#FFAC41] transition-colors hover:border-[#FFAC41]'
+                        : isSwiss
+                          ? 'flex h-9 w-9 items-center justify-center rounded-full border border-[#111111] bg-white text-[#111111] transition-transform active:scale-95'
                         : 'tray-glass-idle flex h-9 w-9 items-center justify-center rounded-full text-dark-on-surface-variant hover:text-dark-on-surface'
               }
             >
               <span
                 className={`material-symbols-outlined ${
-                  isEditorial || isCockpit || isSynth || isBotanical || isCyberpunk
+                  isEditorial || isCockpit || isSynth || isBotanical || isCyberpunk || isSwiss
                     ? 'text-[18px]'
                     : 'text-title-sm'
                 }`}
@@ -512,6 +521,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                     ? 'font-headline text-[19px] font-semibold tracking-tight text-[#F4F4F0]'
                     : isEditorial
                       ? 'font-headline text-[19px] font-semibold tracking-tight text-[#F5EFE6]'
+                      : isSwiss
+                        ? 'font-headline text-[19px] font-semibold tracking-tight text-[#111111]'
                       : 'font-headline text-headline-md tracking-tight text-dark-on-surface'
                 }
               >
@@ -584,6 +595,14 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                           ? 'border-[#E5A93C] bg-[#E5A93C] text-[#161311]'
                           : 'border-[#E5A93C] bg-transparent text-[#E5A93C]'
                     }`
+                  : isSwiss
+                  ? `rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase transition-colors ${
+                      saved
+                        ? 'border-[#111111] bg-[#111111] text-white'
+                        : dirty
+                          ? 'border-[#DC2626] bg-[#DC2626] text-white'
+                          : 'border-[#DC2626] bg-transparent text-[#DC2626]'
+                    }`
                   : `border px-gutter-sm py-0.5 font-mono text-label-sm uppercase transition-colors ${
                       isUtility ? 'rounded-[2px]' : 'rounded-full'
                     } ${
@@ -616,7 +635,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
         className={`config-screen ${
           isNothing || isCockpit
             ? 'flex flex-1 flex-col gap-4 px-4 pt-2'
-            : isSynth || isBotanical
+            : isSynth || isBotanical || isSwiss
               ? 'flex flex-1 flex-col gap-4 px-4 pt-2'
               : 'flex flex-1 flex-col gap-gutter-md px-gutter-md pt-gutter-sm'
         }`}
@@ -628,12 +647,13 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           synth={isSynth}
           botanical={isBotanical}
           cyberpunk={isCyberpunk}
+          swiss={isSwiss}
           icon="key"
           tone={sectionTone('border-dark-primary/40 bg-dark-primary-container/20 text-dark-primary')}
           title="Gemini API Key"
           subtitle="Stored only on this device"
         >
-          <label className={isBotanical || isSynth || isCyberpunk ? labelClassSynth : labelClass}>
+          <label className={isBotanical || isSynth || isCyberpunk || isSwiss ? labelClassSynth : labelClass}>
             <span className={labelTextClass}>API key</span>
             <div className="relative">
               <input
@@ -654,6 +674,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                     ? `${COCKPIT_INPUT} pr-11 font-mono`
                     : isNothing
                       ? `${NOTHING_FIELD} pr-10 font-mono`
+                      : isSwiss
+                        ? `${fieldClass} pr-10 font-mono`
                       : `${fieldClass} w-full pr-11`
                 }
               />
@@ -672,12 +694,14 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                     ? 'text-[#86EFAC]'
                     : isNothing
                       ? 'text-[#8E8E93]'
+                      : isSwiss
+                        ? 'text-[#52525B]'
                       : 'text-dark-on-surface-variant'
                 }`}
               >
                 <span
                   className={`material-symbols-outlined ${
-                    isSynth || isBotanical || isCyberpunk ? 'text-[18px]' : 'text-title-sm'
+                    isSynth || isBotanical || isCyberpunk || isSwiss ? 'text-[18px]' : 'text-title-sm'
                   }`}
                   aria-hidden="true"
                 >
@@ -699,6 +723,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                 ? 'text-[12px] leading-relaxed text-[#86EFAC]'
                 : isNothing
                   ? 'text-[12px] leading-relaxed text-[#8E8E93]'
+                  : isSwiss
+                    ? 'text-[12px] leading-relaxed text-[#52525B]'
                   : 'font-body text-body-sm text-dark-on-surface-variant'
             }
           >
@@ -721,12 +747,14 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                   ? NOTHING_BTN
                   : isCyberpunk
                     ? CYBER_BTN
+                    : isSwiss
+                    ? SWISS_BTN
                     : 'glass-btn flex w-full items-center justify-center gap-gutter-sm rounded-sm py-2.5 font-label text-label-lg font-semibold text-dark-primary disabled:opacity-50'
             }
           >
             <span
               className={`material-symbols-outlined ${
-                isCockpit || isSynth || isBotanical || isCyberpunk ? 'text-[17px]' : 'text-title-sm'
+                isCockpit || isSynth || isBotanical || isCyberpunk || isSwiss ? 'text-[17px]' : 'text-title-sm'
               } ${
                 isBotanical
                   ? 'text-[#4A6B53]'
@@ -744,6 +772,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                           ? 'text-[#E5A93C]'
                           : isCyberpunk
                             ? '!text-[#FF1E56]'
+                            : isSwiss
+                              ? 'text-[#DC2626]'
                             : ''
               }`}
               aria-hidden="true"
@@ -789,13 +819,14 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           synth={isSynth}
           botanical={isBotanical}
           cyberpunk={isCyberpunk}
+          swiss={isSwiss}
           botanicalAlt
           icon="memory"
           tone={sectionTone('border-dark-tertiary/40 bg-dark-tertiary/20 text-dark-tertiary', true)}
           title="Models"
           subtitle="Text and realtime voice"
         >
-          <label className={isBotanical || isSynth || isCyberpunk ? labelClassSynth : labelClass}>
+          <label className={isBotanical || isSynth || isCyberpunk || isSwiss ? labelClassSynth : labelClass}>
             <span className={labelTextClass}>Chat model</span>
             <div className="relative">
               <select
@@ -816,6 +847,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                           ? 'bg-[#09060A] text-white'
                         : isCockpit
                           ? 'bg-[#0D1210]'
+                          : isSwiss
+                            ? 'bg-white text-[#111111]'
                           : 'bg-dark-surface-container'
                     }
                   >
@@ -825,7 +858,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
               </select>
               <span
                 className={`material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[18px] ${
-                  isBotanical
+                  isBotanical || isSwiss
                     ? 'hidden'
                     : isCyberpunk
                     ? 'text-[#9D6B82]'
@@ -844,7 +877,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             </div>
           </label>
 
-          <label className={isBotanical || isSynth || isCyberpunk ? labelClassSynth : labelClass}>
+          <label className={isBotanical || isSynth || isCyberpunk || isSwiss ? labelClassSynth : labelClass}>
             <span className={labelTextClass}>Live voice model</span>
             <div className="relative">
               <select
@@ -865,6 +898,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                           ? 'bg-[#09060A] text-white'
                         : isCockpit
                           ? 'bg-[#0D1210]'
+                          : isSwiss
+                            ? 'bg-white text-[#111111]'
                           : 'bg-dark-surface-container'
                     }
                   >
@@ -874,7 +909,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
               </select>
               <span
                 className={`material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[18px] ${
-                  isBotanical
+                  isBotanical || isSwiss
                     ? 'hidden'
                     : isCyberpunk
                     ? 'text-[#9D6B82]'
@@ -901,12 +936,13 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           synth={isSynth}
           botanical={isBotanical}
           cyberpunk={isCyberpunk}
+          swiss={isSwiss}
           icon="graphic_eq"
           tone={sectionTone('border-dark-secondary/40 bg-dark-secondary/20 text-dark-secondary')}
           title="Voice & Persona"
           subtitle="How ATOM sounds and speaks to you"
         >
-          <label className={isBotanical || isSynth || isCyberpunk ? labelClassSynth : labelClass}>
+          <label className={isBotanical || isSynth || isCyberpunk || isSwiss ? labelClassSynth : labelClass}>
             <span className={labelTextClass}>Voice</span>
             <div className="relative">
               <select
@@ -927,6 +963,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                           ? 'bg-[#09060A] text-white'
                         : isCockpit
                           ? 'bg-[#0D1210]'
+                          : isSwiss
+                            ? 'bg-white text-[#111111]'
                           : 'bg-dark-surface-container'
                     }
                   >
@@ -936,7 +974,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
               </select>
               <span
                 className={`material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[18px] ${
-                  isBotanical
+                  isBotanical || isSwiss
                     ? 'hidden'
                     : isCyberpunk
                     ? 'text-[#9D6B82]'
@@ -955,7 +993,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             </div>
           </label>
 
-          <label className={isBotanical || isSynth || isCyberpunk ? labelClassSynth : labelClass}>
+          <label className={isBotanical || isSynth || isCyberpunk || isSwiss ? labelClassSynth : labelClass}>
             <span className={labelTextClass}>Preferred honorific</span>
             <input
               type="text"
@@ -975,11 +1013,12 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           synth={isSynth}
           botanical={isBotanical}
           cyberpunk={isCyberpunk}
+          swiss={isSwiss}
           botanicalAlt
           icon="eco"
           tone={sectionTone(
             'border-dark-primary/40 bg-dark-primary-container/20 text-dark-primary',
-            isCockpit || isEink || isCyberpunk
+            isCockpit || isEink || isCyberpunk || isSwiss
           )}
           title="Appearance & Battery"
           subtitle="Ambient effects & theme"
@@ -998,6 +1037,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                 ? `order-last flex w-full items-center justify-between gap-2 ${COCKPIT_SUB} px-3.5 py-3 text-left transition-colors hover:border-[#F59E0B]/60`
                 : isNothing
                   ? `order-last flex items-center justify-between gap-2 ${NOTHING_SUB} px-3.5 py-3 text-left`
+                  : isSwiss
+                  ? 'order-last flex w-full items-center justify-between gap-2 border border-[#111111] bg-white px-3.5 py-3 text-left'
                   : 'order-last smoked-glass-subcard flex w-full items-center justify-between gap-gutter-sm rounded-sm p-gutter-md text-left transition-colors hover:border-dark-primary/50'
             }
           >
@@ -1018,6 +1059,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                         ? 'block font-body text-[13px] font-medium text-[#1C1917]'
                         : isEditorial
                           ? 'block font-body text-[13px] font-medium text-[#F5EFE6]'
+                          : isSwiss
+                            ? 'block text-[13px] font-medium text-[#111111]'
                           : 'block font-title text-title-sm text-dark-on-surface'
                 }
               >
@@ -1027,7 +1070,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                 isNothing ||
                 isEink ||
                 isEditorial ||
-                isCyberpunk
+                isCyberpunk ||
+                isSwiss
                   ? 'Theme Selection'
                   : 'Theme'}
               </span>
@@ -1051,6 +1095,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                             ? 'block truncate font-mono text-mono-xs !text-[#F472B6]'
                             : isEditorial
                               ? 'block truncate font-mono text-[11px] text-[#E5A93C]'
+                              : isSwiss
+                                ? 'block truncate font-mono text-[11px] text-[#DC2626]'
                               : 'block truncate font-mono text-mono-xs text-dark-on-surface-variant'
                 }
               >
@@ -1073,6 +1119,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                   ? 'text-[18px] text-[#86EFAC]'
                   : isNothing
                     ? 'text-[18px] text-[#8E8E93]'
+                    : isSwiss
+                      ? 'text-[18px] text-[#52525B]'
                     : 'text-title-sm text-dark-on-surface-variant'
               }`}
               aria-hidden="true"
@@ -1097,6 +1145,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                 ? `flex w-full items-center justify-between gap-2 ${COCKPIT_SUB} px-3.5 py-3 text-left`
                 : isNothing
                   ? `flex items-center justify-between gap-2 ${NOTHING_SUB} px-3.5 py-3 text-left`
+                  : isSwiss
+                  ? 'flex w-full items-center justify-between gap-2 border border-[#111111] bg-white px-3.5 py-3 text-left'
                   : 'smoked-glass-subcard flex w-full items-center justify-between gap-gutter-sm rounded-sm p-gutter-md text-left'
             }
           >
@@ -1117,12 +1167,14 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                         ? 'block font-body text-[13px] font-medium text-[#1C1917]'
                         : isEditorial
                           ? 'block font-body text-[13px] font-medium text-[#F5EFE6]'
+                          : isSwiss
+                            ? 'block text-[13px] font-medium text-[#111111]'
                           : 'block font-title text-title-sm text-dark-on-surface'
                 }
               >
                 Fireflies
               </span>
-              {!isEditorial && !isCockpit && !isSynth && !isBotanical && !isCyberpunk && (
+              {!isEditorial && !isCockpit && !isSynth && !isBotanical && !isCyberpunk && !isSwiss && (
                 <span
                   className={
                     isNothing
@@ -1169,6 +1221,10 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                     ? `h-[26px] w-[46px] rounded-full border ${
                         settings.fireflies ? 'border-[#B45309] bg-[#B45309]' : 'border-[#1C1917] bg-[#EDE7DA]'
                       }`
+                    : isSwiss
+                      ? `h-[26px] w-[46px] rounded-full border ${
+                          settings.fireflies ? 'border-[#DC2626] bg-[#DC2626]' : 'border-[#111111] bg-white'
+                        }`
                     : isUtility
                       ? `h-6 w-11 rounded-[2px] border ${
                           settings.fireflies ? 'border-[#84CC16] bg-[#65A30D]' : 'border-[#333A31] bg-[#0D0F0C]'
@@ -1210,7 +1266,11 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                       ? `left-[3px] top-[3px] h-[18px] w-[18px] rounded-full ${
                           settings.fireflies ? 'translate-x-[20px] bg-[#FAF7F0]' : 'bg-[#1C1917]'
                         }`
-                      : isUtility
+                      : isSwiss
+                        ? `left-[3px] top-[3px] h-[18px] w-[18px] rounded-full transition-transform ${
+                            settings.fireflies ? 'translate-x-[20px] bg-white' : 'bg-[#111111]'
+                          }`
+                        : isUtility
                         ? `top-0.5 h-4 w-4 rounded-[1px] ${
                             settings.fireflies ? 'translate-x-5 bg-[#0A0E08]' : 'translate-x-0.5 bg-[#E5E9E3]'
                           }`
@@ -1230,6 +1290,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           synth={isSynth}
           botanical={isBotanical}
           cyberpunk={isCyberpunk}
+          swiss={isSwiss}
           icon="system_update"
           tone={sectionTone('border-dark-secondary/40 bg-dark-secondary/20 text-dark-secondary')}
           title="App & Updates"
@@ -1247,6 +1308,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                 ? `flex items-center justify-between gap-2 ${COCKPIT_SUB} px-3.5 py-3`
                 : isNothing
                   ? `flex items-center justify-between gap-2 ${NOTHING_SUB} px-3.5 py-3`
+                  : isSwiss
+                  ? 'flex items-center justify-between gap-2 border border-[#111111] bg-white px-3.5 py-3'
                   : 'smoked-glass-subcard flex items-center justify-between gap-gutter-sm rounded-sm px-gutter-md py-gutter-sm'
             }
           >
@@ -1267,6 +1330,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                         ? 'block font-body text-[13px] font-medium text-[#1C1917]'
                         : isEditorial
                           ? 'block font-body text-[13px] font-semibold text-[#F5EFE6]'
+                          : isSwiss
+                            ? 'block text-[13px] font-semibold text-[#111111]'
                           : 'block font-title text-title-sm text-dark-on-surface'
                 }
               >
@@ -1284,6 +1349,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                     ? 'block font-mono text-[11px] text-[#86EFAC]'
                     : isNothing
                       ? 'block font-mono text-[11px] text-[#8E8E93]'
+                      : isSwiss
+                        ? 'block font-mono text-[11px] text-[#52525B]'
                       : 'block font-mono text-mono-xs text-dark-on-surface-variant'
                 }
               >
@@ -1316,10 +1383,12 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                     ? 'shrink-0 rounded-full border border-[#D71921] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#D71921]'
                     : isEditorial
                       ? `shrink-0 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase ${updateBadgeTone}`
+                      : isSwiss
+                        ? `shrink-0 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase ${updateBadgeTone}`
                       : `shrink-0 rounded-full border px-gutter-sm py-0.5 font-mono text-label-sm uppercase ${updateBadgeTone}`
               }
             >
-              {(isBotanical || isEditorial || isCockpit || isSynth || isCyberpunk) &&
+              {(isBotanical || isEditorial || isCockpit || isSynth || isCyberpunk || isSwiss) &&
               updater.status === 'idle'
                 ? 'Current'
                 : updateBadgeLabel}
@@ -1332,7 +1401,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             isEditorial ||
             isCockpit ||
             isSynth ||
-            isCyberpunk) && (
+            isCyberpunk ||
+            isSwiss) && (
             <p
               className={
                 isCyberpunk
@@ -1344,6 +1414,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                         ? 'text-[#4A6B53]'
                         : isSynth
                         ? 'text-[#FF5500]'
+                        : isSwiss
+                        ? 'text-[#DC2626]'
                         : isCockpit
                         ? 'text-[#F59E0B]'
                         : isNothing
@@ -1356,7 +1428,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             >
               {isCyberpunk
                 ? cyberpunkStatus
-                : isBotanical || isEditorial || isCockpit || isSynth
+                : isBotanical || isEditorial || isCockpit || isSynth || isSwiss
                   ? editorialStatus
                   : nothingStatus}
             </p>
@@ -1375,6 +1447,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                   ? `${COCKPIT_SUB} flex flex-col gap-3 p-4`
                   : isNothing
                     ? `${NOTHING_SUB} flex flex-col gap-3 p-4`
+                    : isSwiss
+                    ? 'flex flex-col gap-3 border border-[#111111] bg-white p-4'
                     : 'smoked-glass-subcard flex flex-col gap-gutter-sm rounded-sm p-gutter-md'
               }
             >
@@ -1389,6 +1463,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                       ? 'block truncate font-mono text-[13px] font-semibold text-[#18181B]'
                       : isCockpit
                       ? 'block truncate text-[13px] font-semibold text-[#ECFDF5]'
+                      : isSwiss
+                      ? 'block truncate text-[13px] font-semibold text-[#111111]'
                       : 'block truncate font-title text-title-sm text-dark-on-surface'
                   }
                 >
@@ -1404,6 +1480,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                       ? 'block font-mono text-[11px] text-[#FF5500]'
                       : isCockpit
                       ? 'block font-mono text-[11px] text-[#F59E0B]'
+                      : isSwiss
+                      ? 'block font-mono text-[11px] text-[#DC2626]'
                       : 'block font-mono text-mono-xs text-dark-primary'
                   }
                 >
@@ -1423,6 +1501,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                     ? 'no-scrollbar max-h-40 overflow-y-auto whitespace-pre-wrap font-mono text-[12px] text-[#52525B]'
                     : isCockpit
                     ? 'max-h-40 overflow-y-auto no-scrollbar whitespace-pre-wrap font-body text-[12px] text-[#9CA3AF]'
+                    : isSwiss
+                    ? 'max-h-40 overflow-y-auto no-scrollbar whitespace-pre-wrap font-body text-[12px] text-[#52525B]'
                     : 'max-h-40 overflow-y-auto no-scrollbar whitespace-pre-wrap font-body text-body-sm text-dark-on-surface-variant'
                 }
               >
@@ -1442,6 +1522,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                     ? `${COCKPIT_BTN} text-[#F59E0B]`
                     : isNothing
                       ? `${NOTHING_BTN} text-[#D71921]`
+                      : isSwiss
+                      ? `${SWISS_BTN} !text-[#111111]`
                       : 'glass-btn flex w-full items-center justify-center gap-gutter-xs rounded-sm py-2.5 font-label text-label-sm font-semibold text-dark-primary'
                 }
               >
@@ -1470,12 +1552,14 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                   ? NOTHING_BTN
                   : isCyberpunk
                     ? CYBER_BTN
+                    : isSwiss
+                    ? SWISS_BTN
                     : 'glass-btn flex w-full items-center justify-center gap-gutter-sm rounded-sm py-2.5 font-label text-label-lg font-semibold text-dark-primary disabled:opacity-50'
             }
           >
             <span
               className={`material-symbols-outlined ${
-                isCockpit || isSynth || isBotanical || isCyberpunk ? 'text-[17px]' : 'text-title-sm'
+                isCockpit || isSynth || isBotanical || isCyberpunk || isSwiss ? 'text-[17px]' : 'text-title-sm'
               } ${
                 updater.checking ? 'animate-spin' : ''
               }`}
@@ -1494,6 +1578,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           synth={isSynth}
           botanical={isBotanical}
           cyberpunk={isCyberpunk}
+          swiss={isSwiss}
           botanicalAlt
           icon="cloud_upload"
           title="Data & Backup"
@@ -1512,6 +1597,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                 ? `flex items-center justify-between ${COCKPIT_SUB} px-3.5 py-2.5 font-mono text-[11px] text-[#86EFAC]`
                 : isNothing
                   ? `flex items-center justify-between ${NOTHING_SUB} px-3.5 py-2.5 font-mono text-[11px] text-[#8E8E93]`
+                  : isSwiss
+                  ? 'flex items-center justify-between border border-[#111111] bg-white px-3.5 py-2.5 font-mono text-[11px] text-[#52525B]'
                   : 'smoked-glass-subcard flex items-center justify-between rounded-sm px-gutter-md py-gutter-sm font-mono text-mono-xs text-dark-on-surface-variant'
             }
           >
@@ -1524,7 +1611,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           </div>
           <div
             className={
-              isCockpit || isSynth || isBotanical || isCyberpunk
+              isCockpit || isSynth || isBotanical || isCyberpunk || isSwiss
                 ? 'grid grid-cols-2 gap-3'
                 : 'grid grid-cols-2 gap-gutter-sm'
             }
@@ -1574,6 +1661,14 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                           ? 'border-[#EF4444] text-[#EF4444]'
                           : ''
                     }`
+                  : isSwiss
+                  ? `flex items-center justify-center gap-2 border bg-white px-3 py-2.5 text-[13px] font-semibold text-[#111111] transition-transform active:scale-[0.98] disabled:opacity-70 ${
+                      exportState === 'done'
+                        ? 'border-[#16A34A] text-[#16A34A]'
+                        : exportState === 'error'
+                          ? 'border-[#DC2626] text-[#DC2626]'
+                          : 'border-[#111111]'
+                    }`
                   : `glass-btn flex items-center justify-center gap-gutter-xs rounded-sm py-2.5 font-label text-label-sm font-semibold transition-all duration-200 disabled:opacity-70 ${
                       exportState === 'done'
                         ? 'border-dark-secondary/50 bg-dark-secondary/15 text-dark-secondary'
@@ -1585,7 +1680,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             >
               <span
                 className={`material-symbols-outlined ${
-                  isSynth || isBotanical || isCyberpunk ? 'text-[17px]' : 'text-[16px]'
+                  isSynth || isBotanical || isCyberpunk || isSwiss ? 'text-[17px]' : 'text-[16px]'
                 } ${exportState === 'saving' ? 'animate-spin' : ''}`}
                 aria-hidden="true"
               >
@@ -1613,6 +1708,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                   ? 'flex cursor-pointer items-center justify-center gap-2 rounded-[14px] border border-[#CFD8CA] bg-[#E8ECE1] px-3 py-2.5 text-[13px] font-semibold text-[#1F2A22]'
                   : isSynth
                   ? 'synth-config-btn flex cursor-pointer items-center justify-center gap-2 px-3 py-2.5 font-mono text-[13px] font-semibold text-[#18181B]'
+                  : isSwiss
+                  ? 'flex cursor-pointer items-center justify-center gap-2 border border-[#111111] bg-white px-3 py-2.5 text-[13px] font-semibold text-[#111111]'
                   : isCockpit
                   ? `${COCKPIT_BTN} cursor-pointer`
                   : isNothing
@@ -1622,7 +1719,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             >
               <span
                 className={`material-symbols-outlined ${
-                  isSynth || isBotanical || isCyberpunk ? 'text-[17px]' : 'text-[16px]'
+                  isSynth || isBotanical || isCyberpunk || isSwiss ? 'text-[17px]' : 'text-[16px]'
                 }`}
                 aria-hidden="true"
               >
@@ -1655,6 +1752,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
               ? 'text-center font-body text-[11px] leading-relaxed text-[#86EFAC]'
               : isNothing
                 ? 'text-center font-body text-[11px] leading-relaxed text-[#8E8E93]'
+                : isSwiss
+                ? 'text-center text-[11px] leading-relaxed text-[#52525B]'
                 : 'text-center font-body text-body-sm text-dark-on-surface-variant'
           }
         >
@@ -1674,6 +1773,8 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
               ? 'text-center font-mono text-[11px] text-[#86EFAC]'
               : isNothing
                 ? 'text-center font-mono text-[11px] text-[#8E8E93]'
+                : isSwiss
+                ? 'text-center font-mono text-[11px] text-[#52525B]'
                 : 'text-center font-mono text-mono-xs text-dark-on-surface-variant'
           }
         >
