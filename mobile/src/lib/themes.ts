@@ -1,3 +1,5 @@
+import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
+
 export type ThemeId =
   | 'orbital'
   | 'niagara'
@@ -1583,6 +1585,14 @@ export function applyTheme(themeId: ThemeId): ThemeDefinition {
     window.localStorage.setItem(THEME_CACHE_KEY, theme.id);
   } catch {
     // Non-fatal if storage is restricted.
+  }
+
+  if (Capacitor.isNativePlatform()) {
+    void SystemBars.setStyle({
+      style: theme.scheme === 'dark' ? SystemBarsStyle.Dark : SystemBarsStyle.Light
+    }).catch(() => {
+      // Non-fatal if native plugin is unavailable.
+    });
   }
 
   return theme;
