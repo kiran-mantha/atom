@@ -1,0 +1,165 @@
+[data-theme='spatial'] .smoked-glass-panel {
+  border: 0;
+}
+
+[data-theme='spatial'] .smoked-glass-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.26), rgba(216, 180, 254, 0.08));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Header IDLE pill & Voice button (HomeScreen only, themes/07/tasks.html) */
+[data-theme='spatial'] div.z-10 > header span.rounded-full.border {
+  border: 0 !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #F472B6 !important;
+}
+
+[data-theme='spatial'] div.z-10 > header span.rounded-full.border > span.rounded-full {
+  display: none;
+}
+
+[data-theme='spatial'] div.z-10 > header button[aria-label='Open Voice Mode'] {
+  background: rgba(192, 132, 252, 0.3) !important;
+  border: 1px solid rgba(192, 132, 252, 0.6) !important;
+  color: #E9D5FF !important;
+}
+
+/* CardShell clean header (no icon badge or divider) */
+[data-theme='spatial'] section.card-expand-anim > header {
+  border-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+[data-theme='spatial'] section.card-expand-anim > header > div:first-child > div:first-child {
+  display: none;
+}
+
+/* Glass tile subcards, pill input, circular + button, and circular checkboxes */
+[data-theme='spatial'] section.card-expand-anim .smoked-glass-subcard {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top-color: rgba(255, 255, 255, 0.18);
+}
+
+[data-theme='spatial'] section.card-expand-anim input.recessed-glass-input {
+  border-radius: 9999px !important;
+  background: rgba(0, 0, 0, 0.4) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+[data-theme='spatial'] section.card-expand-anim textarea.recessed-glass-input {
+  border-radius: 14px !important;
+  background: rgba(0, 0, 0, 0.4) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+[data-theme='spatial'] section.card-expand-anim form button[type='submit'] {
+  width: 40px !important;
+  height: 40px !important;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+  background: #C084FC !important;
+  color: #1E0B36 !important;
+}
+
+[data-theme='spatial'] section.card-expand-anim [role='checkbox'] {
+  border-radius: 9999px !important;
+}
+
+[data-theme='spatial'] section.card-expand-anim .eink-agenda-card .font-body {
+  font-weight: 500;
+}
+
+/* Config screen (themes/07/config.html) */
+[data-theme='spatial'] header:has(button[aria-label='Back to Home']) .smoked-glass-panel,
+[data-theme='spatial'] .config-screen .smoked-glass-panel {
+  background: rgba(28, 20, 44, 0.56);
+  border: 1px solid rgba(244, 114, 182, 0.26) !important;
+  border-radius: 20px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme='spatial'] header:has(button[aria-label='Back to Home']) .smoked-glass-panel::before,
+[data-theme='spatial'] .config-screen .smoked-glass-panel::before {
+  display: none;
+}
+
+[data-theme='spatial'] header button[aria-label='Back to Home'] {
+  background: rgba(18, 12, 30, 0.52) !important;
+  border: 1px solid rgba(244, 114, 182, 0.26) !important;
+  color: #FAF5FF !important;
+}
+
+[data-theme='spatial'] header:has(button[aria-label='Back to Home']) button.rounded-full:not([aria-label='Back to Home']) {
+  border: 1px solid #F472B6 !important;
+  color: #F472B6 !important;
+  background: transparent !important;
+}
+
+[data-theme='spatial'] .config-screen section:nth-of-type(odd) > div:first-child > div:first-child {
+  background: rgba(244, 114, 182, 0.16) !important;
+  border-color: rgba(244, 114, 182, 0.42) !important;
+  color: #F472B6 !important;
+}
+
+[data-theme='spatial'] .config-screen section:nth-of-type(even) > div:first-child > div:first-child {
+  background: rgba(251, 191, 36, 0.16) !important;
+  border-color: rgba(251, 191, 36, 0.42) !important;
+  color: #FBBF24 !important;
+}
+
+[data-theme='spatial'] .config-screen .smoked-glass-subcard > span.rounded-full {
+  border: 1px solid #F472B6 !important;
+  color: #F472B6 !important;
+  background: transparent !important;
+}
+
+[data-theme='spatial'] .config-screen .recessed-glass-input,
+[data-theme='spatial'] .config-screen .smoked-glass-panel .smoked-glass-subcard,
+[data-theme='spatial'] .config-screen .glass-btn {
+  background: rgba(18, 12, 30, 0.52) !important;
+  border: 1px solid rgba(244, 114, 182, 0.26) !important;
+  border-radius: 14px !important;
+  color: #FAF5FF !important;
+}
+
+[data-theme='spatial'] .config-screen button[role='switch'] > span:last-child {
+  width: 46px !important;
+  height: 26px !important;
+  border-radius: 9999px !important;
+}
+
+[data-theme='spatial'] .config-screen button[role='switch'][aria-checked='true'] > span:last-child {
+  background: #F472B6 !important;
+  border: 1px solid #F472B6 !important;
+}
+
+[data-theme='spatial'] .config-screen button[role='switch'][aria-checked='false'] > span:last-child {
+  background: rgba(18, 12, 30, 0.52) !important;
+  border: 1px solid rgba(244, 114, 182, 0.26) !important;
+}
+
+[data-theme='spatial'] .config-screen button[role='switch'] > span:last-child > span {
+  width: 18px !important;
+  height: 18px !important;
+  top: 3px !important;
+  left: 3px !important;
+}
+
+[data-theme='spatial'] .config-screen button[role='switch'][aria-checked='true'] > span:last-child > span {
+  transform: translateX(20px) !important;
+  background: #1A0B1E !important;
+}
+
+[data-theme='spatial'] .config-screen button[role='switch'][aria-checked='false'] > span:last-child > span {
+  transform: translateX(0) !important;
+  background: #FAF5FF !important;
+}

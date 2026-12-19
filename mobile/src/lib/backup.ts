@@ -58,6 +58,11 @@ export async function exportBackupFile(data: AppData): Promise<'saved' | 'downlo
     return 'downloaded';
   }
 
+  await Filesystem.deleteFile({
+    path: DAILY_BACKUP_PATH,
+    directory: Directory.Documents
+  }).catch(() => {});
+
   await Filesystem.writeFile({
     path: DAILY_BACKUP_PATH,
     data: json,

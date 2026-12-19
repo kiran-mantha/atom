@@ -77,6 +77,9 @@ export function useAtomApp() {
         if (patch.honorific !== undefined) {
           normalized.honorific = patch.honorific.trim() || D.DEFAULT_HONORIFIC;
         }
+        if (patch.themeId !== undefined) {
+          normalized.themeId = patch.themeId;
+        }
         return D.updateSettings(data, normalized);
       });
     },
@@ -131,7 +134,13 @@ export function useAtomApp() {
   );
 
   const newChat = useCallback(() => {
-    update((data) => D.createSession(data));
+    let createdId = '';
+    update((data) => {
+      const next = D.createSession(data);
+      createdId = next.settings.activeSessionId ?? '';
+      return next;
+    });
+    return createdId;
   }, [update]);
 
   const deleteChat = useCallback(
@@ -155,6 +164,13 @@ export function useAtomApp() {
   const addLog = useCallback(
     (text: string, dateYmd?: string) => {
       update((data) => D.rememberNote(data, text, dateYmd));
+    },
+    [update]
+  );
+
+  const deleteLog = useCallback(
+    (id: string) => {
+      update((data) => D.deleteNote(data, id));
     },
     [update]
   );
@@ -378,6 +394,7 @@ export function useAtomApp() {
     deleteChat,
     switchChat,
     addLog,
+    deleteLog,
     addDocNote,
     updateDocNote,
     deleteDocNote,

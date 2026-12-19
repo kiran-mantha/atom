@@ -127,7 +127,7 @@ export function useAudioPipeline(onAudioChunk: (pcmBase64: string, sampleRate: n
       const a = Math.abs(samples[i]);
       if (a > peak) peak = a;
     }
-    const chunkLevel = Math.min(1, peak * 2.5);
+    const chunkLevel = Math.min(1, peak * 2);
 
     const audioBuffer = ctx.createBuffer(1, samples.length, sampleRate);
     audioBuffer.getChannelData(0).set(samples);
@@ -263,14 +263,14 @@ export function useAudioPipeline(onAudioChunk: (pcmBase64: string, sampleRate: n
         if (micMutedRef.current) return;
         const channel = e.inputBuffer.getChannelData(0);
         const echoGated = performance.now() < playbackUntilRef.current;
-        let peak = 0;
         if (!echoGated) {
+          let peak = 0;
           for (let i = 0; i < channel.length; i += 8) {
             const abs = Math.abs(channel[i]);
             if (abs > peak) peak = abs;
           }
+          setLevel(Math.min(1, peak * 2));
         }
-        setLevel(Math.min(1, peak * 3));
         // Send silence during playback (+ echo tail) so the Live session stays
         // fed but cannot hear Atom's own voice. The barge-in button still
         // interrupts playback and immediately reopens the mic.

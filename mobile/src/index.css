@@ -1,9 +1,75 @@
+@import './themes/index.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
   color-scheme: dark;
+  --atom-bg: #090d16;
+  --atom-bg-solid: #090d16;
+  --font-headline: 'Outfit', sans-serif;
+  --font-body: 'Geist', sans-serif;
+  --font-mono: 'Geist Mono', monospace;
+
+  --atom-radius-sm: 6px;
+  --atom-radius-default: 8px;
+  --atom-radius-md: 12px;
+  --atom-radius-lg: 16px;
+
+  --atom-panel-bg: rgba(16, 24, 38, 0.52);
+  --atom-panel-border: 1px solid rgba(255, 255, 255, 0.14);
+  --atom-panel-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 24px rgba(0, 0, 0, 0.45);
+  --atom-panel-blur: 20px;
+  --atom-subcard-bg: rgba(255, 255, 255, 0.045);
+  --atom-subcard-border: 1px solid rgba(255, 255, 255, 0.09);
+  --atom-input-bg: rgba(7, 11, 18, 0.65);
+  --atom-input-border: 1px solid rgba(255, 255, 255, 0.1);
+  --atom-input-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+  --atom-nav-bg: rgba(16, 24, 38, 0.68);
+  --atom-nav-border: 1px solid rgba(255, 255, 255, 0.15);
+  --atom-nav-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  --atom-btn-bg: rgba(24, 36, 56, 0.52);
+  --atom-btn-border: 1px solid rgba(137, 206, 255, 0.24);
+  --atom-btn-hover-bg: rgba(34, 52, 80, 0.64);
+
+  --c-primary: 137 206 255;
+  --c-on-primary: 0 52 77;
+  --c-primary-container: 14 165 233;
+  --c-on-primary-container: 0 55 81;
+  --c-secondary: 79 219 200;
+  --c-on-secondary: 0 55 49;
+  --c-secondary-container: 4 180 162;
+  --c-on-secondary-container: 0 63 56;
+  --c-tertiary: 255 184 110;
+  --c-on-tertiary: 73 41 0;
+  --c-tertiary-container: 222 135 18;
+  --c-on-tertiary-container: 77 43 0;
+  --c-error: 255 180 171;
+  --c-on-error: 105 0 5;
+  --c-error-container: 147 0 10;
+  --c-on-error-container: 255 218 214;
+  --c-success: 16 185 129;
+  --c-on-success: 4 47 33;
+  --c-warning: 255 184 110;
+  --c-on-warning: 73 41 0;
+  --c-background: 15 19 28;
+  --c-on-background: 223 226 238;
+  --c-surface: 15 19 28;
+  --c-surface-dim: 15 19 28;
+  --c-surface-bright: 53 57 66;
+  --c-surface-lowest: 10 14 22;
+  --c-surface-low: 24 28 36;
+  --c-surface-container: 28 32 40;
+  --c-surface-high: 38 42 51;
+  --c-surface-highest: 49 53 62;
+  --c-on-surface: 223 226 238;
+  --c-surface-variant: 62 72 80;
+  --c-on-surface-variant: 190 200 210;
+  --c-outline: 136 146 155;
+  --c-outline-variant: 62 72 80;
+  --c-inverse-surface: 223 226 238;
+  --c-inverse-on-surface: 44 48 57;
+  --c-inverse-primary: 0 101 145;
 }
 
 html,
@@ -14,11 +80,14 @@ body,
 
 body {
   margin: 0;
-  background-color: #090d16;
-  color: #dfe2ee;
+  background: var(--atom-bg);
+  background-color: var(--atom-bg-solid);
+  color: rgb(var(--c-on-surface));
+  font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
+  transition: background-color 180ms ease, color 180ms ease;
   /* Native-app feel: no long-press selection on UI chrome. Inputs opt back in. */
   -webkit-user-select: none;
   user-select: none;
@@ -46,59 +115,57 @@ textarea,
   font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
 }
 
-/* Frosted glass surfaces shared by every screen. */
+/* Theme-aware surface panels shared by every screen. */
 .smoked-glass-panel {
   position: relative;
-  background: rgba(16, 24, 38, 0.52);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  border: 0;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 24px rgba(0, 0, 0, 0.45);
+  background: var(--atom-panel-bg);
+  backdrop-filter: blur(var(--atom-panel-blur)) saturate(155%);
+  -webkit-backdrop-filter: blur(var(--atom-panel-blur)) saturate(155%);
+  border: var(--atom-panel-border);
+  box-shadow: var(--atom-panel-shadow);
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, border-radius 180ms ease;
 }
 
-.smoked-glass-panel::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(148, 163, 184, 0.08) 100%);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-}
+
 
 .smoked-glass-subcard {
-  background: rgba(255, 255, 255, 0.045);
-  backdrop-filter: blur(12px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-top-color: rgba(255, 255, 255, 0.18);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  background: var(--atom-subcard-bg);
+  backdrop-filter: blur(calc(var(--atom-panel-blur) * 0.6)) saturate(140%);
+  -webkit-backdrop-filter: blur(calc(var(--atom-panel-blur) * 0.6)) saturate(140%);
+  border: var(--atom-subcard-border);
+  transition: background-color 160ms ease, border-color 160ms ease;
 }
+
+.config-screen .smoked-glass-panel .smoked-glass-subcard {
+  background: var(--atom-input-bg);
+  border: var(--atom-input-border);
+}
+
+
 
 .recessed-glass-input {
-  background-color: rgba(7, 11, 18, 0.65) !important;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+  background-color: var(--atom-input-bg) !important;
+  backdrop-filter: blur(calc(var(--atom-panel-blur) * 0.5));
+  -webkit-backdrop-filter: blur(calc(var(--atom-panel-blur) * 0.5));
+  border: var(--atom-input-border);
+  box-shadow: var(--atom-input-shadow);
+  color: rgb(var(--c-on-surface));
 }
 
+
+
 .glass-btn {
-  background: rgba(24, 36, 56, 0.52);
-  backdrop-filter: blur(14px) saturate(150%);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  border: 1px solid rgba(137, 206, 255, 0.24);
-  border-top-color: rgba(255, 255, 255, 0.26);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 14px rgba(0, 0, 0, 0.35);
+  background: var(--atom-btn-bg);
+  backdrop-filter: blur(calc(var(--atom-panel-blur) * 0.7)) saturate(145%);
+  -webkit-backdrop-filter: blur(calc(var(--atom-panel-blur) * 0.7)) saturate(145%);
+  border: var(--atom-btn-border);
+  box-shadow: var(--atom-panel-shadow);
   transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
 }
 
 .glass-btn:hover:not(:disabled) {
-  background: rgba(34, 52, 80, 0.64);
-  border-color: rgba(137, 206, 255, 0.42);
+  background: var(--atom-btn-hover-bg);
+  border-color: rgb(var(--c-primary) / 0.55);
 }
 
 .glass-btn:active:not(:disabled) {
@@ -106,68 +173,72 @@ textarea,
 }
 
 .tray-glass-idle {
-  background: rgba(20, 34, 54, 0.46);
-  backdrop-filter: blur(14px) saturate(145%);
-  -webkit-backdrop-filter: blur(14px) saturate(145%);
-  border: 1px solid rgba(137, 206, 255, 0.2);
-  border-top-color: rgba(255, 255, 255, 0.22);
-  box-shadow: inset 0 1px 0 rgba(210, 238, 255, 0.18), 0 4px 12px rgba(0, 0, 0, 0.35);
+  background: var(--atom-subcard-bg);
+  backdrop-filter: blur(calc(var(--atom-panel-blur) * 0.7)) saturate(145%);
+  -webkit-backdrop-filter: blur(calc(var(--atom-panel-blur) * 0.7)) saturate(145%);
+  border: var(--atom-subcard-border);
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
 }
 
 .tray-glass-active {
-  background: rgba(56, 189, 248, 0.24);
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-  border: 1.5px solid rgba(137, 206, 255, 0.72);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 0 16px rgba(56, 189, 248, 0.28);
+  background: rgb(var(--c-primary) / 0.18);
+  backdrop-filter: blur(calc(var(--atom-panel-blur) * 0.8)) saturate(160%);
+  -webkit-backdrop-filter: blur(calc(var(--atom-panel-blur) * 0.8)) saturate(160%);
+  border: 1.5px solid rgb(var(--c-primary) / 0.75);
+  box-shadow: 0 0 14px rgb(var(--c-primary) / 0.24);
 }
 
-/* Frosted glass controls for voice mode. The header floats over the ribbon glow,
-   so a translucent surface plus a bright top edge is what reads as glass. */
+
+
+
+
+/* Theme-aware navigation dock container */
+.atom-nav-dock {
+  background: var(--atom-nav-bg);
+  backdrop-filter: blur(var(--atom-panel-blur)) saturate(155%);
+  -webkit-backdrop-filter: blur(var(--atom-panel-blur)) saturate(155%);
+  border: var(--atom-nav-border);
+  box-shadow: var(--atom-nav-shadow);
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+/* Voice mode status & control pills */
 .amoled-status-pill {
-  background: linear-gradient(180deg, rgba(137, 206, 255, 0.16) 0%, rgba(12, 18, 30, 0.55) 64%);
-  backdrop-filter: blur(18px) saturate(170%);
-  -webkit-backdrop-filter: blur(18px) saturate(170%);
-  border: 1px solid rgba(137, 206, 255, 0.36);
-  border-top-color: rgba(255, 255, 255, 0.34);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.4),
-    0 6px 18px rgba(0, 0, 0, 0.45);
+  background: var(--atom-panel-bg);
+  backdrop-filter: blur(calc(var(--atom-panel-blur) * 0.9)) saturate(160%);
+  -webkit-backdrop-filter: blur(calc(var(--atom-panel-blur) * 0.9)) saturate(160%);
+  border: 1px solid rgb(var(--c-primary) / 0.4);
+  box-shadow: var(--atom-panel-shadow);
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .amoled-status-pill:hover {
-  border-color: rgba(137, 206, 255, 0.55);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 6px 20px rgba(0, 0, 0, 0.5);
+  border-color: rgb(var(--c-primary) / 0.65);
 }
 
 .amoled-control-pill {
-  background: linear-gradient(180deg, rgba(137, 206, 255, 0.14) 0%, rgba(14, 22, 36, 0.6) 70%);
-  backdrop-filter: blur(18px) saturate(170%);
-  -webkit-backdrop-filter: blur(18px) saturate(170%);
-  border: 1px solid rgba(137, 206, 255, 0.24);
-  border-top-color: rgba(255, 255, 255, 0.32);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.38),
-    0 5px 16px rgba(0, 0, 0, 0.42);
+  background: var(--atom-panel-bg);
+  backdrop-filter: blur(calc(var(--atom-panel-blur) * 0.9)) saturate(160%);
+  -webkit-backdrop-filter: blur(calc(var(--atom-panel-blur) * 0.9)) saturate(160%);
+  border: var(--atom-subcard-border);
+  box-shadow: var(--atom-panel-shadow);
   transition: border-color 150ms ease, transform 120ms ease;
 }
 
 .amoled-control-pill:hover {
-  border-color: rgba(137, 206, 255, 0.45);
+  border-color: rgb(var(--c-primary) / 0.5);
 }
 
 .amoled-control-pill:active {
   transform: scale(0.94);
 }
 
-/* Same glass recipe, red-tinted, for the end-call button. */
 .amoled-danger-pill {
-  background: linear-gradient(180deg, rgba(255, 138, 138, 0.2) 0%, rgba(46, 16, 22, 0.62) 70%);
-  backdrop-filter: blur(18px) saturate(170%);
-  -webkit-backdrop-filter: blur(18px) saturate(170%);
-  border: 1px solid rgba(255, 138, 138, 0.45);
-  border-top-color: rgba(255, 255, 255, 0.3);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.35),
-    0 5px 16px rgba(0, 0, 0, 0.45);
+  background: rgb(var(--c-error-container) / 0.65);
+  backdrop-filter: blur(calc(var(--atom-panel-blur) * 0.9)) saturate(160%);
+  -webkit-backdrop-filter: blur(calc(var(--atom-panel-blur) * 0.9)) saturate(160%);
+  border: 1px solid rgb(var(--c-error) / 0.5);
+  box-shadow: var(--atom-panel-shadow);
   transition: border-color 150ms ease, transform 120ms ease;
 }
 
@@ -224,16 +295,15 @@ textarea,
   padding-top: env(safe-area-inset-top, 0px);
 }
 
-/* Native form controls on dark glass. */
 input[type='text'],
 input[type='password'],
 select,
 textarea {
-  color-scheme: dark;
+  color-scheme: inherit;
 }
 input::placeholder,
 textarea::placeholder {
-  color: #88929b;
+  color: rgb(var(--c-outline));
 }
 
 @media (prefers-reduced-motion: reduce) {

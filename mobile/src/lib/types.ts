@@ -1,3 +1,5 @@
+import type { ThemeId } from './themes';
+
 export type ChecklistTag = 'today' | 'work' | 'errands';
 
 export interface ChecklistItem {
@@ -53,6 +55,8 @@ export interface Settings {
   activeSessionId: string | null;
   /** Ambient firefly animation on the backdrop. Off saves a lot of battery. */
   fireflies: boolean;
+  /** Active visual theme (Orbital default or Stitch Themes 01-15). */
+  themeId: ThemeId;
 }
 
 export interface DocNote {

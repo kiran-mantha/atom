@@ -1,0 +1,65 @@
+[data-theme='eink'] section.card-expand-anim .smoked-glass-subcard {
+  background: transparent;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  border-radius: 0 !important;
+  border-bottom: var(--atom-subcard-border);
+}
+
+[data-theme='eink'] section.card-expand-anim .eink-agenda-card {
+  background: #FAF7F0;
+  border: 1px solid #DFD8CA;
+  border-radius: 12px !important;
+}
+
+/* Header ATOM + IDLE pill spacing and no dot (themes/04) */
+[data-theme='eink'] div.z-10 > header > div:first-child > div:first-child {
+  gap: 8px !important;
+}
+
+[data-theme='eink'] div.z-10 > header span.rounded-full.border {
+  background: #EFE9DC !important;
+  border: 1px solid #D6CFC2 !important;
+  color: #57534E !important;
+  padding: 2px 10px !important;
+}
+
+[data-theme='eink'] div.z-10 > header span.rounded-full.border > span.rounded-full {
+  display: none;
+}
+
+/* 12px rounded-md radius on inputs, add buttons, glass-btn, and Schedule a block (themes/04) */
+[data-theme='eink'] section.card-expand-anim .recessed-glass-input,
+[data-theme='eink'] section.card-expand-anim form button[type='submit'],
+[data-theme='eink'] section.card-expand-anim > button.w-full,
+[data-theme='eink'] section.card-expand-anim .glass-btn {
+  border-radius: 12px !important;
+}
+
+/* Config 04 — E-Ink Paper (themes/04/congif.html) */
+[data-theme='eink'] header.sticky .smoked-glass-panel,
+[data-theme='eink'] main.config-screen .smoked-glass-panel {
+  background: #FAF7F0 !important;
+  border: 1.5px solid #1C1917 !important;
+  border-radius: 6px !important;
+}
+
+[data-theme='eink'] header.sticky .tray-glass-idle {
+  background: #EDE7DA !important;
+  border: 1px solid #1C1917 !important;
+  color: #1C1917 !important;
+}
+
+[data-theme='eink'] main.config-screen .smoked-glass-subcard,
+[data-theme='eink'] main.config-screen .recessed-glass-input,
+[data-theme='eink'] main.config-screen .glass-btn {
+  background: #EDE7DA !important;
+  border: 1px solid #1C1917 !important;
+  border-radius: 4px !important;
+  color: #1C1917 !important;
+}
+
+[data-theme='eink'] main.config-screen .border-b {
+  border-bottom-color: #1C1917 !important;
+}

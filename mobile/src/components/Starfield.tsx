@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { getTheme, type ThemeId } from '../lib/themes';
 
 type Variant = 'space' | 'amoled';
 
@@ -13,13 +14,6 @@ interface Firefly {
   colorIndex: number;
 }
 
-const PALETTE: Array<[number, number, number]> = [
-  [245, 158, 11],
-  [255, 184, 110],
-  [137, 206, 255],
-  [79, 219, 200]
-];
-
 const SPRITE_PX = 64;
 
 /**
@@ -27,7 +21,7 @@ const SPRITE_PX = 64;
  * far cheaper than building a radial gradient per particle per frame, which is
  * what used to run the phone's GPU flat out.
  */
-function buildSprite([r, g, b]: [number, number, number]): HTMLCanvasElement {
+function buildSprite([r, g, b]: [number, number, number], isLight: boolean): HTMLCanvasElement {
   const sprite = document.createElement('canvas');
   sprite.width = SPRITE_PX;
   sprite.height = SPRITE_PX;
@@ -35,9 +29,9 @@ function buildSprite([r, g, b]: [number, number, number]): HTMLCanvasElement {
   if (!sctx) return sprite;
   const c = SPRITE_PX / 2;
   const grad = sctx.createRadialGradient(c, c, 0, c, c, c);
-  grad.addColorStop(0, `rgba(255, 255, 255, 0.9)`);
-  grad.addColorStop(0.18, `rgba(${r}, ${g}, ${b}, 0.55)`);
-  grad.addColorStop(0.45, `rgba(${r}, ${g}, ${b}, 0.16)`);
+  grad.addColorStop(0, isLight ? `rgba(${r}, ${g}, ${b}, 0.65)` : `rgba(255, 255, 255, 0.9)`);
+  grad.addColorStop(0.18, `rgba(${r}, ${g}, ${b}, 0.5)`);
+  grad.addColorStop(0.45, `rgba(${r}, ${g}, ${b}, 0.14)`);
   grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
   sctx.fillStyle = grad;
   sctx.fillRect(0, 0, SPRITE_PX, SPRITE_PX);
@@ -45,19 +39,21 @@ function buildSprite([r, g, b]: [number, number, number]): HTMLCanvasElement {
 }
 
 /**
- * Ambient backdrop: deep-space blooms + drifting fireflies (or pure AMOLED).
+ * Ambient backdrop: theme-matched canvas (AMOLED, blooms, grid, or scanlines) + fireflies.
  *
  * Battery notes:
  *  - `fireflies={false}` paints the backdrop once and never schedules a frame.
  *  - The animation loop stops while the app is backgrounded.
- *  - Blooms are baked into an offscreen layer and only re-painted on resize.
+ *  - Blooms/grids are baked into an offscreen layer and only re-painted on resize.
  */
 export function Starfield({
   variant = 'space',
-  fireflies = true
+  fireflies = true,
+  themeId
 }: {
   variant?: Variant;
   fireflies?: boolean;
+  themeId?: ThemeId;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -67,6 +63,8 @@ export function Starfield({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const theme = getTheme(themeId);
+    const isLight = theme.scheme === 'light';
     const canvasEl = canvas;
     const g = ctx;
 
@@ -75,7 +73,7 @@ export function Starfield({
     let raf = 0;
     let running = false;
     const particles: Firefly[] = [];
-    const sprites = PALETTE.map(buildSprite);
+    const sprites = theme.fireflyPalette.map((rgb) => buildSprite(rgb, isLight));
     const backdrop = document.createElement('canvas');
 
     const reduced =
@@ -89,26 +87,65 @@ export function Starfield({
       const bctx = backdrop.getContext('2d');
       if (!bctx) return;
       bctx.setTransform(1, 0, 0, 1, 0, 0);
-      bctx.fillStyle = variant === 'amoled' ? '#000000' : '#090D16';
+      bctx.fillStyle =
+        theme.id === 'orbital' && variant === 'amoled' ? '#000000' : theme.bgSolid;
       bctx.fillRect(0, 0, backdrop.width, backdrop.height);
-      if (variant !== 'space') return;
 
       const dpr = canvasEl.width / Math.max(width, 1);
       bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const blooms = [
-        { x: width * 0.22, y: height * 0.08, r: Math.max(width, height) * 0.38, color: '14, 165, 233', alpha: 0.16 },
-        { x: width * 0.72, y: height * 0.44, r: Math.max(width, height) * 0.46, color: '30, 58, 138', alpha: 0.18 },
-        { x: width * 0.35, y: height * 0.88, r: Math.max(width, height) * 0.38, color: '217, 119, 6', alpha: 0.14 }
-      ];
-      for (const bloom of blooms) {
-        const grad = bctx.createRadialGradient(bloom.x, bloom.y, 0, bloom.x, bloom.y, bloom.r);
-        grad.addColorStop(0, `rgba(${bloom.color}, ${bloom.alpha})`);
-        grad.addColorStop(0.5, `rgba(${bloom.color}, ${bloom.alpha * 0.45})`);
-        grad.addColorStop(1, `rgba(${bloom.color}, 0)`);
-        bctx.fillStyle = grad;
+
+      if (theme.backdrop === 'starfield' && variant === 'space') {
+        const blooms = [
+          { x: width * 0.22, y: height * 0.08, r: Math.max(width, height) * 0.38, color: '14, 165, 233', alpha: 0.16 },
+          { x: width * 0.72, y: height * 0.44, r: Math.max(width, height) * 0.46, color: '30, 58, 138', alpha: 0.18 },
+          { x: width * 0.35, y: height * 0.88, r: Math.max(width, height) * 0.38, color: '217, 119, 6', alpha: 0.14 }
+        ];
+        for (const bloom of blooms) {
+          const grad = bctx.createRadialGradient(bloom.x, bloom.y, 0, bloom.x, bloom.y, bloom.r);
+          grad.addColorStop(0, `rgba(${bloom.color}, ${bloom.alpha})`);
+          grad.addColorStop(0.5, `rgba(${bloom.color}, ${bloom.alpha * 0.45})`);
+          grad.addColorStop(1, `rgba(${bloom.color}, 0)`);
+          bctx.fillStyle = grad;
+          bctx.beginPath();
+          bctx.arc(bloom.x, bloom.y, bloom.r, 0, Math.PI * 2);
+          bctx.fill();
+        }
+      } else if (theme.backdrop === 'gradient-bloom') {
+        const blooms = [
+          { x: width * 0.2, y: height * 0.1, r: Math.max(width, height) * 0.45, color: '168, 85, 247', alpha: 0.26 },
+          { x: width * 0.8, y: height * 0.45, r: Math.max(width, height) * 0.5, color: '236, 72, 153', alpha: 0.2 },
+          { x: width * 0.35, y: height * 0.88, r: Math.max(width, height) * 0.45, color: '245, 158, 11', alpha: 0.18 }
+        ];
+        for (const bloom of blooms) {
+          const grad = bctx.createRadialGradient(bloom.x, bloom.y, 0, bloom.x, bloom.y, bloom.r);
+          grad.addColorStop(0, `rgba(${bloom.color}, ${bloom.alpha})`);
+          grad.addColorStop(0.55, `rgba(${bloom.color}, ${bloom.alpha * 0.4})`);
+          grad.addColorStop(1, `rgba(${bloom.color}, 0)`);
+          bctx.fillStyle = grad;
+          bctx.beginPath();
+          bctx.arc(bloom.x, bloom.y, bloom.r, 0, Math.PI * 2);
+          bctx.fill();
+        }
+      } else if (theme.backdrop === 'grid') {
+        bctx.strokeStyle = isLight ? 'rgba(10, 10, 10, 0.045)' : 'rgba(245, 158, 11, 0.05)';
+        bctx.lineWidth = 1;
+        const step = 28;
         bctx.beginPath();
-        bctx.arc(bloom.x, bloom.y, bloom.r, 0, Math.PI * 2);
-        bctx.fill();
+        for (let x = 0; x <= width; x += step) {
+          bctx.moveTo(x, 0);
+          bctx.lineTo(x, height);
+        }
+        for (let y = 0; y <= height; y += step) {
+          bctx.moveTo(0, y);
+          bctx.lineTo(width, y);
+        }
+        bctx.stroke();
+      } else if (theme.backdrop === 'scanlines') {
+        bctx.fillStyle =
+          theme.id === 'cyberpunk' ? 'rgba(255, 30, 86, 0.035)' : 'rgba(16, 185, 129, 0.035)';
+        for (let y = 0; y < height; y += 4) {
+          bctx.fillRect(0, y, width, 1);
+        }
       }
     };
 
@@ -132,7 +169,7 @@ export function Starfield({
         phase: Math.random() * Math.PI * 2,
         speed: 0.015 + Math.random() * 0.025,
         radius: 1.8 + Math.random() * 2.2,
-        colorIndex: i % PALETTE.length
+        colorIndex: i % theme.fireflyPalette.length
       });
     }
 
@@ -205,7 +242,7 @@ export function Starfield({
       window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [variant, fireflies]);
+  }, [variant, fireflies, themeId]);
 
   return (
     <canvas

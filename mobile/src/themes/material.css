@@ -1,0 +1,10 @@
+[data-theme='material'] .smoked-glass-panel,
+[data-theme='material'] .smoked-glass-subcard,
+[data-theme='material'] .recessed-glass-input,
+[data-theme='material'] .glass-btn,
+[data-theme='material'] .tray-glass-idle,
+[data-theme='material'] .tray-glass-active,
+[data-theme='material'] .atom-nav-dock {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}

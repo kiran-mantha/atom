@@ -1,0 +1,18 @@
+[data-theme='cyberpunk'] .smoked-glass-panel {
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+
+[data-theme='cyberpunk'] .cyber-chamfer {
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+
+/* Cyberpunk docked tray: flat strip with only the crimson top rule (no box). */
+[data-theme='cyberpunk'] .atom-nav-dock {
+  background: #120911 !important;
+  border: 0 !important;
+  border-top: 2px solid #FF1E56 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}

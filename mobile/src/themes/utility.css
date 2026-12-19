@@ -1,0 +1,12 @@
+[data-theme='utility'] section.card-expand-anim .smoked-glass-subcard {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 0;
+  border-bottom: 1px solid #2b3129;
+  border-radius: 0 !important;
+  margin-left: -16px;
+  margin-right: -16px;
+  padding-left: 16px;
+  padding-right: 16px;
+}

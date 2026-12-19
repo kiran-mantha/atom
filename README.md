@@ -62,8 +62,7 @@ everything except Chat and Voice already works without one.
 ```bash
 cd mobile
 
-npm run build              # tsc -b && vite build  → dist/
-npx cap sync android       # copy dist/ + plugins into the native project
+npm run cap:sync      # tsc -b && vite build  → dist/, copy dist/ + plugins into the native project
 npm run android:apk        # gradlew.bat assembleDebug
 # -> mobile/android/app/build/outputs/apk/debug/app-debug.apk
 

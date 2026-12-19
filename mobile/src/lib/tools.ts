@@ -2,13 +2,17 @@ import { Type, type FunctionDeclaration } from '@google/genai';
 import {
   addAgendaEvent,
   addChecklistItem,
-  clearCompletedChecklist,
+  addDocNote,
   deleteAgendaEvent,
   deleteChecklistItem,
+  deleteDocNote,
   rememberNote,
-  toggleChecklistItem
+  toggleChecklistItem,
+  updateDocNote,
+  updateSettings
 } from './data';
-import type { AppData, ChecklistItem } from './types';
+import { THEMES, getTheme, type ThemeDefinition } from './themes';
+import type { AppData, ChecklistItem, DocNote } from './types';
 
 export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
   {
@@ -50,17 +54,19 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
   },
   {
     name: 'delete_checklist_item',
-    description: 'Delete a task from the checklist. Matches the closest title.',
+    description:
+      'Delete a task from the checklist. Matches the closest title. Always confirm the exact matched title with the user before passing confirmed=true.',
     parameters: {
       type: Type.OBJECT,
-      properties: { title: { type: Type.STRING } },
+      properties: {
+        title: { type: Type.STRING },
+        confirmed: {
+          type: Type.BOOLEAN,
+          description: 'Set true only after the user explicitly confirms deleting this exact task.'
+        }
+      },
       required: ['title']
     }
-  },
-  {
-    name: 'clear_completed_tasks',
-    description: 'Remove every completed task from the checklist.',
-    parameters: { type: Type.OBJECT, properties: {} }
   },
   {
     name: 'list_agenda',
@@ -87,10 +93,17 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
   },
   {
     name: 'delete_agenda_event',
-    description: 'Delete an agenda event by title (closest match).',
+    description:
+      'Delete an agenda event by title (closest match). Always confirm the exact matched title with the user before passing confirmed=true.',
     parameters: {
       type: Type.OBJECT,
-      properties: { title: { type: Type.STRING } },
+      properties: {
+        title: { type: Type.STRING },
+        confirmed: {
+          type: Type.BOOLEAN,
+          description: 'Set true only after the user explicitly confirms deleting this exact event.'
+        }
+      },
       required: ['title']
     }
   },
@@ -127,6 +140,79 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
       },
       required: ['content']
     }
+  },
+  {
+    name: 'list_notes',
+    description:
+      'List all saved notes on the Notes page (separate from daily logs). Returns title, content, and updatedAt.',
+    parameters: { type: Type.OBJECT, properties: {} }
+  },
+  {
+    name: 'create_note',
+    description: 'Create a new note on the Notes page (separate from daily logs).',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        title: { type: Type.STRING, description: 'Note title.' },
+        content: { type: Type.STRING, description: 'Note body content.' }
+      },
+      required: ['title']
+    }
+  },
+  {
+    name: 'update_note',
+    description:
+      'Update an existing note on the Notes page. Matches the closest title (case-insensitive). Provide newTitle and/or content to update.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        title: { type: Type.STRING, description: 'Current title of the note to update.' },
+        newTitle: { type: Type.STRING, description: 'Optional new title.' },
+        content: { type: Type.STRING, description: 'Optional new body content.' }
+      },
+      required: ['title']
+    }
+  },
+  {
+    name: 'delete_note',
+    description:
+      'Delete a single note from the Notes page by title (closest match). Always confirm the exact matched title with the user before passing confirmed=true.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        title: { type: Type.STRING, description: 'Title of the note to delete.' },
+        confirmed: {
+          type: Type.BOOLEAN,
+          description: 'Set true only after the user explicitly confirms deleting this exact note.'
+        }
+      },
+      required: ['title']
+    }
+  },
+  {
+    name: 'list_themes',
+    description:
+      'List all available ATOM app themes (id, code, name, light/dark scheme, subtitle) and indicate which theme is currently active.',
+    parameters: { type: Type.OBJECT, properties: {} }
+  },
+  {
+    name: 'switch_theme',
+    description:
+      'Switch the ATOM app theme. Matches by id, code, or closest name. Always state the exact matched theme name (and light/dark mode) and get explicit user confirmation before passing confirmed=true.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        theme: {
+          type: Type.STRING,
+          description: 'Theme id, code (e.g. "15"), or name (e.g. "Kyoto", "E-Ink Paper", "Orbital Glass").'
+        },
+        confirmed: {
+          type: Type.BOOLEAN,
+          description: 'Set true only after the user explicitly confirms switching to this exact theme.'
+        }
+      },
+      required: ['theme']
+    }
   }
 ];
 
@@ -147,6 +233,28 @@ function findTask(items: ChecklistItem[], query: string): ChecklistItem | undefi
     items.find((item) => item.title.toLowerCase() === needle) ??
     items.find((item) => item.title.toLowerCase().includes(needle)) ??
     items.find((item) => needle.includes(item.title.toLowerCase()))
+  );
+}
+
+function findDocNote(items: DocNote[], query: string): DocNote | undefined {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return undefined;
+  return (
+    items.find((item) => item.title.toLowerCase() === needle) ??
+    items.find((item) => item.title.toLowerCase().includes(needle)) ??
+    items.find((item) => needle.includes(item.title.toLowerCase()))
+  );
+}
+
+function findTheme(query: string): ThemeDefinition | undefined {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return undefined;
+  return (
+    THEMES.find((t) => t.id.toLowerCase() === needle) ??
+    THEMES.find((t) => t.code === needle || t.code === needle.padStart(2, '0')) ??
+    THEMES.find((t) => t.name.toLowerCase() === needle) ??
+    THEMES.find((t) => t.name.toLowerCase().includes(needle) || needle.includes(t.id.toLowerCase())) ??
+    THEMES.find((t) => needle.includes(t.name.toLowerCase()))
   );
 }
 
@@ -206,11 +314,23 @@ export function runTool(name: string, args: Record<string, unknown>, data: AppDa
       if (!item) {
         return { data, response: { error: `No task matched "${title}".` } };
       }
+      if (args.confirmed !== true) {
+        return {
+          data,
+          response: {
+            needsConfirmation: true,
+            matchedTitle: item.title,
+            message: `Confirm with the user that they want to delete task "${item.title}" before calling again with confirmed=true.`
+          }
+        };
+      }
       return { data: deleteChecklistItem(data, item.id), response: { deleted: item.title } };
     }
     case 'clear_completed_tasks': {
-      const removed = data.checklist.filter((item) => item.completed).length;
-      return { data: clearCompletedChecklist(data), response: { removed } };
+      return {
+        data,
+        response: { error: 'Bulk clearing tasks or logs is disabled to preserve history.' }
+      };
     }
     case 'list_agenda': {
       const now = Date.now();
@@ -255,6 +375,16 @@ export function runTool(name: string, args: Record<string, unknown>, data: AppDa
       const event = data.agenda.find((entry) => entry.title.toLowerCase() === title)
         ?? data.agenda.find((entry) => entry.title.toLowerCase().includes(title));
       if (!event) return { data, response: { error: `No event matched "${title}".` } };
+      if (args.confirmed !== true) {
+        return {
+          data,
+          response: {
+            needsConfirmation: true,
+            matchedTitle: event.title,
+            message: `Confirm with the user that they want to delete event "${event.title}" before calling again with confirmed=true.`
+          }
+        };
+      }
       return { data: deleteAgendaEvent(data, event.id), response: { deleted: event.title } };
     }
     case 'remember_fact': {
@@ -295,6 +425,158 @@ export function runTool(name: string, args: Record<string, unknown>, data: AppDa
       return {
         data: rememberNote(data, content, date),
         response: { added: content, date: date ?? 'today' }
+      };
+    }
+    case 'list_notes': {
+      const notes = (data.docNotes ?? []).map((n) => ({
+        id: n.id,
+        title: n.title,
+        content: n.content,
+        updatedAt: n.updatedAt
+      }));
+      return {
+        data,
+        response: {
+          count: notes.length,
+          notes
+        }
+      };
+    }
+    case 'create_note': {
+      const title = textArg(args, 'title');
+      const content = typeof args.content === 'string' ? args.content.trim() : '';
+      if (!title) return { data, response: { error: 'title is required' } };
+      const { data: next, note } = addDocNote(data, title, content);
+      return {
+        data: next,
+        response: {
+          created: true,
+          id: note.id,
+          title: note.title
+        }
+      };
+    }
+    case 'update_note': {
+      const query = textArg(args, 'title');
+      const notes = data.docNotes ?? [];
+      const match = findDocNote(notes, query);
+      if (!match) {
+        return {
+          data,
+          response: {
+            error: `No note matched "${query}".`,
+            availableNotes: notes.map((n) => n.title)
+          }
+        };
+      }
+      const nextTitle = textArg(args, 'newTitle') || match.title;
+      const nextContent = typeof args.content === 'string' ? args.content : match.content;
+      return {
+        data: updateDocNote(data, match.id, nextTitle, nextContent),
+        response: {
+          updated: true,
+          previousTitle: match.title,
+          title: nextTitle
+        }
+      };
+    }
+    case 'delete_note': {
+      const query = textArg(args, 'title');
+      const notes = data.docNotes ?? [];
+      const match = findDocNote(notes, query);
+      if (!match) {
+        return {
+          data,
+          response: {
+            error: `No note matched "${query}".`,
+            availableNotes: notes.map((n) => n.title)
+          }
+        };
+      }
+      if (args.confirmed !== true) {
+        return {
+          data,
+          response: {
+            needsConfirmation: true,
+            matchedTitle: match.title,
+            message: `Confirm with the user that they want to delete note "${match.title}" before calling delete_note again with confirmed=true.`
+          }
+        };
+      }
+      return {
+        data: deleteDocNote(data, match.id),
+        response: { deleted: match.title }
+      };
+    }
+    case 'list_themes': {
+      const active = getTheme(data.settings.themeId);
+      return {
+        data,
+        response: {
+          currentThemeId: active.id,
+          currentThemeName: active.name,
+          currentScheme: active.scheme,
+          themes: THEMES.map((t) => ({
+            id: t.id,
+            code: t.code,
+            name: t.name,
+            scheme: t.scheme,
+            subtitle: t.subtitle,
+            active: t.id === active.id
+          }))
+        }
+      };
+    }
+    case 'switch_theme': {
+      const query = textArg(args, 'theme');
+      const match = findTheme(query);
+      if (!match) {
+        return {
+          data,
+          response: {
+            error: `No theme matched "${query}".`,
+            availableThemes: THEMES.map((t) => ({
+              id: t.id,
+              code: t.code,
+              name: t.name,
+              scheme: t.scheme
+            }))
+          }
+        };
+      }
+      const current = getTheme(data.settings.themeId);
+      if (match.id === current.id) {
+        return {
+          data,
+          response: {
+            switched: false,
+            alreadyActive: true,
+            themeId: current.id,
+            name: current.name,
+            scheme: current.scheme,
+            message: `Already using "${current.name}" (${current.scheme}).`
+          }
+        };
+      }
+      if (args.confirmed !== true) {
+        return {
+          data,
+          response: {
+            needsConfirmation: true,
+            currentTheme: { id: current.id, name: current.name, scheme: current.scheme },
+            matchedTheme: { id: match.id, name: match.name, scheme: match.scheme },
+            message: `Confirm with the user that they want to switch from "${current.name}" (${current.scheme}) to "${match.name}" (${match.scheme}) before calling switch_theme again with confirmed=true.`
+          }
+        };
+      }
+      return {
+        data: updateSettings(data, { themeId: match.id }),
+        response: {
+          switched: true,
+          themeId: match.id,
+          name: match.name,
+          scheme: match.scheme
+        }
       };
     }
     default:
