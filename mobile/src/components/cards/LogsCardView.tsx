@@ -553,7 +553,7 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
           disabled={!draft.trim()}
           className={
             isSwiss
-              ? 'flex shrink-0 items-center justify-center self-stretch bg-[#0A0A0A] px-5 font-mono text-label-sm font-medium uppercase text-white transition-colors hover:bg-[#171717] disabled:opacity-40'
+              ? 'flex shrink-0 items-center justify-center self-stretch bg-[#0A0A0A] px-5 font-mono text-label-sm font-medium uppercase text-white transition-colors hover:bg-[#171717] disabled:cursor-not-allowed disabled:opacity-40'
               : isKyoto
               ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-[6px] bg-[#D96B43] text-[#141613] transition-colors hover:bg-[#C45E38] disabled:opacity-40'
               : isBotanical
@@ -620,7 +620,7 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
               isBotanical
                 ? 'rounded-[16px] bg-[#F3F4EE] p-3.5'
                 : isSwiss
-                ? ''
+                ? 'px-gutter-md py-4'
                 : isKyoto
                 ? 'rounded-[6px] border border-[#2F352C] bg-[#212520] p-3'
                 : isSynth
@@ -692,7 +692,7 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                 className={
                   isSwiss
                     ? `font-mono text-[10px] uppercase ${
-                        idx % 2 === 0 ? 'text-[#DC2626]' : 'text-[#525252]'
+                        idx === 0 ? 'text-[#DC2626]' : 'text-[#525252]'
                       }`
                     : isKyoto
                     ? 'font-mono text-mono-xs text-[#84A96C]'
@@ -741,7 +741,7 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                 aria-label={`Delete ${entry.text}`}
                 className={
                   isSwiss
-                    ? 'mt-0.5 text-[#525252] hover:text-[#DC2626]'
+                    ? 'flex h-7 w-7 items-center justify-center text-[#525252] transition-colors hover:text-[#DC2626]'
                     : isBotanical
                     ? 'mt-0.5 text-[#7D9183] hover:text-[#B91C1C]'
                     : isSynth
