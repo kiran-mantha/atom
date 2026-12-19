@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { ReleaseNotes } from './ReleaseNotes';
 import { formatReleaseDate } from '../lib/updater';
 import type { UpdateInfo } from '../lib/updater';
 
@@ -67,8 +68,8 @@ export function UpdateModal({
           </span>
         </div>
 
-        <div className="max-h-[40dvh] overflow-y-auto no-scrollbar whitespace-pre-wrap font-body text-body-sm text-dark-on-surface-variant">
-          {update.notes || 'No release notes were provided.'}
+        <div className="max-h-[40dvh] overflow-y-auto no-scrollbar font-body text-body-sm text-dark-on-surface-variant">
+          <ReleaseNotes notes={update.notes} />
         </div>
 
         <div className="flex flex-col gap-gutter-sm">
