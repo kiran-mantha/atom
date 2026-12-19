@@ -148,3 +148,9 @@ mobile/
 ## Further documentation
 
 - [`mobile/README.md`](mobile/README.md) — app architecture, data model, build details, permissions.
+
+## License
+
+Copyright (c) 2026 Kiran Mantha — **All Rights Reserved.**
+
+This repository is publicly viewable for reference and downloading official APKs from GitHub Releases, but copying, modifying, redistributing, or commercial use is not permitted without prior written permission. See [`LICENSE`](LICENSE) for details.
