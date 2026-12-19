@@ -64,6 +64,8 @@ export function ChecklistCardView({
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'cyberpunk';
   const isSwiss =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'swiss';
+  const isKyoto =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'kyoto';
   const cycleTag = () => {
     const idx = TAGS.findIndex((t) => t.value === tag);
     onTagChange(TAGS[(idx + 1) % TAGS.length].value);
@@ -87,7 +89,8 @@ export function ChecklistCardView({
     <CardShell
       icon="checklist"
       title="Daily Tasks"
-      subtitle={`${active} Active`}
+      subtitle={isKyoto ? `${String(active).padStart(2, '0')} active` : `${active} Active`}
+      kyotoCard={isKyoto}
       minimalEditorial={isEditorial}
       minimalCockpit={isCockpit}
       minimalBotanical={isBotanical}
@@ -135,7 +138,9 @@ export function ChecklistCardView({
             ? ''
             : isCockpit
               ? 'gap-gutter-xs'
-              : 'gap-gutter-sm'
+              : isKyoto
+                ? 'gap-3'
+                : 'gap-gutter-sm'
         }`}
         onSubmit={(event) => {
           event.preventDefault();
@@ -213,6 +218,8 @@ export function ChecklistCardView({
               className={
                 isSwiss
                   ? 'min-w-0 flex-1 rounded-none border-0 bg-white px-gutter-md py-3 font-body text-body-sm text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none'
+                  : isKyoto
+                  ? 'flex-1 rounded-[6px] border border-[#2F352C] bg-[#141613] px-3 py-2 text-body-sm text-[#EAE6DF] placeholder:text-[#6E736B] focus:border-[#84A96C] focus:outline-none'
                   : isCyberpunk
                   ? 'flex-1 border border-[#FF1E56]/40 bg-[#09060A] px-3 py-2 font-mono text-body-sm text-white placeholder:text-[#7F3D57] focus:border-[#FFAC41] focus:outline-none'
                   : isBotanical
@@ -237,6 +244,8 @@ export function ChecklistCardView({
               className={
                 isSwiss
                   ? 'flex shrink-0 items-center justify-center self-stretch bg-[#0A0A0A] px-5 font-mono text-label-sm font-medium uppercase text-white transition-colors hover:bg-[#171717] disabled:opacity-40'
+                  : isKyoto
+                  ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-[6px] bg-[#D96B43] text-[#141613] transition-colors hover:bg-[#C45E38] disabled:opacity-40'
                   : isCyberpunk
                   ? 'flex h-10 w-10 shrink-0 items-center justify-center bg-[#FFAC41] text-[#09060A] transition-colors hover:bg-[#FFC46B] disabled:opacity-40'
                   : isBotanical
@@ -266,7 +275,24 @@ export function ChecklistCardView({
             </button>
           </div>
         )}
-        {isCockpit ? null : isBotanical ? null : isSwiss ? (
+        {isKyoto ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {TAGS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => onTagChange(option.value)}
+                className={`rounded-[6px] px-3 py-1 font-mono text-[11px] transition-colors ${
+                  tag === option.value
+                    ? 'border border-transparent bg-[#84A96C] font-medium text-[#141613]'
+                    : 'border border-[#2F352C] bg-[#212520] text-[#B9B4AA] hover:text-[#EAE6DF]'
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        ) : isCockpit ? null : isBotanical ? null : isSwiss ? (
           <div className="flex items-center gap-3 border-b border-[#0A0A0A] px-gutter-md py-2">
             {TAGS.map((option) => (
               <button
@@ -446,6 +472,8 @@ export function ChecklistCardView({
                   ? 'flex items-start gap-2.5 border border-[#10B981]/20 bg-[#09130C] p-2.5'
                   : isEditorial
                     ? 'flex items-start gap-gutter-sm smoked-glass-subcard !border-0 rounded-md p-gutter-md'
+                    : isKyoto
+                    ? 'flex items-start gap-3 rounded-[6px] border border-[#2F352C] bg-[#212520] p-3'
                     : `flex items-start gap-gutter-sm ${
                         isUtility
                           ? 'px-gutter-md py-3'
@@ -474,6 +502,8 @@ export function ChecklistCardView({
                 className={`mt-0.5 flex shrink-0 items-center justify-center border transition-colors ${
                   isSwiss
                     ? 'h-4 w-4 rounded-none'
+                    : isKyoto
+                    ? 'h-[18px] w-[18px] rounded-full'
                     : isCockpit || isCyberpunk
                     ? 'h-4 w-4 rounded-none'
                     : `h-5 w-5 ${
@@ -487,6 +517,8 @@ export function ChecklistCardView({
                   item.completed
                     ? isSwiss
                       ? 'border-[#0A0A0A] bg-[#DC2626] text-white'
+                      : isKyoto
+                      ? 'border-[#84A96C] bg-[#84A96C] text-[#141613]'
                       : isBotanical
                       ? 'border-[#2F4F3E] bg-[#2F4F3E] text-white'
                       : isSynth
@@ -506,6 +538,8 @@ export function ChecklistCardView({
                             : 'border-dark-primary-container bg-dark-primary-container text-dark-on-primary-container'
                     : isSwiss
                       ? 'border-[#0A0A0A] bg-white text-transparent'
+                      : isKyoto
+                      ? 'border-[#6E736B] bg-transparent text-transparent'
                       : isBotanical
                       ? 'border-[#8CA693] bg-white text-transparent'
                       : isSynth
@@ -527,7 +561,7 @@ export function ChecklistCardView({
               >
                 <span
                   className={`material-symbols-outlined ${
-                    isCockpit || isCyberpunk || isSwiss ? 'text-[12px]' : 'text-[16px]'
+                    isCockpit || isCyberpunk || isSwiss || isKyoto ? 'text-[12px]' : 'text-[16px]'
                   }`}
                   aria-hidden="true"
                 >
@@ -579,6 +613,10 @@ export function ChecklistCardView({
                     ? `font-mono text-[10px] uppercase ${
                         index % 2 === 0 ? 'text-[#DC2626]' : 'text-[#525252]'
                       }`
+                    : isKyoto
+                    ? `font-mono text-mono-xs uppercase ${
+                        index % 2 === 0 ? 'text-[#D96B43]' : 'text-[#84A96C]'
+                      }`
                     : isBotanical
                     ? `font-mono text-mono-xs uppercase ${
                         item.tag === 'today' ? 'text-[#4E6B58]' : 'text-[#C97A5B]'
@@ -606,6 +644,8 @@ export function ChecklistCardView({
               >
                 {isSwiss
                   ? `${item.tag.toUpperCase()} · ${item.createdAt.slice(0, 10)}`
+                  : isKyoto
+                  ? item.tag.toUpperCase()
                   : isSynth
                   ? `${item.tag.toUpperCase()} • ${String(index + 1).padStart(2, '0')}`
                   : isCyberpunk
@@ -617,7 +657,7 @@ export function ChecklistCardView({
                       : item.tag}
               </span>
             </div>
-            {!isCockpit && (
+            {!isCockpit && !isKyoto && (
               <button
                 type="button"
                 onClick={() => onDelete(item.id)}

@@ -56,6 +56,8 @@ export function ChatCardView({
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'cyberpunk';
   const isSwiss =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'swiss';
+  const isKyoto =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'kyoto';
   const swissModel = hasApiKey
     ? model
         .replace(/^gemini-/i, '')
@@ -63,7 +65,8 @@ export function ChatCardView({
         .toUpperCase()
     : 'NO KEY';
   const effectiveSessionId =
-    activeSessionId ?? (isCockpit || isSynth || isCyberpunk ? cockpitSessionId : null);
+    activeSessionId ??
+    (isCockpit || isSynth || isCyberpunk || isKyoto ? cockpitSessionId : null);
   const activeSession = sessions.find((s) => s.id === effectiveSessionId);
   const messages = activeSession?.messages ?? [];
 
@@ -128,10 +131,15 @@ export function ChatCardView({
               ? hasApiKey
                 ? model.toUpperCase()
                 : 'NO API KEY SET'
-              : hasApiKey
-                ? model
-                : 'No API key set'
+              : isKyoto
+                ? hasApiKey
+                  ? model.toLowerCase()
+                  : 'no api key set'
+                : hasApiKey
+                  ? model
+                  : 'No API key set'
         }
+        kyotoCard={isKyoto}
         minimalEditorial={isEditorial}
         minimalEditorialSubtitle={isEditorial}
         minimalCockpit={isCockpit}
@@ -147,7 +155,18 @@ export function ChatCardView({
         swissStatValue={swissModel}
         swissStatValueClassName="font-mono text-[11px] font-bold text-[#0A0A0A]"
         headerRight={
-          isCyberpunk && hasApiKey ? (
+          isKyoto && hasApiKey ? (
+            <button
+              type="button"
+              onClick={startCockpitChat}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-[6px] bg-[#84A96C] px-3.5 py-2 font-body text-body-sm font-medium text-[#141613] transition-colors hover:bg-[#93B87B]"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                add
+              </span>
+              <span>New chat</span>
+            </button>
+          ) : isCyberpunk && hasApiKey ? (
             <button
               type="button"
               onClick={startCockpitChat}
@@ -220,7 +239,9 @@ export function ChatCardView({
         {!hasApiKey ? (
           <div
             className={
-              isCyberpunk
+              isKyoto
+                ? 'flex flex-col gap-gutter-sm rounded-[6px] border border-[#2F352C] bg-[#212520] p-gutter-md'
+                : isCyberpunk
                 ? 'flex flex-col gap-gutter-sm border border-[#FF1E56]/30 bg-[#1A0D18] p-gutter-md'
                 : isSwiss
                 ? 'flex flex-col gap-gutter-sm border-b border-[#0A0A0A] p-gutter-md'
@@ -233,7 +254,9 @@ export function ChatCardView({
           >
             <p
               className={
-                isCyberpunk
+                isKyoto
+                  ? 'font-body text-body-sm text-[#B9B4AA]'
+                  : isCyberpunk
                   ? 'font-body text-body-sm text-white'
                   : isSwiss
                   ? 'font-body text-body-sm text-[#525252]'
@@ -251,7 +274,9 @@ export function ChatCardView({
               type="button"
               onClick={onOpenConfig}
               className={
-                isCyberpunk
+                isKyoto
+                  ? 'self-start rounded-[6px] bg-[#84A96C] px-4 py-2 font-body text-body-sm font-medium text-[#141613] transition-colors hover:bg-[#93B87B]'
+                  : isCyberpunk
                   ? 'bg-[#FFAC41] px-4 py-2 font-mono text-[11px] font-bold uppercase text-[#09060A] transition-colors hover:bg-[#FFC46B]'
                   : isSwiss
                   ? 'self-start bg-[#0A0A0A] px-4 py-2 font-mono text-[11px] uppercase text-white transition-colors hover:bg-[#171717]'
@@ -269,7 +294,7 @@ export function ChatCardView({
           </div>
         ) : (
           <>
-            {!isSpatial && !isEditorial && !isCockpit && !isSynth && !isBotanical && !isCyberpunk && (
+            {!isSpatial && !isEditorial && !isCockpit && !isSynth && !isBotanical && !isCyberpunk && !isKyoto && (
               <div
                 className={
                   isSwiss
@@ -324,7 +349,9 @@ export function ChatCardView({
 
             <div
               className={`no-scrollbar flex flex-1 min-h-0 flex-col overflow-y-auto ${
-                isSwiss
+                isKyoto
+                  ? 'gap-2'
+                  : isSwiss
                   ? 'divide-y divide-[#0A0A0A]'
                   : isCockpit
                   ? 'gap-gutter-xs'
@@ -332,7 +359,21 @@ export function ChatCardView({
               }`}
             >
               {sessions.length === 0 &&
-                (isSwiss ? (
+                (isKyoto ? (
+                  <div className="flex flex-1 min-h-[210px] flex-col items-center justify-center gap-3 px-4 text-center">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#2F352C] bg-[#212520] text-[#84A96C]">
+                      <span
+                        className="material-symbols-outlined text-title-md"
+                        aria-hidden="true"
+                      >
+                        chat_bubble_outline
+                      </span>
+                    </div>
+                    <p className="max-w-[240px] font-body text-body-sm text-[#8B877E]">
+                      No chats yet. Tap &quot;New chat&quot; to start a conversation.
+                    </p>
+                  </div>
+                ) : isSwiss ? (
                   <div className="flex flex-1 min-h-[210px] flex-col items-center justify-center gap-3 px-6 text-center">
                     <div className="flex h-12 w-12 items-center justify-center border border-[#0A0A0A] text-[#DC2626]">
                       <span
@@ -458,7 +499,9 @@ export function ChatCardView({
                   type="button"
                   onClick={() => onSwitchChat(session.id)}
                   className={
-                    isSwiss
+                    isKyoto
+                      ? 'flex items-center justify-between gap-3 rounded-[6px] border border-[#2F352C] bg-[#212520] p-3 text-left transition-colors hover:border-[#84A96C]/60'
+                      : isSwiss
                       ? 'flex items-center justify-between gap-3 px-gutter-md py-4 text-left'
                       : isCyberpunk
                       ? `flex items-center justify-between gap-3 border-l-4 bg-[#1A0D18] p-3 text-left transition-colors ${
@@ -477,7 +520,9 @@ export function ChatCardView({
                 >
                   <div className="min-w-0 flex-1">
                     <p className={
-                      isSwiss
+                      isKyoto
+                        ? 'truncate font-body text-body-md text-[#EAE6DF]'
+                        : isSwiss
                         ? 'truncate font-body text-body-md font-medium text-[#0A0A0A]'
                         : isCyberpunk
                         ? 'truncate font-headline text-body-md font-semibold text-white'
@@ -495,7 +540,9 @@ export function ChatCardView({
                     </p>
                     <span
                       className={`font-mono uppercase ${
-                        isSwiss
+                        isKyoto
+                          ? 'text-mono-xs text-[#84A96C]'
+                          : isSwiss
                           ? `text-[10px] ${idx % 2 === 0 ? 'text-[#DC2626]' : 'text-[#525252]'}`
                           : isCyberpunk
                           ? `text-[11px] ${idx % 2 === 0 ? 'text-[#FFAC41]' : 'text-[#FF1E56]'}`
@@ -521,7 +568,9 @@ export function ChatCardView({
                     }}
                     aria-label={`Delete ${session.title}`}
                     className={
-                      isSwiss
+                      isKyoto
+                        ? 'flex h-7 w-7 items-center justify-center rounded-[6px] text-[#8B877E] transition-colors hover:bg-[#2A2F28] hover:text-[#D96B43]'
+                        : isSwiss
                         ? 'flex h-6 w-6 items-center justify-center text-[#525252] hover:text-[#DC2626]'
                         : isCyberpunk
                         ? 'flex h-6 w-6 items-center justify-center text-[#9D6B82] hover:text-[#FF1E56]'
@@ -547,7 +596,9 @@ export function ChatCardView({
             {sessions.length > 0 && (
               <p
                 className={`mt-gutter-sm text-center font-mono uppercase ${
-                  isSwiss
+                  isKyoto
+                    ? 'text-mono-xs text-[#8B877E]'
+                    : isSwiss
                     ? 'py-gutter-sm text-[10px] text-[#525252]'
                     : isCyberpunk
                     ? 'text-[10px] text-[#9D6B82]'
@@ -584,10 +635,15 @@ export function ChatCardView({
             ? hasApiKey
               ? model.toUpperCase()
               : 'NO API KEY SET'
-            : hasApiKey
-              ? model
-              : 'No API key set'
+            : isKyoto
+              ? hasApiKey
+                ? model.toLowerCase()
+                : 'no api key set'
+              : hasApiKey
+                ? model
+                : 'No API key set'
       }
+      kyotoCard={isKyoto}
       minimalEditorial={isEditorial}
       minimalEditorialSubtitle={isEditorial}
       minimalCockpit={isCockpit}
@@ -605,10 +661,14 @@ export function ChatCardView({
       headerRight={
         <button
           type="button"
-          onClick={() => (isCockpit || isCyberpunk ? goToList() : onSwitchChat(null))}
+          onClick={() =>
+            isCockpit || isCyberpunk || isKyoto ? goToList() : onSwitchChat(null)
+          }
           aria-label="Back to all chats"
           className={
-            isSwiss
+            isKyoto
+              ? 'inline-flex shrink-0 items-center gap-1.5 rounded-[6px] border border-[#2F352C] bg-[#141613] px-3 py-1.5 font-mono text-[11px] text-[#B9B4AA] transition-colors hover:text-[#EAE6DF]'
+              : isSwiss
               ? 'inline-flex shrink-0 items-center gap-1 bg-[#0A0A0A] px-2.5 py-1.5 font-mono text-[10px] uppercase text-white transition-colors hover:bg-[#171717]'
               : isCyberpunk
               ? 'inline-flex shrink-0 items-center gap-1 border border-[#FF1E56]/40 bg-[#09060A] px-2.5 py-1.5 font-mono text-[10px] uppercase text-[#FFAC41] transition-colors hover:border-[#FFAC41]'
@@ -629,7 +689,13 @@ export function ChatCardView({
         >
           <span
             className={`material-symbols-outlined text-[16px] ${
-              isCyberpunk ? 'text-[#FFAC41]' : isCockpit ? 'text-[#F59E0B]' : ''
+              isKyoto
+                ? 'text-[#84A96C]'
+                : isCyberpunk
+                  ? 'text-[#FFAC41]'
+                  : isCockpit
+                    ? 'text-[#F59E0B]'
+                    : ''
             }`}
             aria-hidden="true"
           >
@@ -638,7 +704,7 @@ export function ChatCardView({
           <span>Chats</span>
         </button>
       }
-      onClose={isCockpit || isCyberpunk ? goToList : () => onSwitchChat(null)}
+      onClose={isCockpit || isCyberpunk || isKyoto ? goToList : () => onSwitchChat(null)}
     >
       {isSwiss && (
         <div className="border-b border-[#0A0A0A] px-gutter-md py-3">
@@ -658,7 +724,9 @@ export function ChatCardView({
       {!hasApiKey ? (
         <div
           className={
-            isCyberpunk
+            isKyoto
+              ? 'flex flex-col gap-gutter-sm rounded-[6px] border border-[#2F352C] bg-[#212520] p-gutter-md'
+              : isCyberpunk
               ? 'flex flex-col gap-gutter-sm border border-[#FF1E56]/30 bg-[#1A0D18] p-gutter-md'
               : isSwiss
               ? 'flex flex-col gap-gutter-sm border-b border-[#0A0A0A] p-gutter-md'
@@ -671,7 +739,9 @@ export function ChatCardView({
         >
           <p
             className={
-              isCyberpunk
+              isKyoto
+                ? 'font-body text-body-sm text-[#B9B4AA]'
+                : isCyberpunk
                 ? 'font-body text-body-sm text-white'
                 : isSwiss
                 ? 'font-body text-body-sm text-[#525252]'
@@ -689,8 +759,10 @@ export function ChatCardView({
             type="button"
             onClick={onOpenConfig}
             className={
-              isCyberpunk
-                ? 'bg-[#FFAC41] px-4 py-2 font-mono text-[11px] font-bold uppercase text-[#09060A] transition-colors hover:bg-[#FFC46B]'
+              isKyoto
+                ? 'self-start rounded-[6px] bg-[#84A96C] px-4 py-2 font-body text-body-sm font-medium text-[#141613] transition-colors hover:bg-[#93B87B]'
+                : isCyberpunk
+                  ? 'bg-[#FFAC41] px-4 py-2 font-mono text-[11px] font-bold uppercase text-[#09060A] transition-colors hover:bg-[#FFC46B]'
                 : isSwiss
                 ? 'self-start bg-[#0A0A0A] px-4 py-2 font-mono text-[11px] uppercase text-white transition-colors hover:bg-[#171717]'
                 : isBotanical
@@ -710,12 +782,18 @@ export function ChatCardView({
           <div
             ref={scrollRef}
             className={`no-scrollbar flex flex-1 min-h-0 flex-col overflow-y-auto ${
-              isSwiss ? 'divide-y divide-[#0A0A0A] px-gutter-md' : 'gap-gutter-sm'
+              isKyoto
+                ? 'gap-3'
+                : isSwiss
+                  ? 'divide-y divide-[#0A0A0A] px-gutter-md'
+                  : 'gap-gutter-sm'
             }`}
           >
             {messages.length === 0 && (
               <div className={
-                isSwiss
+                isKyoto
+                  ? 'flex flex-col items-start gap-gutter-sm self-start rounded-[6px] border border-[#2F352C] bg-[#212520] p-gutter-md'
+                  : isSwiss
                   ? 'flex flex-col gap-1 py-gutter-md'
                   : isCyberpunk
                   ? 'self-start border border-[#FF1E56]/30 bg-[#1A0D18] p-gutter-md'
@@ -728,7 +806,9 @@ export function ChatCardView({
                   : 'smoked-glass-subcard self-start rounded-sm p-gutter-md'
               }>
                 <span className={
-                  isSwiss
+                  isKyoto
+                    ? 'mb-1 block font-mono text-label-sm uppercase text-[#84A96C]'
+                    : isSwiss
                     ? 'mb-1 block font-mono text-[10px] uppercase text-[#DC2626]'
                     : isCyberpunk
                     ? 'mb-1 block font-mono text-[11px] font-bold uppercase text-[#FF1E56]'
@@ -743,7 +823,9 @@ export function ChatCardView({
                   ATOM
                 </span>
                 <p className={
-                  isSwiss
+                  isKyoto
+                    ? 'font-body text-body-sm text-[#EAE6DF]'
+                    : isSwiss
                     ? 'font-body text-body-sm text-[#0A0A0A]'
                     : isCyberpunk
                     ? 'font-body text-body-sm text-white'
@@ -771,10 +853,12 @@ export function ChatCardView({
                           isUser ? 'items-end text-right' : 'items-start text-left'
                         }`
                       : `max-w-[88%] p-gutter-md ${
-                          isBotanical ? 'rounded-[16px]' : 'rounded-sm'
+                          isKyoto ? 'rounded-[6px]' : isBotanical ? 'rounded-[16px]' : 'rounded-sm'
                         } ${
                           isUser
-                            ? isCyberpunk
+                            ? isKyoto
+                              ? 'self-end border border-[#84A96C]/35 bg-[#84A96C]/10'
+                              : isCyberpunk
                               ? 'self-end border border-[#FF1E56]/40 bg-[#FF1E56]/10'
                               : isBotanical
                               ? 'self-end border border-[#DCE2D6] bg-[#E5EAE1]'
@@ -783,7 +867,9 @@ export function ChatCardView({
                               : isNothing
                               ? 'self-end border border-[#D71921]/40 bg-[#2A1214]/40'
                               : 'self-end border border-dark-primary/30 bg-dark-primary-container/20'
-                            : isCyberpunk
+                            : isKyoto
+                              ? 'self-start border border-[#2F352C] bg-[#212520]'
+                              : isCyberpunk
                               ? 'self-start border border-[#FF1E56]/30 bg-[#1A0D18]'
                               : isBotanical
                               ? 'self-start border border-[#DCE2D6] bg-[#F3F4EE]'
@@ -797,7 +883,11 @@ export function ChatCardView({
                 >
                   <span
                     className={`mb-1 block font-mono text-label-sm uppercase ${
-                      isSwiss
+                      isKyoto
+                        ? isUser
+                          ? 'text-[#D96B43]'
+                          : 'text-[#84A96C]'
+                        : isSwiss
                         ? isUser
                           ? 'text-[#DC2626]'
                           : 'text-[#525252]'
@@ -821,7 +911,9 @@ export function ChatCardView({
                     {isUser ? 'YOU' : 'ATOM'} · {formatClock(message.timestamp)}
                   </span>
                   <p className={
-                    isSwiss
+                    isKyoto
+                      ? 'whitespace-pre-wrap font-body text-body-sm text-[#EAE6DF]'
+                      : isSwiss
                       ? 'whitespace-pre-wrap font-body text-body-sm text-[#0A0A0A]'
                       : isCyberpunk
                       ? 'whitespace-pre-wrap font-body text-body-sm text-white'
@@ -840,7 +932,9 @@ export function ChatCardView({
             })}
             {busy && (
               <div className={
-                isSwiss
+                isKyoto
+                  ? 'flex items-center gap-gutter-sm self-start rounded-[6px] border border-[#2F352C] bg-[#212520] px-gutter-md py-gutter-sm'
+                  : isSwiss
                   ? 'flex items-center gap-gutter-sm py-gutter-md'
                   : isCyberpunk
                   ? 'flex items-center gap-gutter-sm self-start border border-[#FF1E56]/30 bg-[#1A0D18] px-gutter-md py-gutter-sm'
@@ -853,7 +947,9 @@ export function ChatCardView({
                   : 'smoked-glass-subcard flex items-center gap-gutter-sm self-start rounded-sm px-gutter-md py-gutter-sm'
               }>
                 <span className={
-                  isSwiss
+                  isKyoto
+                    ? 'h-1.5 w-1.5 animate-pulse rounded-full bg-[#84A96C]'
+                    : isSwiss
                     ? 'h-1.5 w-1.5 animate-pulse rounded-full bg-[#DC2626]'
                     : isCyberpunk
                     ? 'h-1.5 w-1.5 animate-pulse rounded-full bg-[#FFAC41]'
@@ -866,7 +962,9 @@ export function ChatCardView({
                     : 'h-1.5 w-1.5 animate-pulse rounded-full bg-dark-tertiary'
                 } />
                 <span className={
-                  isSwiss
+                  isKyoto
+                    ? 'font-mono text-label-sm uppercase text-[#84A96C]'
+                    : isSwiss
                     ? 'font-mono text-[10px] uppercase text-[#525252]'
                     : isCyberpunk
                     ? 'font-mono text-[11px] font-bold uppercase text-[#FFAC41]'
@@ -886,7 +984,9 @@ export function ChatCardView({
 
           <form
             className={
-              isSwiss
+              isKyoto
+                ? 'mt-auto flex items-center gap-gutter-xs border-t border-[#2F352C] pt-2'
+                : isSwiss
                 ? 'mt-auto flex items-center border-t border-[#0A0A0A]'
                 : isCyberpunk
                 ? 'mt-auto flex items-center gap-gutter-xs border-t border-[#FF1E56]/30 pt-2'
@@ -945,7 +1045,9 @@ export function ChatCardView({
               }
               disabled={busy}
               className={
-                isSwiss
+                isKyoto
+                  ? 'flex-1 rounded-[6px] border border-[#2F352C] bg-[#141613] px-3 py-2 font-body text-body-sm text-[#EAE6DF] placeholder:text-[#6E736B] focus:border-[#84A96C] focus:outline-none disabled:opacity-60'
+                  : isSwiss
                   ? 'min-w-0 flex-1 rounded-none border-0 bg-white px-gutter-md py-3 font-body text-body-sm text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none disabled:opacity-60'
                   : isCyberpunk
                   ? 'flex-1 border border-[#FF1E56]/40 bg-[#09060A] px-3 py-2 font-mono text-body-sm text-white placeholder:text-[#7F3D57] focus:border-[#FFAC41] focus:outline-none disabled:opacity-60'
@@ -971,7 +1073,9 @@ export function ChatCardView({
               aria-label="Send message"
               disabled={!draft.trim() || busy}
               className={
-                isSwiss
+                isKyoto
+                  ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-[6px] bg-[#D96B43] text-[#141613] transition-colors hover:bg-[#E07A53] disabled:opacity-40'
+                  : isSwiss
                   ? 'flex shrink-0 items-center justify-center self-stretch bg-[#DC2626] px-5 font-mono text-label-sm font-medium uppercase text-white transition-colors hover:bg-[#B91C1C] disabled:opacity-40'
                   : isCyberpunk
                   ? 'flex h-10 w-10 shrink-0 items-center justify-center bg-[#FFAC41] text-[#09060A] transition-colors hover:bg-[#FFC46B] disabled:opacity-40'
@@ -1011,7 +1115,9 @@ export function ChatCardView({
               type="button"
               onClick={onClear}
               className={
-                isSwiss
+                isKyoto
+                  ? 'self-end font-mono text-mono-xs text-[#8B877E] transition-colors hover:text-[#F87171]'
+                  : isSwiss
                   ? 'self-end px-gutter-md py-2 font-mono text-[10px] uppercase text-[#525252] hover:text-[#DC2626]'
                   : isCyberpunk
                   ? 'self-end font-mono text-[10px] uppercase text-[#9D6B82] hover:text-[#FF1E56]'

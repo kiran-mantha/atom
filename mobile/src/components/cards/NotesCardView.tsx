@@ -13,7 +13,7 @@ function formatStamp(iso: string): string {
   });
 }
 
-function renderInline(line: string, isNothing = false): ReactNode[] {
+function renderInline(line: string, isNothing = false, isKyoto = false): ReactNode[] {
   const parts = line.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
   return parts.map((part, idx) => {
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
@@ -21,7 +21,11 @@ function renderInline(line: string, isNothing = false): ReactNode[] {
         <strong
           key={idx}
           className={
-            isNothing ? 'font-semibold text-[#F4F4F0]' : 'font-semibold text-dark-on-surface'
+            isKyoto
+              ? 'font-semibold text-[#84A96C]'
+              : isNothing
+                ? 'font-semibold text-[#F4F4F0]'
+                : 'font-semibold text-dark-on-surface'
           }
         >
           {part.slice(2, -2)}
@@ -33,9 +37,11 @@ function renderInline(line: string, isNothing = false): ReactNode[] {
         <code
           key={idx}
           className={
-            isNothing
-              ? 'rounded bg-[#0D0D0F] px-1 py-0.5 font-mono text-[12px] text-[#D71921]'
-              : 'rounded bg-dark-surface-container-lowest px-1 py-0.5 font-mono text-[12px] text-dark-primary'
+            isKyoto
+              ? 'rounded bg-[#141613] px-1 py-0.5 font-mono text-[12px] text-[#D96B43]'
+              : isNothing
+                ? 'rounded bg-[#0D0D0F] px-1 py-0.5 font-mono text-[12px] text-[#D71921]'
+                : 'rounded bg-dark-surface-container-lowest px-1 py-0.5 font-mono text-[12px] text-dark-primary'
           }
         >
           {part.slice(1, -1)}
@@ -46,14 +52,16 @@ function renderInline(line: string, isNothing = false): ReactNode[] {
   });
 }
 
-function renderMarkdown(text: string, isNothing = false): ReactNode {
+function renderMarkdown(text: string, isNothing = false, isKyoto = false): ReactNode {
   const lines = text.split(/\r?\n/);
   return (
     <div
       className={
-        isNothing
-          ? 'flex flex-col gap-1.5 font-body text-body-sm text-[#F4F4F0]'
-          : 'flex flex-col gap-1.5 font-body text-body-sm text-dark-on-surface'
+        isKyoto
+          ? 'flex flex-col gap-1.5 font-body text-body-sm text-[#EAE6DF]'
+          : isNothing
+            ? 'flex flex-col gap-1.5 font-body text-body-sm text-[#F4F4F0]'
+            : 'flex flex-col gap-1.5 font-body text-body-sm text-dark-on-surface'
       }
     >
       {lines.map((line, idx) => {
@@ -63,20 +71,26 @@ function renderMarkdown(text: string, isNothing = false): ReactNode {
         const hMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
         if (hMatch) {
           const level = hMatch[1].length;
-          const cls = isNothing
+          const cls = isKyoto
             ? level === 1
-              ? 'font-headline text-headline-md text-[#F4F4F0]'
+              ? 'font-headline text-headline-md text-[#EAE6DF]'
               : level === 2
-                ? 'font-headline text-title-sm text-[#F4F4F0]'
-                : 'font-mono text-[11px] uppercase tracking-wider text-[#A1A1AA]'
-            : level === 1
-              ? 'font-headline text-headline-md text-dark-primary'
-              : level === 2
-                ? 'font-title text-title-sm text-dark-primary'
-                : 'font-label text-label-lg text-dark-on-surface';
+                ? 'font-headline text-title-sm text-[#EAE6DF]'
+                : 'font-mono text-[11px] uppercase tracking-wider text-[#B9B4AA]'
+            : isNothing
+              ? level === 1
+                ? 'font-headline text-headline-md text-[#F4F4F0]'
+                : level === 2
+                  ? 'font-headline text-title-sm text-[#F4F4F0]'
+                  : 'font-mono text-[11px] uppercase tracking-wider text-[#A1A1AA]'
+              : level === 1
+                ? 'font-headline text-headline-md text-dark-primary'
+                : level === 2
+                  ? 'font-title text-title-sm text-dark-primary'
+                  : 'font-label text-label-lg text-dark-on-surface';
           return (
             <div key={idx} className={cls}>
-              {renderInline(hMatch[2], isNothing)}
+              {renderInline(hMatch[2], isNothing, isKyoto)}
             </div>
           );
         }
@@ -85,8 +99,14 @@ function renderMarkdown(text: string, isNothing = false): ReactNode {
         if (bulletMatch) {
           return (
             <div key={idx} className="flex gap-2 pl-1">
-              <span className={isNothing ? 'text-[#D71921]' : 'text-dark-secondary'}>•</span>
-              <span className="flex-1">{renderInline(bulletMatch[1], isNothing)}</span>
+              <span
+                className={
+                  isKyoto ? 'text-[#D96B43]' : isNothing ? 'text-[#D71921]' : 'text-dark-secondary'
+                }
+              >
+                •
+              </span>
+              <span className="flex-1">{renderInline(bulletMatch[1], isNothing, isKyoto)}</span>
             </div>
           );
         }
@@ -97,19 +117,21 @@ function renderMarkdown(text: string, isNothing = false): ReactNode {
             <div key={idx} className="flex gap-2 pl-1">
               <span
                 className={
-                  isNothing
-                    ? 'font-mono text-mono-xs text-[#D71921]'
-                    : 'font-mono text-mono-xs text-dark-secondary'
+                  isKyoto
+                    ? 'font-mono text-mono-xs text-[#D96B43]'
+                    : isNothing
+                      ? 'font-mono text-mono-xs text-[#D71921]'
+                      : 'font-mono text-mono-xs text-dark-secondary'
                 }
               >
                 {numMatch[1]}
               </span>
-              <span className="flex-1">{renderInline(numMatch[2], isNothing)}</span>
+              <span className="flex-1">{renderInline(numMatch[2], isNothing, isKyoto)}</span>
             </div>
           );
         }
 
-        return <p key={idx}>{renderInline(line, isNothing)}</p>;
+        return <p key={idx}>{renderInline(line, isNothing, isKyoto)}</p>;
       })}
     </div>
   );
@@ -161,6 +183,8 @@ export function NotesCardView({
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'cyberpunk';
   const isSwiss =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'swiss';
+  const isKyoto =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'kyoto';
 
   const openNew = () => {
     const id = onAdd('', '');
@@ -174,7 +198,12 @@ export function NotesCardView({
         icon="description"
         tone="primary"
         title="Notes"
-        subtitle={formatStamp(activeNote.updatedAt) || 'Document'}
+        subtitle={
+          isKyoto
+            ? formatStamp(activeNote.updatedAt).toLowerCase() || 'document'
+            : formatStamp(activeNote.updatedAt) || 'Document'
+        }
+        kyotoCard={isKyoto}
         minimalCockpit={isCockpit}
         minimalCockpitSubtitle={isCockpit}
         minimalBotanical={isBotanical}
@@ -191,6 +220,8 @@ export function NotesCardView({
           className={
             isSwiss
               ? 'flex items-center justify-between gap-gutter-sm border-b border-[#0A0A0A] px-gutter-md py-3'
+              : isKyoto
+              ? 'flex items-center justify-between gap-gutter-sm border-b border-[#2F352C] pb-gutter-sm'
               : isCyberpunk
               ? 'flex items-center justify-between gap-gutter-sm border-b border-[#FF1E56]/30 pb-gutter-sm'
               : isBotanical
@@ -216,6 +247,8 @@ export function NotesCardView({
             className={
               isSwiss
                 ? 'inline-flex items-center gap-1 bg-[#0A0A0A] px-2.5 py-1.5 font-mono text-[10px] uppercase text-white transition-colors hover:bg-[#171717]'
+                : isKyoto
+                ? 'inline-flex items-center gap-1 rounded-[6px] border border-[#2F352C] bg-[#141613] px-3 py-1.5 font-mono text-[11px] text-[#B9B4AA] transition-colors hover:text-[#EAE6DF]'
                 : isCyberpunk
                 ? 'flex items-center gap-1 border border-[#FF1E56]/40 bg-[#09060A] px-2.5 py-1.5 font-mono text-[10px] uppercase text-[#FFAC41] transition-colors hover:border-[#FFAC41]'
                 : isBotanical
@@ -251,6 +284,8 @@ export function NotesCardView({
               className={
                 isSwiss
                   ? 'bg-[#DC2626] px-2.5 py-1.5 font-mono text-[10px] uppercase text-white transition-colors hover:bg-[#B91C1C]'
+                  : isKyoto
+                  ? 'rounded-[6px] bg-[#84A96C] px-3 py-1.5 font-mono text-[11px] font-medium text-[#141613] transition-colors hover:bg-[#93B87B]'
                   : isCyberpunk
                   ? 'border border-[#FFAC41]/60 bg-[#FFAC41]/15 px-2.5 py-1.5 font-mono text-[10px] uppercase text-[#FFAC41] transition-colors hover:bg-[#FFAC41]/25'
                   : isBotanical
@@ -280,6 +315,8 @@ export function NotesCardView({
               className={
                 isSwiss
                   ? 'flex h-8 w-8 items-center justify-center border border-[#0A0A0A] bg-white text-[#525252] transition-colors hover:text-[#DC2626]'
+                  : isKyoto
+                  ? 'flex h-8 w-8 items-center justify-center rounded-[6px] border border-[#2F352C] bg-[#141613] text-[#8B877E] transition-colors hover:text-[#F87171]'
                   : isCyberpunk
                   ? 'flex h-8 w-8 items-center justify-center border border-[#FF1E56]/40 bg-[#09060A] text-[#9D6B82] transition-colors hover:text-[#FF1E56]'
                   : isBotanical
@@ -312,6 +349,8 @@ export function NotesCardView({
           className={
             isSwiss
               ? 'w-full border-b border-[#0A0A0A] bg-white px-gutter-md py-3 font-body text-body-md font-medium text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none'
+              : isKyoto
+              ? 'w-full rounded-[6px] border border-[#2F352C] bg-[#141613] px-3 py-2 font-body text-body-md text-[#EAE6DF] placeholder:text-[#6E736B] focus:border-[#84A96C] focus:outline-none'
               : isCyberpunk
               ? 'border border-[#FF1E56]/40 bg-[#09060A] px-3 py-2 font-mono text-body-sm text-white placeholder:text-[#7F3D57] focus:border-[#FFAC41] focus:outline-none'
               : isBotanical
@@ -335,6 +374,8 @@ export function NotesCardView({
             className={
               isSwiss
                 ? 'no-scrollbar flex-1 min-h-0 overflow-y-auto bg-white px-gutter-md py-3'
+                : isKyoto
+                ? 'no-scrollbar flex-1 min-h-0 overflow-y-auto rounded-[6px] border border-[#2F352C] bg-[#212520] p-gutter-md'
                 : isCyberpunk
                 ? 'no-scrollbar flex-1 min-h-0 overflow-y-auto border border-[#FF1E56]/30 bg-[#09060A] p-gutter-md'
                 : isBotanical
@@ -353,12 +394,14 @@ export function NotesCardView({
             }
           >
             {activeNote.content.trim() ? (
-              renderMarkdown(activeNote.content, isNothing)
+              renderMarkdown(activeNote.content, isNothing, isKyoto)
             ) : (
               <p
                 className={
                   isSwiss
                     ? 'font-body text-body-sm text-[#525252]'
+                    : isKyoto
+                    ? 'font-body text-body-sm text-[#8B877E]'
                     : isCyberpunk
                     ? 'font-mono text-body-sm text-[#9D6B82]'
                     : isBotanical
@@ -380,6 +423,8 @@ export function NotesCardView({
             className={
               isSwiss
                 ? 'no-scrollbar flex-1 min-h-0 w-full resize-none border-0 bg-white px-gutter-md py-3 font-body text-body-sm text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none'
+                : isKyoto
+                ? 'no-scrollbar flex-1 min-h-0 w-full resize-none rounded-[6px] border border-[#2F352C] bg-[#212520] p-gutter-md font-body text-body-sm text-[#EAE6DF] placeholder:text-[#6E736B] focus:border-[#84A96C] focus:outline-none'
                 : isCyberpunk
                 ? 'no-scrollbar flex-1 min-h-0 w-full resize-none border border-[#FF1E56]/30 bg-[#09060A] p-gutter-md font-mono text-body-sm text-white placeholder:text-[#7F3D57] focus:border-[#FFAC41] focus:outline-none'
                 : isBotanical
@@ -414,8 +459,11 @@ export function NotesCardView({
             ? `${notes.length} DOCUMENTS // MARKDOWN`
             : isCockpit
               ? `${notes.length} DOCUMENTS // MARKDOWN`
+              : isKyoto
+              ? `${notes.length} ${notes.length === 1 ? 'document' : 'documents'} · markdown`
               : `${notes.length} Document${notes.length === 1 ? '' : 's'} · Markdown`
       }
+      kyotoCard={isKyoto}
       minimalEditorial={isEditorial}
       minimalEditorialSubtitle={isEditorial}
       minimalCockpit={isCockpit}
@@ -435,7 +483,18 @@ export function NotesCardView({
         ) : undefined
       }
       headerRight={
-        isCyberpunk ? (
+        isKyoto ? (
+          <button
+            type="button"
+            onClick={openNew}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-[6px] bg-[#84A96C] px-3.5 py-2 font-body text-body-sm font-medium text-[#141613] transition-colors hover:bg-[#93B87B]"
+          >
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+              add
+            </span>
+            <span>New note</span>
+          </button>
+        ) : isCyberpunk ? (
           <button
             type="button"
             onClick={openNew}
@@ -494,7 +553,7 @@ export function NotesCardView({
       }
       onClose={onClose}
     >
-      {!isSpatial && !isEditorial && !isCockpit && !isBotanical && !isCyberpunk && (
+      {!isSpatial && !isEditorial && !isCockpit && !isBotanical && !isCyberpunk && !isKyoto && (
         <div
           className={
             isSwiss
@@ -572,6 +631,17 @@ export function NotesCardView({
                 </span>
               </div>
               <p className="max-w-[240px] font-body text-body-sm text-[#525252]">
+                No notes yet. Tap New note to create a markdown document.
+              </p>
+            </div>
+          ) : isKyoto ? (
+            <div className="flex flex-1 min-h-[260px] flex-col items-center justify-center gap-3 px-4 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#2F352C] bg-[#212520] text-[#84A96C]">
+                <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                  description
+                </span>
+              </div>
+              <p className="max-w-[240px] font-body text-body-sm text-[#8B877E]">
                 No notes yet. Tap New note to create a markdown document.
               </p>
             </div>
@@ -674,6 +744,8 @@ export function NotesCardView({
             className={
               isSwiss
                 ? 'flex items-start gap-3 px-gutter-md py-4 text-left'
+                : isKyoto
+                ? 'flex items-start gap-3 rounded-[6px] border border-[#2F352C] bg-[#212520] p-3 text-left transition-colors hover:border-[#84A96C]/60'
                 : isCyberpunk
                 ? `flex items-start gap-3 border-l-4 bg-[#1A0D18] p-3 text-left transition-colors ${
                     idx % 2 === 0 ? 'border-[#FF1E56]' : 'border-[#FFAC41]'
@@ -692,7 +764,9 @@ export function NotesCardView({
             {!isUtility && !isSwiss && (
               <span
                 className={`material-symbols-outlined mt-0.5 text-title-sm ${
-                  isCyberpunk
+                  isKyoto
+                    ? 'text-[#84A96C]'
+                    : isCyberpunk
                     ? idx % 2 === 0
                       ? 'text-[#FFAC41]'
                       : 'text-[#FF1E56]'
@@ -714,6 +788,8 @@ export function NotesCardView({
                 className={`truncate ${
                   isSwiss
                     ? 'font-body text-body-md font-medium text-[#0A0A0A]'
+                    : isKyoto
+                    ? 'font-body text-body-md text-[#EAE6DF]'
                     : isCyberpunk
                     ? 'font-headline text-body-md font-semibold text-white'
                     : isBotanical
@@ -728,9 +804,11 @@ export function NotesCardView({
                 {note.title || 'Untitled Note'}
               </p>
               <span
-                className={`block font-mono uppercase ${
+                className={`block font-mono ${isKyoto ? '' : 'uppercase'} ${
                   isSwiss
                     ? `text-[10px] ${idx % 2 === 0 ? 'text-[#DC2626]' : 'text-[#525252]'}`
+                    : isKyoto
+                    ? 'text-mono-xs text-[#84A96C]'
                     : isCyberpunk
                     ? `text-[11px] ${idx % 2 === 0 ? 'text-[#FF1E56]' : 'text-[#FFAC41]'}`
                     : isBotanical
@@ -746,6 +824,8 @@ export function NotesCardView({
               >
                 {isSwiss
                   ? `MARKDOWN · ${formatStamp(note.updatedAt)}`
+                  : isKyoto
+                  ? formatStamp(note.updatedAt).toLowerCase()
                   : isUtility
                     ? `MARKDOWN · ${formatStamp(note.updatedAt)}`
                     : formatStamp(note.updatedAt)}

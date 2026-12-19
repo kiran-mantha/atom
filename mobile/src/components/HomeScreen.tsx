@@ -98,6 +98,7 @@ export function HomeScreen({
   const isBotanical = theme.id === 'botanical';
   const isCyberpunk = theme.id === 'cyberpunk';
   const isSwiss = theme.id === 'swiss';
+  const isKyoto = theme.id === 'kyoto';
   const status = STATUS[app.status] ?? STATUS.idle;
   const hasApiKey = app.hasApiKey;
 
@@ -125,7 +126,9 @@ export function HomeScreen({
           ? `relative z-30 shrink-0 px-gutter-md pb-2 ${voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'}`
           : isBotanical
             ? `relative z-30 shrink-0 px-gutter-lg pb-1 ${voiceMinimized ? 'pt-1' : 'pt-gutter-lg safe-top'}`
-            : theme.headerStyle === 'flat-bordered'
+            : isKyoto
+              ? `relative z-30 shrink-0 px-gutter-lg ${voiceMinimized ? 'pt-1' : 'pt-gutter-lg safe-top'}`
+              : theme.headerStyle === 'flat-bordered'
           ? `relative z-30 shrink-0 ${isUtility || isSwiss ? 'pb-0' : 'pb-1'} ${voiceMinimized ? 'pt-0' : 'safe-top'}`
           : `relative z-30 shrink-0 px-2.5 pb-1 ${voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'}`;
 
@@ -141,7 +144,9 @@ export function HomeScreen({
           ? 'flex items-center justify-between gap-gutter-sm rounded-md border border-[#C5C1B8] bg-[#DCD9D2] px-gutter-md py-2.5 shadow-[0_4px_10px_rgba(28,28,26,0.10)]'
           : isBotanical
             ? 'flex items-center justify-between gap-gutter-sm py-1'
-            : theme.headerStyle === 'floating-pill'
+            : isKyoto
+              ? 'flex items-center justify-between gap-gutter-sm border-b border-[#292E26] pb-gutter-sm'
+              : theme.headerStyle === 'floating-pill'
           ? 'smoked-glass-panel flex items-center justify-between gap-gutter-sm rounded-full px-gutter-md py-2'
           : theme.headerStyle === 'flat-bordered'
             ? `flex items-center justify-between gap-gutter-sm bg-dark-surface-container px-gutter-md ${
@@ -162,7 +167,7 @@ export function HomeScreen({
                   : 'smoked-glass-panel flex items-center justify-between gap-gutter-sm rounded-lg px-gutter-md py-gutter-sm';
 
   const isDockedNav = theme.navStyle === 'docked-grid' || theme.navStyle === 'minimal-rail';
-  const navWrapperClass = isNothing
+  const navWrapperClass = isNothing || isKyoto
     ? 'fixed left-1/2 z-40 w-[calc(100%-32px)] max-w-[398px] -translate-x-1/2'
     : theme.id === 'synth'
       ? 'fixed left-1/2 z-40 w-[calc(100%-32px)] max-w-[398px] -translate-x-1/2'
@@ -218,7 +223,9 @@ export function HomeScreen({
           ? 'ATOM-01'
           : theme.id === 'botanical'
             ? 'Atom'
-            : theme.id === 'terminal'
+            : isKyoto
+              ? 'Atom'
+              : theme.id === 'terminal'
               ? '[ATOM_OS]'
               : isEditorial
                 ? 'Atom'
@@ -283,6 +290,8 @@ export function HomeScreen({
                   eco
                 </span>
               </span>
+            ) : isKyoto ? (
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#84A96C]" />
             ) : isCyberpunk ? null : theme.id === 'eink' || theme.id === 'terminal' || isEditorial || isCockpit ? null : (
               <img
                 src="/atom.svg"
@@ -299,6 +308,8 @@ export function HomeScreen({
                     : isSwiss
                       ? 'flex items-center gap-gutter-sm'
                       : isCyberpunk
+                      ? 'flex items-center gap-gutter-sm'
+                      : isKyoto
                       ? 'flex items-center gap-gutter-sm'
                       : isEditorial
                       ? 'flex items-center gap-gutter-sm'
@@ -321,7 +332,9 @@ export function HomeScreen({
                             ? 'font-headline text-headline-lg text-[#EFE7DE]'
                             : theme.id === 'synth'
                               ? 'font-mono text-title-sm font-bold tracking-wider text-[#1C1C1A]'
-                              : isBotanical
+                              : isKyoto
+                                ? 'font-headline text-headline-lg text-[#EAE6DF]'
+                                : isBotanical
                                 ? 'font-headline text-headline-lg font-bold text-[#1E2D24]'
                                 : 'font-headline text-headline-md tracking-tight text-dark-on-surface'
                 }
@@ -368,6 +381,8 @@ export function HomeScreen({
                 <span className="rounded-sm bg-[#222220] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wide text-[#EAB308]">
                   {status.label}
                 </span>
+              ) : isKyoto ? (
+                <span className="font-mono text-[10px] text-[#84A96C]">· {status.label}</span>
               ) : isBotanical ? (
                 <span className="flex items-center gap-1.5 rounded-full bg-[#E5EAE1] px-2.5 py-0.5 font-mono text-[10px] text-[#4E6B58]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#4E6B58]" />
@@ -434,6 +449,8 @@ export function HomeScreen({
                       ? 'border border-[#FF1E56]/40 bg-[#24101E] text-[#FFAC41] hover:text-[#FFAC41]'
                       : isCockpit
                       ? 'border border-[#232A27] bg-[#161D1A] text-[#9CA3AF] hover:text-white'
+                      : isKyoto
+                      ? 'rounded-full border border-[#2F352C] hover:text-[#EAE6DF]'
                       : `rounded-full hover:text-dark-on-surface ${
                           isNothing
                             ? 'border border-white/[0.15]'
@@ -461,7 +478,9 @@ export function HomeScreen({
                             ? 'text-[#C8BEB4]'
                             : theme.id === 'synth'
                               ? 'text-[#1C1C1A]'
-                              : isBotanical
+                              : isKyoto
+                                ? 'text-[#B9B4AA]'
+                                : isBotanical
                                 ? 'text-[#2F4F3E]'
                                 : 'text-dark-on-surface-variant'
                       : 'text-warning'
@@ -477,7 +496,7 @@ export function HomeScreen({
                           ? 'text-[16px]'
                           : isCockpit
                             ? 'text-[18px]'
-                            : isBotanical
+                            : isBotanical || isKyoto
                               ? 'text-title-sm'
                               : 'text-[19px]'
                     }`}
@@ -501,6 +520,8 @@ export function HomeScreen({
                         ? 'inline-flex h-9 w-9 items-center justify-center bg-[#FF1E56] text-white transition-colors hover:text-white'
                         : isCockpit
                         ? 'inline-flex h-9 w-9 items-center justify-center border border-[#F59E0B]/60 bg-[#F59E0B]/20 text-[#F59E0B] transition-colors hover:bg-[#F59E0B]/30'
+                        : isKyoto
+                        ? 'inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#84A96C] text-[#141613] transition-colors hover:bg-[#93B87B] hover:text-[#141613]'
                         : isNothing
                           ? 'inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.30] bg-[#18181B] text-[#F4F4F0] transition-colors hover:text-dark-on-surface'
                           : isEditorial
@@ -522,7 +543,7 @@ export function HomeScreen({
                             ? 'text-[16px]'
                             : isCockpit
                               ? 'text-[18px]'
-                              : isBotanical
+                              : isBotanical || isKyoto
                                 ? 'text-title-sm'
                                 : 'text-[19px]'
                       }`}
@@ -560,7 +581,9 @@ export function HomeScreen({
                 ? 'px-gutter-md pt-1'
                 : theme.id === 'synth'
                   ? 'px-gutter-md pt-1'
-                  : isBotanical
+                  : isKyoto
+                    ? 'px-gutter-lg pt-gutter-md'
+                    : isBotanical
                     ? 'px-gutter-lg pt-1'
                     : 'px-2.5 pt-1'
         }`}
@@ -964,7 +987,9 @@ export function HomeScreen({
                   className={`flex items-center justify-center transition-transform duration-state-change ${
                     theme.id === 'synth'
                       ? 'h-10 w-10 rounded-full'
-                      : isBotanical
+                      : isKyoto
+                        ? 'h-10 w-10 rounded-full'
+                        : isBotanical
                         ? 'h-10 w-10 rounded-full'
                         : isTactile
                           ? 'h-10 w-10 rounded-sm'
@@ -978,7 +1003,11 @@ export function HomeScreen({
                       ? isActive
                         ? 'te-key-orange bg-[#FF5500] text-white'
                         : 'te-key bg-[#F5F4F0] text-[#4A4A45] hover:text-[#1C1C1A]'
-                      : isBotanical
+                      : isKyoto
+                        ? isActive
+                          ? 'bg-[#84A96C] text-[#141613]'
+                          : 'bg-transparent text-[#8B877E] hover:text-[#EAE6DF]'
+                        : isBotanical
                         ? isActive
                           ? 'bg-[#6B8F71] text-white'
                           : 'text-[#A7BDB0] hover:text-white'
@@ -999,7 +1028,7 @@ export function HomeScreen({
                 >
                   <span
                     className={`material-symbols-outlined ${
-                      isNothing || theme.id === 'synth' || isBotanical
+                      isNothing || theme.id === 'synth' || isBotanical || isKyoto
                         ? 'text-title-sm'
                         : 'text-headline-md'
                     }`}
@@ -1009,7 +1038,9 @@ export function HomeScreen({
                       ? 'chat_bubble_outline'
                       : isBotanical && item.id === 'chat'
                         ? 'chat_bubble_outline'
-                        : item.icon}
+                        : isKyoto && item.id === 'chat'
+                          ? 'chat_bubble_outline'
+                          : item.icon}
                   </span>
                 </span>
               </button>

@@ -97,6 +97,8 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'cyberpunk';
   const isSwiss =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'swiss';
+  const isKyoto =
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'kyoto';
 
   const shiftMonth = (delta: number) => {
     setCalMonth(({ year, month }) => {
@@ -129,9 +131,14 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
       subtitle={
         isTerminal
           ? `${visibleLogs.length}_${selectedDate === todayIso ? 'TODAY' : selectedDate === yesterdayIso ? 'YESTERDAY' : selectedDate}`
+          : isKyoto
+          ? `${visibleLogs.length} ${visibleLogs.length === 1 ? 'entry' : 'entries'} · ${
+              selectedDate === todayIso ? 'today' : selectedDate === yesterdayIso ? 'yesterday' : selectedDate
+            }`
           : `${visibleLogs.length} Entr${visibleLogs.length === 1 ? 'y' : 'ies'} · ${selectedDate === todayIso ? 'Today' : selectedDate === yesterdayIso ? 'Yesterday' : selectedDate}`
       }
       title={isCockpit ? 'Flight Logs' : isCyberpunk ? 'Event Logs' : isSwiss ? 'Daily Logs' : 'Logs'}
+      kyotoCard={isKyoto}
       minimalEditorial={isEditorial}
       minimalCockpit={isCockpit}
       minimalBotanical={isBotanical}
@@ -194,7 +201,7 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
         className={`flex items-center justify-between ${
           isSwiss
             ? 'border-b border-[#0A0A0A] px-gutter-md py-2'
-            : `${isCockpit || isSynth || isCyberpunk ? 'gap-2' : 'gap-gutter-xs'} ${
+            : `${isCockpit || isSynth || isCyberpunk || isKyoto ? 'gap-2' : 'gap-gutter-xs'} ${
                 isCyberpunk ? 'font-mono text-[11px]' : ''
               } ${
                 isUtility ? '-mx-gutter-md -mt-gutter-md border-b border-[#2B3129] bg-[#141713] px-gutter-md py-2.5' : ''
@@ -203,7 +210,7 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
       >
         <div
           className={`flex items-center ${
-            isSwiss ? 'gap-3' : isCockpit || isSynth || isCyberpunk ? 'gap-2' : 'gap-gutter-xs'
+            isSwiss || isKyoto ? 'gap-3' : isCockpit || isSynth || isCyberpunk ? 'gap-2' : 'gap-gutter-xs'
           }`}
         >
           {[
@@ -231,6 +238,12 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                         active
                           ? 'bg-[#2F4F3E] text-[#F3F4EE]'
                           : 'bg-[#EDF1E9] text-[#4E6B58] hover:bg-[#E3EAE0]'
+                      }`
+                    : isKyoto
+                    ? `rounded-[6px] px-3 py-1 font-mono text-[11px] transition-colors ${
+                        active
+                          ? 'border border-transparent bg-[#84A96C] font-medium text-[#141613]'
+                          : 'border border-[#2F352C] bg-[#212520] text-[#B9B4AA] hover:text-[#EAE6DF]'
                       }`
                     : isSynth
                     ? `rounded-sm px-3 py-1 font-mono text-[11px] uppercase transition-colors ${
@@ -318,6 +331,8 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                 ? 'ml-auto font-mono text-[10px] text-[#10B981] transition-colors hover:text-[#34D399]'
                 : isTerminal
                 ? 'font-mono text-[11px] text-[#FBBF24]'
+                : isKyoto
+                ? 'ml-auto font-mono text-[11px] text-[#84A96C] transition-colors hover:text-[#EAE6DF]'
                 : isUtility
                   ? `flex items-center gap-1.5 border px-2.5 py-1 font-mono text-mono-xs transition-colors ${
                       calendarOpen
@@ -333,7 +348,7 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                       }`
             }
           >
-            {!isTerminal && !isEditorial && !isCockpit && !isSynth && !isBotanical && !isCyberpunk && !isSwiss && (
+            {!isTerminal && !isEditorial && !isCockpit && !isSynth && !isBotanical && !isCyberpunk && !isSwiss && !isKyoto && (
               <span
                 className={`material-symbols-outlined text-[15px] ${isUtility ? 'text-[#84CC16]' : ''}`}
                 aria-hidden="true"
@@ -352,6 +367,8 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
           className={
             isSwiss
               ? 'mx-gutter-md my-gutter-sm flex flex-col gap-gutter-xs border border-[#0A0A0A] bg-white p-gutter-sm'
+              : isKyoto
+              ? 'flex flex-col gap-gutter-xs rounded-[6px] border border-[#2F352C] bg-[#212520] p-gutter-sm'
               : 'smoked-glass-subcard rounded-md p-gutter-sm flex flex-col gap-gutter-xs'
           }
         >
@@ -423,7 +440,13 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                         : isToday
                           ? 'border border-[#0A0A0A] text-[#0A0A0A]'
                           : 'rounded-none text-[#0A0A0A] hover:bg-[#F5F5F5]'
-                      : isSelected
+                      : isKyoto
+                        ? isSelected
+                          ? 'rounded-[6px] bg-[#84A96C] font-semibold text-[#141613]'
+                          : isToday
+                            ? 'rounded-[6px] border border-[#84A96C] text-[#84A96C]'
+                            : 'rounded-[6px] text-[#EAE6DF] hover:bg-[#2C322A]'
+                        : isSelected
                         ? 'rounded-sm bg-dark-secondary text-dark-on-secondary font-semibold'
                         : isToday
                           ? 'rounded-sm border border-dark-primary/60 text-dark-primary'
@@ -438,9 +461,13 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                           ? isSelected
                             ? 'bg-white'
                             : 'bg-[#DC2626]'
-                          : isSelected
-                            ? 'bg-dark-on-secondary'
-                            : 'bg-dark-secondary'
+                          : isKyoto
+                            ? isSelected
+                              ? 'bg-[#141613]'
+                              : 'bg-[#84A96C]'
+                            : isSelected
+                              ? 'bg-dark-on-secondary'
+                              : 'bg-dark-secondary'
                       }`}
                     />
                   )}
@@ -483,6 +510,8 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
           placeholder={
             isSwiss
               ? `Add log for ${selectedDate === todayIso ? 'today' : selectedDate}...`
+              : isKyoto
+              ? `Add log for ${selectedDate === todayIso ? 'today' : selectedDate}...`
               : isBotanical
               ? 'Add a mindful log...'
               : isCyberpunk
@@ -499,6 +528,8 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
           className={
             isSwiss
               ? 'min-w-0 flex-1 rounded-none border-0 bg-white px-gutter-md py-3 font-body text-body-sm text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none'
+              : isKyoto
+              ? 'flex-1 rounded-[6px] border border-[#2F352C] bg-[#141613] px-3 py-2 text-body-sm text-[#EAE6DF] placeholder:text-[#6E736B] focus:border-[#84A96C] focus:outline-none'
               : isBotanical
               ? 'flex-1 rounded-full border border-[#D4DDD0] bg-[#F3F4EE] px-4 py-2.5 font-body text-body-sm text-[#1E2D24] placeholder:text-[#7D9183] focus:border-[#2F4F3E] focus:outline-none'
               : isCyberpunk
@@ -523,6 +554,8 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
           className={
             isSwiss
               ? 'flex shrink-0 items-center justify-center self-stretch bg-[#0A0A0A] px-5 font-mono text-label-sm font-medium uppercase text-white transition-colors hover:bg-[#171717] disabled:opacity-40'
+              : isKyoto
+              ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-[6px] bg-[#D96B43] text-[#141613] transition-colors hover:bg-[#C45E38] disabled:opacity-40'
               : isBotanical
               ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#C97A5B] text-white transition-colors hover:bg-[#B86A4C] disabled:opacity-40'
               : isCyberpunk
@@ -582,16 +615,14 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
           <div
             key={entry.id}
             className={`flex items-start ${
-              isSwiss
-                ? 'gap-3 px-gutter-md py-4'
-                : isEditorial || isBotanical
-                ? 'gap-3'
-                : 'gap-gutter-sm'
+              isSwiss || isKyoto ? 'gap-3' : isEditorial || isBotanical ? 'gap-3' : 'gap-gutter-sm'
             } ${
               isBotanical
                 ? 'rounded-[16px] bg-[#F3F4EE] p-3.5'
                 : isSwiss
                 ? ''
+                : isKyoto
+                ? 'rounded-[6px] border border-[#2F352C] bg-[#212520] p-3'
                 : isSynth
                 ? 'te-key rounded-sm border border-[#C5C1B8] bg-[#F5F4F0] p-3'
                 : isCyberpunk
@@ -614,10 +645,12 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
             {!isTerminal && !isCockpit && !isSynth && !isCyberpunk && !isSwiss && (
               <span
                 className={`material-symbols-outlined mt-0.5 ${
-                  isBotanical ? 'text-[18px]' : 'text-title-sm'
+                  isBotanical || isKyoto ? 'text-[18px]' : 'text-title-sm'
                 } ${
                   isBotanical
                     ? 'text-[#C97A5B]'
+                    : isKyoto
+                    ? 'text-[#D96B43]'
                     : isUtility
                     ? 'text-[#84CC16]'
                     : isNiagara
@@ -636,6 +669,8 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                 className={
                   isSwiss
                     ? 'font-body text-body-md font-medium text-[#0A0A0A]'
+                    : isKyoto
+                    ? 'font-body text-body-md text-[#EAE6DF]'
                     : isBotanical
                     ? 'font-body text-body-md text-[#1E2D24]'
                     : isSynth
@@ -659,6 +694,8 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                     ? `font-mono text-[10px] uppercase ${
                         idx % 2 === 0 ? 'text-[#DC2626]' : 'text-[#525252]'
                       }`
+                    : isKyoto
+                    ? 'font-mono text-mono-xs text-[#84A96C]'
                     : isBotanical
                     ? 'font-mono text-mono-xs text-[#4E6B58]'
                     : isSynth
@@ -684,6 +721,8 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
               >
                 {isSwiss
                   ? `${formatStamp12(entry.createdAt)} · LOG`
+                  : isKyoto
+                  ? formatStamp12(entry.createdAt)
                   : isSynth
                   ? `${formatStamp(entry.createdAt)} • CH-02`
                   : isCyberpunk
@@ -695,7 +734,7 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                     : formatStamp(entry.createdAt)}
               </span>
             </div>
-            {!isCockpit && (
+            {!isCockpit && !isKyoto && (
               <button
                 type="button"
                 onClick={() => onDelete(entry.id)}

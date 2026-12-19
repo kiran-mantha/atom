@@ -3,6 +3,7 @@ import type { AtomApp } from '../hooks/useAtomApp';
 import { getTheme } from '../lib/themes';
 import { BotanicalPetals } from './BotanicalPetals';
 import { EditorialHalo } from './EditorialHalo';
+import { KyotoEnsoWave } from './KyotoEnsoWave';
 import { RibbonCanvas } from './RibbonCanvas';
 
 const VOICE_STATE: Record<string, { label: string; dot: string; text: string; energy: number }> = {
@@ -1088,6 +1089,117 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
             onClick={end}
             aria-label="End voice session"
             className="flex h-11 w-11 items-center justify-center rounded-full bg-[#C97A5B] text-white transition-colors hover:bg-[#B86A4C]"
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              call_end
+            </span>
+          </button>
+        </footer>
+      </div>
+    );
+  }
+
+  // 2f. Kyoto Matcha (Theme 15): enso wave visualizer + 4-key pill dock
+  if (theme.id === 'kyoto') {
+    const quote = app.liveModelText || app.liveUserText;
+    const micStarts = !active;
+    return (
+      <div
+        className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col justify-between gap-gutter-md px-gutter-lg"
+        style={{
+          paddingTop: 'calc(env(safe-area-inset-top, 0px) + 1.5rem)',
+          paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 1.5rem)'
+        }}
+      >
+        <header className="flex items-center justify-between border-b border-[#292E26] pb-gutter-sm">
+          <span className="font-headline text-headline-md text-[#EAE6DF]">Atom</span>
+          <button
+            type="button"
+            onClick={app.triggerBargeIn}
+            className="font-mono text-mono-xs tabular-nums text-[#84A96C]"
+          >
+            {mm}:{ss} · {state.label}
+          </button>
+        </header>
+
+        <main className="flex flex-1 flex-col items-center justify-center">
+          <div className="relative flex w-full justify-center">
+            <KyotoEnsoWave energy={energy} active={active} />
+            <div className="no-scrollbar absolute inset-x-0 top-full mt-gutter-lg flex max-h-[24vh] flex-col items-center gap-gutter-sm overflow-y-auto px-2">
+              {quote && (
+                <p className="max-w-xs text-center font-headline text-headline-md leading-snug text-[#EAE6DF]">
+                  “{quote}”
+                </p>
+              )}
+              {errorBlock}
+            </div>
+          </div>
+        </main>
+
+        <footer className="flex items-center justify-around rounded-full border border-[#2F352C] bg-[#1B1E1A] p-2.5">
+          <button
+            type="button"
+            onClick={
+              micStarts
+                ? hasApiKey
+                  ? () => void app.startLiveVoice()
+                  : onOpenConfig
+                : app.audio.toggleMicMute
+            }
+            aria-label={
+              micStarts
+                ? hasApiKey
+                  ? 'Start voice session'
+                  : 'Add API key'
+                : app.audio.micMuted
+                  ? 'Unmute microphone'
+                  : 'Mute microphone'
+            }
+            className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors ${
+              active && app.audio.micMuted
+                ? 'border border-[#2F352C] bg-[#212520] text-[#D96B43]'
+                : 'bg-[#84A96C] text-[#141613] hover:bg-[#93B87B]'
+            }`}
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              {micStarts
+                ? hasApiKey
+                  ? 'mic'
+                  : 'key'
+                : app.audio.micMuted
+                  ? 'mic_off'
+                  : 'mic'}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={app.audio.toggleSpeakerMute}
+            aria-label={app.audio.speakerMuted ? 'Unmute speaker' : 'Mute speaker'}
+            className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors ${
+              app.audio.speakerMuted
+                ? 'text-[#D96B43]'
+                : 'text-[#B9B4AA] hover:text-[#EAE6DF]'
+            }`}
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              {app.audio.speakerMuted ? 'volume_off' : 'volume_up'}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={onMinimize}
+            aria-label="Minimize voice session"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-[#B9B4AA] transition-colors hover:text-[#EAE6DF]"
+          >
+            <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+              picture_in_picture_alt
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={end}
+            aria-label="End voice session"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-[#D96B43] text-[#141613] transition-colors hover:bg-[#E07A53]"
           >
             <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
               call_end

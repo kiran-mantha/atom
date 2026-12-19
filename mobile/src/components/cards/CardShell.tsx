@@ -38,6 +38,7 @@ interface CardShellProps {
   swissStatLabel?: string;
   swissStatValue?: string;
   swissStatValueClassName?: string;
+  kyotoCard?: boolean;
   synthBadge?: ReactNode;
   onClose: () => void;
   children: ReactNode;
@@ -52,7 +53,7 @@ const SYNTH_HEADERS: Record<string, { channel: string; title: string }> = {
   'Atom Chat': { channel: 'CH-05 // GEMINI-3.5-FLASH', title: 'ATOM_CHAT' }
 };
 
-export function CardShell({ icon, tone = 'primary', title, subtitle, headerRight, minimalEditorial = false, minimalEditorialSubtitle = false, minimalCockpit = false, minimalCockpitSubtitle = false, minimalCockpitSubtitleClassName = 'text-[#6B7280]', minimalBotanical = false, minimalBotanicalSubtitle = false, minimalCyberpunkSubtitle = false, minimalCyberpunkSubtitleClassName = 'text-[#9D6B82]', swissFlush = false, swissEyebrow, swissStatLabel, swissStatValue, swissStatValueClassName = 'font-bold text-display-lg leading-none text-[#0A0A0A]', synthBadge, onClose, children }: CardShellProps) {
+export function CardShell({ icon, tone = 'primary', title, subtitle, headerRight, minimalEditorial = false, minimalEditorialSubtitle = false, minimalCockpit = false, minimalCockpitSubtitle = false, minimalCockpitSubtitleClassName = 'text-[#6B7280]', minimalBotanical = false, minimalBotanicalSubtitle = false, minimalCyberpunkSubtitle = false, minimalCyberpunkSubtitleClassName = 'text-[#9D6B82]', swissFlush = false, swissEyebrow, swissStatLabel, swissStatValue, swissStatValueClassName = 'font-bold text-display-lg leading-none text-[#0A0A0A]', kyotoCard = false, synthBadge, onClose, children }: CardShellProps) {
   const styles = TONE_STYLES[tone];
   const themeId =
     typeof document !== 'undefined' ? document.documentElement.dataset.theme : undefined;
@@ -238,6 +239,28 @@ export function CardShell({ icon, tone = 'primary', title, subtitle, headerRight
           {synthBadge ?? headerRight}
         </header>
         <div className="flex min-h-0 flex-1 flex-col gap-gutter-md">{children}</div>
+      </section>
+    );
+  }
+
+  if (theme.id === 'kyoto' && kyotoCard) {
+    return (
+      <section className="card-expand-anim flex min-h-0 flex-1 flex-col gap-gutter-md rounded-[12px] border border-[#2D332B] bg-[#1B1E1A] p-gutter-md">
+        {headerRight ? (
+          <div className="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <h1 className="font-headline text-headline-lg text-[#EAE6DF]">{title}</h1>
+              <span className="block font-mono text-mono-xs text-[#84A96C]">{subtitle}</span>
+            </div>
+            {headerRight}
+          </div>
+        ) : (
+          <div className="flex items-baseline justify-between gap-gutter-sm">
+            <h1 className="font-headline text-headline-lg text-[#EAE6DF]">{title}</h1>
+            <span className="font-mono text-mono-xs text-[#84A96C]">{subtitle}</span>
+          </div>
+        )}
+        {children}
       </section>
     );
   }
