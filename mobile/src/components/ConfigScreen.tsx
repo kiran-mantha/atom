@@ -5,6 +5,7 @@ import type { UpdaterController } from '../hooks/useUpdater';
 import { DEFAULT_LIVE_MODEL, DEFAULT_TEXT_MODEL, DEFAULT_VOICE } from '../lib/data';
 import { getTheme } from '../lib/themes';
 import { formatReleaseDate } from '../lib/updater';
+import { ReleaseNotes } from './ReleaseNotes';
 
 const VOICES = ['Puck', 'Charon', 'Kore', 'Fenrir', 'Aoede', 'Leda', 'Orus', 'Zephyr'];
 
@@ -1633,21 +1634,21 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
               <div
                 className={
                   isKyoto
-                    ? 'max-h-40 overflow-y-auto no-scrollbar whitespace-pre-wrap font-body text-[12px] text-[#A3A89B]'
+                    ? 'max-h-40 overflow-y-auto no-scrollbar font-body text-[12px] text-[#A3A89B]'
                     : isCyberpunk
-                    ? 'no-scrollbar max-h-40 overflow-y-auto whitespace-pre-wrap font-body text-[12px] text-[#9D6B82]'
+                    ? 'no-scrollbar max-h-40 overflow-y-auto font-body text-[12px] text-[#9D6B82]'
                     : isBotanical
-                    ? 'no-scrollbar max-h-40 overflow-y-auto whitespace-pre-wrap font-body text-[12px] text-[#526356]'
+                    ? 'no-scrollbar max-h-40 overflow-y-auto font-body text-[12px] text-[#526356]'
                     : isSynth
-                    ? 'no-scrollbar max-h-40 overflow-y-auto whitespace-pre-wrap font-mono text-[12px] text-[#52525B]'
+                    ? 'no-scrollbar max-h-40 overflow-y-auto font-mono text-[12px] text-[#52525B]'
                     : isCockpit
-                    ? 'max-h-40 overflow-y-auto no-scrollbar whitespace-pre-wrap font-body text-[12px] text-[#9CA3AF]'
+                    ? 'max-h-40 overflow-y-auto no-scrollbar font-body text-[12px] text-[#9CA3AF]'
                     : isSwiss
-                    ? 'max-h-40 overflow-y-auto no-scrollbar whitespace-pre-wrap font-body text-[12px] text-[#52525B]'
-                    : 'max-h-40 overflow-y-auto no-scrollbar whitespace-pre-wrap font-body text-body-sm text-dark-on-surface-variant'
+                    ? 'max-h-40 overflow-y-auto no-scrollbar font-body text-[12px] text-[#52525B]'
+                    : 'max-h-40 overflow-y-auto no-scrollbar font-body text-body-sm text-dark-on-surface-variant'
                 }
               >
-                {pendingUpdate.notes || 'No release notes were provided.'}
+                <ReleaseNotes notes={pendingUpdate.notes} />
               </div>
               <button
                 type="button"
