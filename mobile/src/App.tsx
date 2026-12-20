@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { Filesystem } from '@capacitor/filesystem';
-import { LocalNotifications } from '@capacitor/local-notifications';
 import { ConfigScreen } from './components/ConfigScreen';
 import { HomeScreen, type CardId } from './components/HomeScreen';
 import { MiniVoiceBar } from './components/MiniVoiceBar';
@@ -93,7 +92,6 @@ export default function App() {
     window.localStorage.setItem(key, '1');
 
     void (async () => {
-      await LocalNotifications.requestPermissions().catch(() => {});
       await Filesystem.requestPermissions().catch(() => {});
       try {
         const stream = await navigator.mediaDevices?.getUserMedia({ audio: true });
