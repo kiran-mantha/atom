@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
+import { Capacitor } from '@capacitor/core';
 import type { AtomApp } from '../hooks/useAtomApp';
 import type { UpdaterController } from '../hooks/useUpdater';
 import {
@@ -9,6 +10,11 @@ import {
   DEFAULT_VOICE,
   REMINDER_MINUTE_OPTIONS
 } from '../lib/data';
+import {
+  isExactAlarmGranted,
+  openExactAlarmSettings,
+  syncAgendaReminders
+} from '../lib/notifications';
 import type { AssistantLanguage } from '../lib/types';
 import { getTheme } from '../lib/themes';
 import { formatReleaseDate } from '../lib/updater';
@@ -365,6 +371,26 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
   const [honorific, setHonorific] = useState(settings.honorific);
   const [language, setLanguage] = useState<AssistantLanguage>(settings.language);
   const [reminderMinutes, setReminderMinutes] = useState<number>(settings.reminderMinutes);
+  const [exactAlarm, setExactAlarm] = useState<boolean>(true);
+  const isNative = Capacitor.isNativePlatform();
+
+  useEffect(() => {
+    if (!isNative) return;
+    const refresh = () => {
+      void isExactAlarmGranted().then((granted) => {
+        setExactAlarm(granted);
+        if (granted) {
+          void syncAgendaReminders(app.store.data.agenda, settings.reminderMinutes);
+        }
+      });
+    };
+    refresh();
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, [isNative, app.store.data.agenda, settings.reminderMinutes]);
   const [showKey, setShowKey] = useState(false);
   const [saved, setSaved] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -1236,6 +1262,37 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
               </span>
             </div>
           </label>
+
+          {isNative && (
+            <div className={isKyoto || isBotanical || isSynth || isCyberpunk || isSwiss ? labelClassSynth : labelClass}>
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <span className={labelTextClass}>Exact reminders</span>
+                  <p className="mt-0.5 font-body text-[11px] leading-snug text-dark-on-surface-variant">
+                    {exactAlarm
+                      ? 'On-time alerts enabled. On HyperOS/Xiaomi, set Battery saver to No restrictions.'
+                      : 'Off — reminders may be delayed a few minutes by Android.'}
+                  </p>
+                </div>
+                {!exactAlarm && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void openExactAlarmSettings().then((granted) => {
+                        setExactAlarm(granted);
+                        if (granted) {
+                          void syncAgendaReminders(app.store.data.agenda, reminderMinutes);
+                        }
+                      });
+                    }}
+                    className="shrink-0 rounded-full border border-dark-primary/50 bg-dark-primary-container/20 px-3 py-1 font-label text-[11px] font-semibold text-dark-primary transition-colors hover:bg-dark-primary-container/35"
+                  >
+                    Enable
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
         </Section>
 
         <Section
