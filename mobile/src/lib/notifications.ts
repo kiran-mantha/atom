@@ -2,9 +2,8 @@ import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import type { AgendaEvent } from './types';
 
-/** How long before an event starts the reminder fires. */
+/** Default minutes before an event starts to fire the reminder. */
 export const REMINDER_LEAD_MINUTES = 5;
-const LEAD_MS = REMINDER_LEAD_MINUTES * 60 * 1000;
 /** Ignore events further out than this (keeps the alarm queue small). */
 const LOOKAHEAD_MS = 30 * 24 * 60 * 60 * 1000;
 const CHANNEL_ID = 'agenda';
@@ -14,24 +13,29 @@ function reminderTime(startsAt: number): string {
 }
 
 /**
- * Mirrors the agenda into Android local notifications: one "starts in 5 minutes"
- * reminder per upcoming event. Safe to call after any agenda change - it cancels
- * every pending reminder and re-schedules from scratch, so deleted, moved, or
- * imported events can never leave a stale alarm behind.
+ * Mirrors the agenda into Android local notifications: one reminder per
+ * upcoming event `leadMinutes` before it starts. Safe to call after any agenda
+ * or settings change - it cancels every pending reminder and re-schedules from
+ * scratch, so deleted, moved, or imported events can never leave a stale alarm.
  *
  * No-op on the web build.
  */
-export async function syncAgendaReminders(events: AgendaEvent[]): Promise<void> {
+export async function syncAgendaReminders(
+  events: AgendaEvent[],
+  leadMinutes = REMINDER_LEAD_MINUTES
+): Promise<void> {
   if (!Capacitor.isNativePlatform()) return;
 
   await LocalNotifications.cancelAll().catch(() => {});
 
+  const safeMinutes = Math.max(1, Math.round(leadMinutes));
+  const leadMs = safeMinutes * 60 * 1000;
   const now = Date.now();
   const upcoming = events
     .map((event) => ({ event, startsAt: new Date(event.startIso).getTime() }))
     .filter(({ startsAt }) => {
       const delta = startsAt - now;
-      return Number.isFinite(startsAt) && delta > LEAD_MS && delta < LOOKAHEAD_MS;
+      return Number.isFinite(startsAt) && delta > leadMs && delta < LOOKAHEAD_MS;
     })
     .sort((a, b) => a.startsAt - b.startsAt)
     .slice(0, 40);
@@ -48,7 +52,7 @@ export async function syncAgendaReminders(events: AgendaEvent[]): Promise<void> 
   await LocalNotifications.createChannel({
     id: CHANNEL_ID,
     name: 'Agenda reminders',
-    description: `Reminder ${REMINDER_LEAD_MINUTES} minutes before an event starts`,
+    description: `Reminder ${safeMinutes} minutes before an event starts`,
     importance: 3,
     visibility: 1,
     vibration: true
@@ -64,11 +68,11 @@ export async function syncAgendaReminders(events: AgendaEvent[]): Promise<void> 
     notifications: upcoming.map(({ event, startsAt }) => ({
       id: reminderId(event.id),
       title: event.title,
-      body: `Starts in ${REMINDER_LEAD_MINUTES} minutes · ${reminderTime(startsAt)}`,
+      body: `Starts in ${safeMinutes} minute${safeMinutes === 1 ? '' : 's'} · ${reminderTime(startsAt)}`,
       channelId: CHANNEL_ID,
       smallIcon: 'ic_stat_atom',
       schedule: {
-        at: new Date(startsAt - LEAD_MS),
+        at: new Date(startsAt - leadMs),
         allowWhileIdle: true,
         ...(exact ? {} : { isExactNotification: false })
       },
@@ -76,6 +80,22 @@ export async function syncAgendaReminders(events: AgendaEvent[]): Promise<void> 
       autoCancel: true
     }))
   });
+}
+
+/** Returns true when Android's exact-alarm ("Alarms & reminders") permission is granted. */
+export async function isExactAlarmGranted(): Promise<boolean> {
+  if (!Capacitor.isNativePlatform()) return true;
+  return LocalNotifications.checkExactNotificationSetting()
+    .then((status) => status.exact_alarm === 'granted')
+    .catch(() => false);
+}
+
+/** Opens Android's "Alarms & reminders" setting screen and returns the updated grant state. */
+export async function openExactAlarmSettings(): Promise<boolean> {
+  if (!Capacitor.isNativePlatform()) return true;
+  return LocalNotifications.changeExactNotificationSetting()
+    .then((status) => status.exact_alarm === 'granted')
+    .catch(() => false);
 }
 
 /** Stable 31-bit id per event, so re-scheduling replaces instead of stacking. */

@@ -61,6 +61,8 @@ export interface Settings {
   themeId: ThemeId;
   /** Preferred language for communicating with the assistant (records stay in English). */
   language: AssistantLanguage;
+  /** Minutes before an agenda event start to fire the local reminder notification. */
+  reminderMinutes: number;
 }
 
 export interface DocNote {

@@ -1,13 +1,20 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
+import { Capacitor } from '@capacitor/core';
 import type { AtomApp } from '../hooks/useAtomApp';
 import type { UpdaterController } from '../hooks/useUpdater';
 import {
   ASSISTANT_LANGUAGES,
   DEFAULT_LIVE_MODEL,
   DEFAULT_TEXT_MODEL,
-  DEFAULT_VOICE
+  DEFAULT_VOICE,
+  REMINDER_MINUTE_OPTIONS
 } from '../lib/data';
+import {
+  isExactAlarmGranted,
+  openExactAlarmSettings,
+  syncAgendaReminders
+} from '../lib/notifications';
 import type { AssistantLanguage } from '../lib/types';
 import { getTheme } from '../lib/themes';
 import { formatReleaseDate } from '../lib/updater';
@@ -363,6 +370,27 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
   const [voiceName, setVoiceName] = useState(settings.voiceName);
   const [honorific, setHonorific] = useState(settings.honorific);
   const [language, setLanguage] = useState<AssistantLanguage>(settings.language);
+  const [reminderMinutes, setReminderMinutes] = useState<number>(settings.reminderMinutes);
+  const [exactAlarm, setExactAlarm] = useState<boolean>(true);
+  const isNative = Capacitor.isNativePlatform();
+
+  useEffect(() => {
+    if (!isNative) return;
+    const refresh = () => {
+      void isExactAlarmGranted().then((granted) => {
+        setExactAlarm(granted);
+        if (granted) {
+          void syncAgendaReminders(app.store.data.agenda, settings.reminderMinutes);
+        }
+      });
+    };
+    refresh();
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, [isNative, app.store.data.agenda, settings.reminderMinutes]);
   const [showKey, setShowKey] = useState(false);
   const [saved, setSaved] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -388,12 +416,21 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
       liveModel !== settings.liveModel ||
       voiceName !== settings.voiceName ||
       honorific !== settings.honorific ||
-      language !== settings.language,
-    [apiKey, honorific, language, liveModel, settings, textModel, voiceName]
+      language !== settings.language ||
+      reminderMinutes !== settings.reminderMinutes,
+    [apiKey, honorific, language, liveModel, reminderMinutes, settings, textModel, voiceName]
   );
 
   const commit = () => {
-    app.saveSettings({ apiKey, textModel, liveModel, voiceName, honorific, language });
+    app.saveSettings({
+      apiKey,
+      textModel,
+      liveModel,
+      voiceName,
+      honorific,
+      language,
+      reminderMinutes
+    });
     setSaved(true);
     window.setTimeout(() => setSaved(false), 1600);
   };
@@ -1170,6 +1207,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
               </span>
             </div>
           </label>
+
         </Section>
 
         <Section
@@ -1182,10 +1220,147 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           swiss={isSwiss}
           kyoto={isKyoto}
           botanicalAlt
+          icon="notifications_active"
+          tone={sectionTone('border-dark-tertiary/40 bg-dark-tertiary/20 text-dark-tertiary', true)}
+          title="Agenda & Reminders"
+          subtitle="Notification lead time and precision"
+        >
+          <label className={isKyoto || isBotanical || isSynth || isCyberpunk || isSwiss ? labelClassSynth : labelClass}>
+            <span className={labelTextClass}>Agenda reminder</span>
+            <div className="relative">
+              <select
+                value={reminderMinutes}
+                onChange={(event) => setReminderMinutes(Number(event.target.value))}
+                className={selectClass}
+              >
+                {REMINDER_MINUTE_OPTIONS.map((mins) => (
+                  <option
+                    key={mins}
+                    value={mins}
+                    className={
+                      isKyoto
+                        ? 'bg-[#161915] text-[#ECEBE4]'
+                        : isBotanical
+                        ? 'bg-[#E8ECE1] text-[#1F2A22]'
+                        : isSynth
+                        ? 'bg-[#DFDDD6] text-[#18181B]'
+                        : isCyberpunk
+                          ? 'bg-[#09060A] text-white'
+                        : isCockpit
+                          ? 'bg-[#0D1210]'
+                          : isSwiss
+                            ? 'bg-white text-[#111111]'
+                          : 'bg-dark-surface-container'
+                    }
+                  >
+                    {mins} min before
+                  </option>
+                ))}
+              </select>
+              <span
+                className={`material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[18px] ${
+                  isBotanical || isSwiss
+                    ? 'hidden'
+                    : isCyberpunk
+                    ? 'text-[#9D6B82]'
+                    : isSynth
+                    ? 'text-[#52525B]'
+                    : isCockpit
+                    ? 'text-[#86EFAC]'
+                    : isNothing
+                      ? 'text-[#71717A]'
+                      : isKyoto
+                      ? 'text-[#A3A89B]'
+                      : 'text-dark-on-surface-variant'
+                }`}
+                aria-hidden="true"
+              >
+                expand_more
+              </span>
+            </div>
+          </label>
+
+          {isNative && (
+            <div className={isKyoto || isBotanical || isSynth || isCyberpunk || isSwiss ? labelClassSynth : labelClass}>
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <span className={labelTextClass}>Exact reminders</span>
+                  <p
+                    className={`mt-0.5 font-body text-[11px] leading-snug ${
+                      isKyoto
+                        ? 'text-[#A3A89B]'
+                        : isBotanical
+                        ? 'text-[#526356]'
+                        : isSynth
+                        ? 'text-[#52525B]'
+                        : isCyberpunk
+                        ? 'text-[#9D6B82]'
+                        : isCockpit
+                        ? 'text-[#9CA3AF]'
+                        : isSwiss
+                        ? 'text-[#52525B]'
+                        : isNothing
+                        ? 'text-[#71717A]'
+                        : 'text-dark-on-surface-variant'
+                    }`}
+                  >
+                    {exactAlarm
+                      ? 'On-time alerts enabled. On HyperOS/Xiaomi, set Battery saver to No restrictions.'
+                      : 'Off — reminders may be delayed a few minutes by Android.'}
+                  </p>
+                </div>
+                {!exactAlarm && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void openExactAlarmSettings().then((granted) => {
+                        setExactAlarm(granted);
+                        if (granted) {
+                          void syncAgendaReminders(app.store.data.agenda, reminderMinutes);
+                        }
+                      });
+                    }}
+                    className={
+                      isKyoto
+                        ? 'shrink-0 rounded-[6px] border border-[#2F352C] bg-[#141613] px-3 py-1 font-label text-[11px] font-medium text-[#84A96C] transition-colors hover:border-[#84A96C]'
+                        : isBotanical
+                        ? 'shrink-0 rounded-full border border-[#DCE2D6] bg-[#F3F4EE] px-3 py-1 font-label text-[11px] font-medium text-[#2F4F3E]'
+                        : isSynth
+                        ? 'shrink-0 rounded-sm border border-[#18181B] bg-[#FF5500] px-3 py-1 font-mono text-[10px] font-bold uppercase text-white'
+                        : isCyberpunk
+                        ? 'shrink-0 rounded-none border border-[#FFAC41]/60 bg-[#FFAC41]/10 px-3 py-1 font-mono text-[10px] font-bold uppercase text-[#FFAC41]'
+                        : isCockpit
+                        ? 'shrink-0 rounded-none border border-[#F59E0B]/50 bg-[#F59E0B]/10 px-3 py-1 font-mono text-[10px] font-bold uppercase text-[#F59E0B]'
+                        : isSwiss
+                        ? 'shrink-0 rounded-none border border-[#0A0A0A] bg-[#0A0A0A] px-3 py-1 font-mono text-[10px] font-medium uppercase text-white'
+                        : isNothing
+                        ? 'shrink-0 rounded-full border border-white/20 bg-[#18181B] px-3 py-1 font-mono text-[10px] uppercase text-[#F4F4F0]'
+                        : isUtility
+                        ? 'shrink-0 rounded-none border border-[#84CC16] bg-[#252D20] px-3 py-1 font-mono text-[10px] font-bold uppercase text-[#84CC16]'
+                        : 'shrink-0 rounded-full border border-dark-primary/50 bg-dark-primary-container/20 px-3 py-1 font-label text-[11px] font-semibold text-dark-primary transition-colors hover:bg-dark-primary-container/35'
+                    }
+                  >
+                    Enable
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+        </Section>
+
+        <Section
+          squareBadge={isUtility}
+          nothing={isNothing}
+          cockpit={isCockpit}
+          synth={isSynth}
+          botanical={isBotanical}
+          cyberpunk={isCyberpunk}
+          swiss={isSwiss}
+          kyoto={isKyoto}
           icon="eco"
           tone={sectionTone(
             'border-dark-primary/40 bg-dark-primary-container/20 text-dark-primary',
-            isCockpit || isEink || isCyberpunk || isSwiss
+            false
           )}
           title="Appearance & Battery"
           subtitle="Ambient effects & theme"
@@ -1484,8 +1659,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           cyberpunk={isCyberpunk}
           swiss={isSwiss}
           kyoto={isKyoto}
+          botanicalAlt
           icon="system_update"
-          tone={sectionTone('border-dark-secondary/40 bg-dark-secondary/20 text-dark-secondary')}
+          tone={sectionTone('border-dark-tertiary/40 bg-dark-tertiary/20 text-dark-tertiary', true)}
           title="App & Updates"
           subtitle="Version and release channel"
         >
@@ -1796,11 +1972,10 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           cyberpunk={isCyberpunk}
           swiss={isSwiss}
           kyoto={isKyoto}
-          botanicalAlt
           icon="cloud_upload"
           title="Data & Backup"
           subtitle="Export or restore on-device data"
-          tone={sectionTone('border-dark-primary/40 bg-dark-primary-container/20 text-dark-primary', true)}
+          tone={sectionTone('border-dark-primary/40 bg-dark-primary-container/20 text-dark-primary')}
         >
           <div
             className={
