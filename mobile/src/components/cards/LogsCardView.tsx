@@ -734,28 +734,30 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                     : formatStamp(entry.createdAt)}
               </span>
             </div>
-            {!isCockpit && !isKyoto && (
-              <button
-                type="button"
-                onClick={() => onDelete(entry.id)}
-                aria-label={`Delete ${entry.text}`}
-                className={
-                  isSwiss
-                    ? 'flex h-7 w-7 items-center justify-center text-[#525252] transition-colors hover:text-[#DC2626]'
-                    : isBotanical
-                    ? 'mt-0.5 text-[#7D9183] hover:text-[#B91C1C]'
-                    : isSynth
-                    ? 'mt-0.5 text-[#8C8980] hover:text-[#DC2626]'
-                    : isCyberpunk
-                    ? 'mt-0.5 text-[#9D6B82] hover:text-[#FF1E56]'
-                    : 'mt-0.5 text-dark-on-surface-variant hover:text-dark-error'
-                }
-              >
-                <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
-                  delete
-                </span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => onDelete(entry.id)}
+              aria-label={`Delete ${entry.text}`}
+              className={
+                isSwiss
+                  ? 'flex h-7 w-7 items-center justify-center text-[#525252] transition-colors hover:text-[#DC2626]'
+                  : isKyoto
+                  ? 'mt-0.5 text-[#6E736B] transition-colors hover:text-[#D96B43]'
+                  : isBotanical
+                  ? 'mt-0.5 text-[#7D9183] hover:text-[#B91C1C]'
+                  : isSynth
+                  ? 'mt-0.5 text-[#8C8980] hover:text-[#DC2626]'
+                  : isCyberpunk
+                  ? 'mt-0.5 text-[#9D6B82] hover:text-[#FF1E56]'
+                  : isCockpit
+                  ? 'mt-0.5 text-[#6B7280] transition-colors hover:text-[#EF4444]'
+                  : 'mt-0.5 text-dark-on-surface-variant hover:text-dark-error'
+              }
+            >
+              <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                delete
+              </span>
+            </button>
           </div>
         ))}
       </div>

@@ -452,12 +452,26 @@ export function normalizeAppData(raw: unknown): AppData {
         .slice(-MAX_NOTES)
     : [];
 
+  const docNotes: DocNote[] = Array.isArray(source.docNotes)
+    ? source.docNotes
+        .filter((n): n is Record<string, unknown> => Boolean(n) && typeof n === 'object')
+        .map((n) => ({
+          id: str(n.id) || makeId('doc'),
+          title: str(n.title).trim(),
+          content: str(n.content),
+          createdAt: isoOrNow(n.createdAt),
+          updatedAt: isoOrNow(n.updatedAt)
+        }))
+        .filter((n) => n.title.length > 0 || n.content.trim().length > 0)
+    : [];
+
   return {
     version: 1,
     checklist,
     agenda,
     sessions,
     notes,
+    docNotes,
     settings: {
       apiKey: str(settingsSource.apiKey).trim(),
       textModel: textModel || DEFAULT_TEXT_MODEL,
