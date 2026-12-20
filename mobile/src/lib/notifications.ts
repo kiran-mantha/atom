@@ -82,6 +82,22 @@ export async function syncAgendaReminders(
   });
 }
 
+/** Returns true when Android's exact-alarm ("Alarms & reminders") permission is granted. */
+export async function isExactAlarmGranted(): Promise<boolean> {
+  if (!Capacitor.isNativePlatform()) return true;
+  return LocalNotifications.checkExactNotificationSetting()
+    .then((status) => status.exact_alarm === 'granted')
+    .catch(() => false);
+}
+
+/** Opens Android's "Alarms & reminders" setting screen and returns the updated grant state. */
+export async function openExactAlarmSettings(): Promise<boolean> {
+  if (!Capacitor.isNativePlatform()) return true;
+  return LocalNotifications.changeExactNotificationSetting()
+    .then((status) => status.exact_alarm === 'granted')
+    .catch(() => false);
+}
+
 /** Stable 31-bit id per event, so re-scheduling replaces instead of stacking. */
 function reminderId(eventId: string): number {
   let hash = 0;
