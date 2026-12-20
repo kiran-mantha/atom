@@ -22,15 +22,17 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
   },
   {
     name: 'add_checklist_item',
-    description: 'Add a task to the local daily checklist.',
+    description:
+      'Add a task to the local daily checklist. Always set tag accurately based on what the user says: "work" for work/office/project items, "errands" for shopping/chores/outside errands, or "today" for today/general/unspecified items.',
     parameters: {
       type: Type.OBJECT,
       properties: {
-        title: { type: Type.STRING, description: 'Short task title.' },
+        title: { type: Type.STRING, description: 'Short task title in English.' },
         tag: {
           type: Type.STRING,
           enum: ['today', 'work', 'errands'],
-          description: 'Optional category. Defaults to today.'
+          description:
+            'Category tag: pass "work" for work items, "errands" for errand items, or "today" for today items. Defaults to "today" only if the user did not specify a category.'
         }
       },
       required: ['title']
