@@ -4,7 +4,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 // ATOM server to talk to, and there is no `server.url`. Gemini is called
 // directly from the WebView with the key the user enters on the device.
 const config: CapacitorConfig = {
-  appId: 'ai.atom.mobile',
+  appId: 'io.github.kiranmantha.atom',
   appName: 'ATOM',
   webDir: 'dist',
   backgroundColor: '#090D16',

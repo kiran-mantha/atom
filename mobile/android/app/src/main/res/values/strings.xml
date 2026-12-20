@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">ATOM</string>
     <string name="title_activity_main">ATOM</string>
-    <string name="package_name">ai.atom.mobile</string>
-    <string name="custom_url_scheme">ai.atom.mobile</string>
+    <string name="package_name">io.github.kiranmantha.atom</string>
+    <string name="custom_url_scheme">io.github.kiranmantha.atom</string>
 </resources>

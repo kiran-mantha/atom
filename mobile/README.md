@@ -155,7 +155,7 @@ Install it on a connected device/emulator:
 
 ```bash
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
-adb shell am start -n ai.atom.mobile/.MainActivity
+adb shell am start -n io.github.kiranmantha.atom/ai.atom.mobile.MainActivity
 ```
 
 `npm run cap:sync` runs `build` + `cap sync android` in one step; `npm run cap:open` opens the
