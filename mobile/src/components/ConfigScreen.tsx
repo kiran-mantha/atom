@@ -6,7 +6,8 @@ import {
   ASSISTANT_LANGUAGES,
   DEFAULT_LIVE_MODEL,
   DEFAULT_TEXT_MODEL,
-  DEFAULT_VOICE
+  DEFAULT_VOICE,
+  REMINDER_MINUTE_OPTIONS
 } from '../lib/data';
 import type { AssistantLanguage } from '../lib/types';
 import { getTheme } from '../lib/themes';
@@ -363,6 +364,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
   const [voiceName, setVoiceName] = useState(settings.voiceName);
   const [honorific, setHonorific] = useState(settings.honorific);
   const [language, setLanguage] = useState<AssistantLanguage>(settings.language);
+  const [reminderMinutes, setReminderMinutes] = useState<number>(settings.reminderMinutes);
   const [showKey, setShowKey] = useState(false);
   const [saved, setSaved] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -388,12 +390,21 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
       liveModel !== settings.liveModel ||
       voiceName !== settings.voiceName ||
       honorific !== settings.honorific ||
-      language !== settings.language,
-    [apiKey, honorific, language, liveModel, settings, textModel, voiceName]
+      language !== settings.language ||
+      reminderMinutes !== settings.reminderMinutes,
+    [apiKey, honorific, language, liveModel, reminderMinutes, settings, textModel, voiceName]
   );
 
   const commit = () => {
-    app.saveSettings({ apiKey, textModel, liveModel, voiceName, honorific, language });
+    app.saveSettings({
+      apiKey,
+      textModel,
+      liveModel,
+      voiceName,
+      honorific,
+      language,
+      reminderMinutes
+    });
     setSaved(true);
     window.setTimeout(() => setSaved(false), 1600);
   };
@@ -1145,6 +1156,61 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                     }
                   >
                     {LANGUAGE_LABELS[lang]}
+                  </option>
+                ))}
+              </select>
+              <span
+                className={`material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[18px] ${
+                  isBotanical || isSwiss
+                    ? 'hidden'
+                    : isCyberpunk
+                    ? 'text-[#9D6B82]'
+                    : isSynth
+                    ? 'text-[#52525B]'
+                    : isCockpit
+                    ? 'text-[#86EFAC]'
+                    : isNothing
+                      ? 'text-[#71717A]'
+                      : isKyoto
+                      ? 'text-[#A3A89B]'
+                      : 'text-dark-on-surface-variant'
+                }`}
+                aria-hidden="true"
+              >
+                expand_more
+              </span>
+            </div>
+          </label>
+
+          <label className={isKyoto || isBotanical || isSynth || isCyberpunk || isSwiss ? labelClassSynth : labelClass}>
+            <span className={labelTextClass}>Agenda reminder</span>
+            <div className="relative">
+              <select
+                value={reminderMinutes}
+                onChange={(event) => setReminderMinutes(Number(event.target.value))}
+                className={selectClass}
+              >
+                {REMINDER_MINUTE_OPTIONS.map((mins) => (
+                  <option
+                    key={mins}
+                    value={mins}
+                    className={
+                      isKyoto
+                        ? 'bg-[#161915] text-[#ECEBE4]'
+                        : isBotanical
+                        ? 'bg-[#E8ECE1] text-[#1F2A22]'
+                        : isSynth
+                        ? 'bg-[#DFDDD6] text-[#18181B]'
+                        : isCyberpunk
+                          ? 'bg-[#09060A] text-white'
+                        : isCockpit
+                          ? 'bg-[#0D1210]'
+                          : isSwiss
+                            ? 'bg-white text-[#111111]'
+                          : 'bg-dark-surface-container'
+                    }
+                  >
+                    {mins} min before
                   </option>
                 ))}
               </select>
