@@ -42,8 +42,12 @@ function stamp(): string {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
 }
 
-/** Writes a backup JSON file to `Documents/Atom/backup/atom-backup.json` in internal storage. */
-export async function exportBackupFile(data: AppData): Promise<'saved' | 'downloaded'> {
+/**
+ * Writes a timestamped backup JSON file to `Directory.Cache` and opens the
+ * native Android Share sheet so the user can save/share it without Scoped
+ * Storage permission issues. Falls back to browser download on web.
+ */
+export async function exportBackupFile(data: AppData): Promise<'shared' | 'downloaded'> {
   const json = serializeBackup(data);
   const fileName = `atom-backup-${stamp()}.json`;
 
@@ -58,19 +62,22 @@ export async function exportBackupFile(data: AppData): Promise<'saved' | 'downlo
     return 'downloaded';
   }
 
-  await Filesystem.deleteFile({
-    path: DAILY_BACKUP_PATH,
-    directory: Directory.Documents
-  }).catch(() => {});
-
-  await Filesystem.writeFile({
-    path: DAILY_BACKUP_PATH,
+  const saved = await Filesystem.writeFile({
+    path: fileName,
     data: json,
-    directory: Directory.Documents,
+    directory: Directory.Cache,
     encoding: Encoding.UTF8,
     recursive: true
   });
-  return 'saved';
+
+  await Share.share({
+    title: 'ATOM Backup',
+    text: `ATOM backup (${fileName})`,
+    files: [saved.uri],
+    dialogTitle: 'Share or save ATOM backup'
+  });
+
+  return 'shared';
 }
 
 const DAILY_BACKUP_KEY = 'atom:lastDailyBackupDate';
