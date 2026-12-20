@@ -15,6 +15,13 @@ import { ReleaseNotes } from './ReleaseNotes';
 
 const VOICES = ['Puck', 'Charon', 'Kore', 'Fenrir', 'Aoede', 'Leda', 'Orus', 'Zephyr'];
 
+const LANGUAGE_LABELS: Record<AssistantLanguage, string> = {
+  English: 'English',
+  Hindi: 'हिन्दी',
+  Telugu: 'తెలుగు',
+  Kannada: 'ಕನ್ನಡ'
+};
+
 const MODEL_PRESETS = [
   { value: DEFAULT_TEXT_MODEL, label: 'Fast · 3.5 Flash Lite' },
   { value: 'gemini-3.5-flash', label: 'Balanced · 3.5 Flash' },
@@ -1137,7 +1144,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                           : 'bg-dark-surface-container'
                     }
                   >
-                    {lang}
+                    {LANGUAGE_LABELS[lang]}
                   </option>
                 ))}
               </select>
