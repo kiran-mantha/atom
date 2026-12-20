@@ -7,7 +7,7 @@ call made directly from the device with the API key you enter yourself, plus an 
 HTTPS check against GitHub for app updates.
 
 ```
-Android APK (ai.atom.mobile)
+Android APK (io.github.kiranmantha.atom)
 └─ Capacitor WebView → bundled dist/ assets (mobile/src)
    ├─ local store  → Capacitor Preferences (SharedPreferences, atom.data.v1)
    ├─ Gemini API   → https://generativelanguage.googleapis.com (your key)
@@ -67,7 +67,7 @@ npm run android:apk        # gradlew.bat assembleDebug
 # -> mobile/android/app/build/outputs/apk/debug/app-debug.apk
 
 adb install -r mobile/android/app/build/outputs/apk/debug/app-debug.apk
-adb shell am start -n ai.atom.mobile/.MainActivity
+adb shell am start -n io.github.kiranmantha.atom/ai.atom.mobile.MainActivity
 ```
 
 There are no npm workspaces: there is no `package.json` at the repo root, so every command runs
