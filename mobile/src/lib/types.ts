@@ -2,6 +2,8 @@ import type { ThemeId } from './themes';
 
 export type ChecklistTag = 'today' | 'work' | 'errands';
 
+export type AssistantLanguage = 'English' | 'Hindi' | 'Telugu' | 'Kannada';
+
 export interface ChecklistItem {
   id: string;
   title: string;
@@ -57,6 +59,8 @@ export interface Settings {
   fireflies: boolean;
   /** Active visual theme (Orbital default or Stitch Themes 01-15). */
   themeId: ThemeId;
+  /** Preferred language for communicating with the assistant (records stay in English). */
+  language: AssistantLanguage;
 }
 
 export interface DocNote {

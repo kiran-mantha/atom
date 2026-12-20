@@ -2,6 +2,7 @@ import { DEFAULT_THEME_ID, normalizeThemeId } from './themes';
 import type {
   AgendaEvent,
   AppData,
+  AssistantLanguage,
   ChatMessage,
   ChatSession,
   ChecklistItem,
@@ -15,10 +16,18 @@ export const DEFAULT_TEXT_MODEL = 'gemini-3.5-flash-lite';
 export const DEFAULT_LIVE_MODEL = 'gemini-3.8-live';
 export const DEFAULT_VOICE = 'Puck';
 export const DEFAULT_HONORIFIC = 'Sir';
+export const DEFAULT_LANGUAGE: AssistantLanguage = 'English';
+export const ASSISTANT_LANGUAGES: AssistantLanguage[] = ['English', 'Hindi', 'Telugu', 'Kannada'];
 export const MAX_CHAT_MESSAGES = 200;
 export const MAX_NOTES = 100;
 
 const TAGS: ChecklistTag[] = ['today', 'work', 'errands'];
+
+export function normalizeLanguage(value: unknown): AssistantLanguage {
+  return typeof value === 'string' && ASSISTANT_LANGUAGES.includes(value as AssistantLanguage)
+    ? (value as AssistantLanguage)
+    : DEFAULT_LANGUAGE;
+}
 
 /** Key baked in at build time (`VITE_GEMINI_API_KEY`) for preconfigured builds. */
 export function bakedApiKey(): string {
@@ -34,6 +43,7 @@ export function defaultSettings(apiKey: string): Settings {
     honorific: DEFAULT_HONORIFIC,
     fireflies: true,
     themeId: DEFAULT_THEME_ID,
+    language: DEFAULT_LANGUAGE,
     activeSessionId: null
   };
 }
@@ -481,6 +491,7 @@ export function normalizeAppData(raw: unknown): AppData {
       // Older backups have no flag: keep the effect on to match the original look.
       fireflies: settingsSource.fireflies === undefined ? true : Boolean(settingsSource.fireflies),
       themeId: normalizeThemeId(settingsSource.themeId),
+      language: normalizeLanguage(settingsSource.language),
       lastBackupAt: str(settingsSource.lastBackupAt).trim() || undefined,
       activeSessionId: sessions.length > 0 ? sessions[0].id : null
     }

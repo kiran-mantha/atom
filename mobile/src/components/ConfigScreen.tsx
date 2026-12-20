@@ -2,12 +2,25 @@ import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { AtomApp } from '../hooks/useAtomApp';
 import type { UpdaterController } from '../hooks/useUpdater';
-import { DEFAULT_LIVE_MODEL, DEFAULT_TEXT_MODEL, DEFAULT_VOICE } from '../lib/data';
+import {
+  ASSISTANT_LANGUAGES,
+  DEFAULT_LIVE_MODEL,
+  DEFAULT_TEXT_MODEL,
+  DEFAULT_VOICE
+} from '../lib/data';
+import type { AssistantLanguage } from '../lib/types';
 import { getTheme } from '../lib/themes';
 import { formatReleaseDate } from '../lib/updater';
 import { ReleaseNotes } from './ReleaseNotes';
 
 const VOICES = ['Puck', 'Charon', 'Kore', 'Fenrir', 'Aoede', 'Leda', 'Orus', 'Zephyr'];
+
+const LANGUAGE_LABELS: Record<AssistantLanguage, string> = {
+  English: 'English',
+  Hindi: 'हिन्दी',
+  Telugu: 'తెలుగు',
+  Kannada: 'ಕನ್ನಡ'
+};
 
 const MODEL_PRESETS = [
   { value: DEFAULT_TEXT_MODEL, label: 'Fast · 3.5 Flash Lite' },
@@ -349,6 +362,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
   const [liveModel, setLiveModel] = useState(settings.liveModel);
   const [voiceName, setVoiceName] = useState(settings.voiceName);
   const [honorific, setHonorific] = useState(settings.honorific);
+  const [language, setLanguage] = useState<AssistantLanguage>(settings.language);
   const [showKey, setShowKey] = useState(false);
   const [saved, setSaved] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -373,12 +387,13 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
       textModel !== settings.textModel ||
       liveModel !== settings.liveModel ||
       voiceName !== settings.voiceName ||
-      honorific !== settings.honorific,
-    [apiKey, honorific, liveModel, settings, textModel, voiceName]
+      honorific !== settings.honorific ||
+      language !== settings.language,
+    [apiKey, honorific, language, liveModel, settings, textModel, voiceName]
   );
 
   const commit = () => {
-    app.saveSettings({ apiKey, textModel, liveModel, voiceName, honorific });
+    app.saveSettings({ apiKey, textModel, liveModel, voiceName, honorific, language });
     setSaved(true);
     window.setTimeout(() => setSaved(false), 1600);
   };
@@ -1099,6 +1114,61 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
               placeholder="Sir"
               className={fieldClass}
             />
+          </label>
+
+          <label className={isKyoto || isBotanical || isSynth || isCyberpunk || isSwiss ? labelClassSynth : labelClass}>
+            <span className={labelTextClass}>Language</span>
+            <div className="relative">
+              <select
+                value={language}
+                onChange={(event) => setLanguage(event.target.value as AssistantLanguage)}
+                className={selectClass}
+              >
+                {ASSISTANT_LANGUAGES.map((lang) => (
+                  <option
+                    key={lang}
+                    value={lang}
+                    className={
+                      isKyoto
+                        ? 'bg-[#161915] text-[#ECEBE4]'
+                        : isBotanical
+                        ? 'bg-[#E8ECE1] text-[#1F2A22]'
+                        : isSynth
+                        ? 'bg-[#DFDDD6] text-[#18181B]'
+                        : isCyberpunk
+                          ? 'bg-[#09060A] text-white'
+                        : isCockpit
+                          ? 'bg-[#0D1210]'
+                          : isSwiss
+                            ? 'bg-white text-[#111111]'
+                          : 'bg-dark-surface-container'
+                    }
+                  >
+                    {LANGUAGE_LABELS[lang]}
+                  </option>
+                ))}
+              </select>
+              <span
+                className={`material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[18px] ${
+                  isBotanical || isSwiss
+                    ? 'hidden'
+                    : isCyberpunk
+                    ? 'text-[#9D6B82]'
+                    : isSynth
+                    ? 'text-[#52525B]'
+                    : isCockpit
+                    ? 'text-[#86EFAC]'
+                    : isNothing
+                      ? 'text-[#71717A]'
+                      : isKyoto
+                      ? 'text-[#A3A89B]'
+                      : 'text-dark-on-surface-variant'
+                }`}
+                aria-hidden="true"
+              >
+                expand_more
+              </span>
+            </div>
           </label>
         </Section>
 

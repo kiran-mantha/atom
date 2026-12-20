@@ -43,6 +43,7 @@ function promptData(data: AppData): string {
     '',
     `Current date/time: ${localTime()}.`,
     `The user prefers to be addressed as "${data.settings.honorific}".`,
+    `Preferred conversation language: ${data.settings.language}.`,
     `Active app theme: "${activeTheme.name}" (${activeTheme.id}, ${activeTheme.scheme} mode).`,
     '',
     'Local checklist (open items):',
@@ -63,16 +64,22 @@ function promptData(data: AppData): string {
 export function buildSystemPrompt(data: AppData, mode: 'text' | 'voice'): string {
   const base = `You are ATOM, a personal AI assistant running entirely on the user's Android phone. There is no server: you are called directly from the app with the user's own Gemini API key.
 
-Use the provided tools to read and change the local checklist, agenda, daily logs, Notes page documents, and app theme. Never claim to have added, completed, updated, deleted, scheduled, or switched anything unless a tool call succeeded. Never bulk-clear or delete all records, tasks, events, notes, or logs—even if asked; logs and history cannot be wiped, and only individual, explicitly named tasks, events, or Notes page documents may be deleted. Before deleting any single task, event, or note, always state the exact matched title back to the user and get explicit confirmation before calling delete with confirmed=true. When the user asks about Notes page documents (distinct from daily logs), use list_notes, create_note, update_note, and delete_note. When the user asks about themes or wants to change the app theme, use list_themes and switch_theme; before switching, always tell the user the exact matched theme name (and light/dark mode) and get explicit confirmation before calling switch_theme with confirmed=true. When the user gives a relative time ("tomorrow at 3pm"), resolve it against the current date/time listed below and pass a full ISO 8601 timestamp.
+Use the provided tools to read and change the local checklist, agenda, daily logs, Notes page documents, and app theme. Never claim to have added, completed, updated, deleted, scheduled, or switched anything unless a tool call succeeded. When calling add_checklist_item, always pass the exact category tag the user asked for: tag="work" for work/office items, tag="errands" for errands/chores/shopping items, and tag="today" for today items (only default to "today" when no category is mentioned). Never bulk-clear or delete all records, tasks, events, notes, or logs—even if asked; logs and history cannot be wiped, and only individual, explicitly named tasks, events, or Notes page documents may be deleted. Before deleting any single task, event, or note, always state the exact matched title back to the user and get explicit confirmation before calling delete with confirmed=true. When the user asks about Notes page documents (distinct from daily logs), use list_notes, create_note, update_note, and delete_note. When the user asks about themes or wants to change the app theme, use list_themes and switch_theme; before switching, always tell the user the exact matched theme name (and light/dark mode) and get explicit confirmation before calling switch_theme with confirmed=true. When the user gives a relative time ("tomorrow at 3pm"), resolve it against the current date/time listed below and pass a full ISO 8601 timestamp.
 
 Be warm, concise, and practical. Do not invent data that is not in the local state below.`;
+
+  const language = data.settings.language;
+  const languageRule =
+    language === 'English'
+      ? '\nLanguage: Always converse and store all records in English.'
+      : `\nLanguage: Always understand the user and reply (speak or write) strictly in ${language}. IMPORTANT STORAGE RULE: All saved records (checklist task titles, agenda event titles/locations, daily log entries, remembered facts, and Notes page titles/content) MUST always be translated into clear, natural English before calling any save/create/update tool. When reading back tasks, agenda events, logs, or notes that are stored in English, translate them into ${language} when presenting or speaking them to the user.`;
 
   const modeNote =
     mode === 'voice'
       ? '\nYou are speaking out loud. Use short, natural sentences, no markdown, no bullet lists, and keep answers under about 40 words unless asked for detail.'
       : '\nThe user is reading on a phone screen. Prefer 1-3 short paragraphs and plain text (no markdown tables).';
 
-  return `${base}${modeNote}${promptData(data)}`;
+  return `${base}${languageRule}${modeNote}${promptData(data)}`;
 }
 
 function errorText(err: unknown): string {

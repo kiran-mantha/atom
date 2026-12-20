@@ -80,6 +80,9 @@ export function useAtomApp() {
         if (patch.themeId !== undefined) {
           normalized.themeId = patch.themeId;
         }
+        if (patch.language !== undefined) {
+          normalized.language = D.normalizeLanguage(patch.language);
+        }
         return D.updateSettings(data, normalized);
       });
     },
