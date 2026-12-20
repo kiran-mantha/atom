@@ -1219,8 +1219,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           cyberpunk={isCyberpunk}
           swiss={isSwiss}
           kyoto={isKyoto}
+          botanicalAlt
           icon="notifications_active"
-          tone={sectionTone('border-dark-primary/40 bg-dark-primary-container/20 text-dark-primary')}
+          tone={sectionTone('border-dark-tertiary/40 bg-dark-tertiary/20 text-dark-tertiary', true)}
           title="Agenda & Reminders"
           subtitle="Notification lead time and precision"
         >
@@ -1356,11 +1357,10 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           cyberpunk={isCyberpunk}
           swiss={isSwiss}
           kyoto={isKyoto}
-          botanicalAlt
           icon="eco"
           tone={sectionTone(
             'border-dark-primary/40 bg-dark-primary-container/20 text-dark-primary',
-            isCockpit || isEink || isCyberpunk || isSwiss
+            false
           )}
           title="Appearance & Battery"
           subtitle="Ambient effects & theme"
@@ -1659,8 +1659,9 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           cyberpunk={isCyberpunk}
           swiss={isSwiss}
           kyoto={isKyoto}
+          botanicalAlt
           icon="system_update"
-          tone={sectionTone('border-dark-secondary/40 bg-dark-secondary/20 text-dark-secondary')}
+          tone={sectionTone('border-dark-tertiary/40 bg-dark-tertiary/20 text-dark-tertiary', true)}
           title="App & Updates"
           subtitle="Version and release channel"
         >
@@ -1971,11 +1972,10 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
           cyberpunk={isCyberpunk}
           swiss={isSwiss}
           kyoto={isKyoto}
-          botanicalAlt
           icon="cloud_upload"
           title="Data & Backup"
           subtitle="Export or restore on-device data"
-          tone={sectionTone('border-dark-primary/40 bg-dark-primary-container/20 text-dark-primary', true)}
+          tone={sectionTone('border-dark-primary/40 bg-dark-primary-container/20 text-dark-primary')}
         >
           <div
             className={
