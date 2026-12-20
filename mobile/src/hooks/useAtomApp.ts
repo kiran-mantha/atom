@@ -46,7 +46,7 @@ export function useAtomApp() {
 
   useEffect(() => {
     if (!store.ready) return;
-    update((data) => D.clearOldCompletedChecklist(data));
+    update((data) => D.clearFinishedAgenda(D.clearOldCompletedChecklist(data)));
     void runDailyBackupIfDue(getData());
   }, [store.ready, getData, update]);
 
@@ -83,7 +83,14 @@ export function useAtomApp() {
         if (patch.language !== undefined) {
           normalized.language = D.normalizeLanguage(patch.language);
         }
-        return D.updateSettings(data, normalized);
+        if (patch.reminderMinutes !== undefined) {
+          normalized.reminderMinutes = D.normalizeReminderMinutes(patch.reminderMinutes);
+        }
+        const next = D.updateSettings(data, normalized);
+        if (patch.reminderMinutes !== undefined) {
+          void syncAgendaReminders(next.agenda, next.settings.reminderMinutes);
+        }
+        return next;
       });
     },
     [update]
@@ -118,7 +125,7 @@ export function useAtomApp() {
     (title: string, startIso: string, durationMinutes = 60) => {
       update((data) => {
         const next = D.addAgendaEvent(data, title, startIso, durationMinutes);
-        syncAgendaReminders(next.agenda);
+        void syncAgendaReminders(next.agenda, next.settings.reminderMinutes);
         return next;
       });
     },
@@ -129,7 +136,7 @@ export function useAtomApp() {
     (id: string) => {
       update((data) => {
         const next = D.deleteAgendaEvent(data, id);
-        syncAgendaReminders(next.agenda);
+        void syncAgendaReminders(next.agenda, next.settings.reminderMinutes);
         return next;
       });
     },
