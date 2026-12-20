@@ -1208,6 +1208,22 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
             </div>
           </label>
 
+        </Section>
+
+        <Section
+          squareBadge={isUtility}
+          nothing={isNothing}
+          cockpit={isCockpit}
+          synth={isSynth}
+          botanical={isBotanical}
+          cyberpunk={isCyberpunk}
+          swiss={isSwiss}
+          kyoto={isKyoto}
+          icon="notifications_active"
+          tone={sectionTone('border-dark-primary/40 bg-dark-primary-container/20 text-dark-primary')}
+          title="Agenda & Reminders"
+          subtitle="Notification lead time and precision"
+        >
           <label className={isKyoto || isBotanical || isSynth || isCyberpunk || isSwiss ? labelClassSynth : labelClass}>
             <span className={labelTextClass}>Agenda reminder</span>
             <div className="relative">
@@ -1268,7 +1284,25 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <span className={labelTextClass}>Exact reminders</span>
-                  <p className="mt-0.5 font-body text-[11px] leading-snug text-dark-on-surface-variant">
+                  <p
+                    className={`mt-0.5 font-body text-[11px] leading-snug ${
+                      isKyoto
+                        ? 'text-[#A3A89B]'
+                        : isBotanical
+                        ? 'text-[#526356]'
+                        : isSynth
+                        ? 'text-[#52525B]'
+                        : isCyberpunk
+                        ? 'text-[#9D6B82]'
+                        : isCockpit
+                        ? 'text-[#9CA3AF]'
+                        : isSwiss
+                        ? 'text-[#52525B]'
+                        : isNothing
+                        ? 'text-[#71717A]'
+                        : 'text-dark-on-surface-variant'
+                    }`}
+                  >
                     {exactAlarm
                       ? 'On-time alerts enabled. On HyperOS/Xiaomi, set Battery saver to No restrictions.'
                       : 'Off — reminders may be delayed a few minutes by Android.'}
@@ -1285,7 +1319,25 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                         }
                       });
                     }}
-                    className="shrink-0 rounded-full border border-dark-primary/50 bg-dark-primary-container/20 px-3 py-1 font-label text-[11px] font-semibold text-dark-primary transition-colors hover:bg-dark-primary-container/35"
+                    className={
+                      isKyoto
+                        ? 'shrink-0 rounded-[6px] border border-[#2F352C] bg-[#141613] px-3 py-1 font-label text-[11px] font-medium text-[#84A96C] transition-colors hover:border-[#84A96C]'
+                        : isBotanical
+                        ? 'shrink-0 rounded-full border border-[#DCE2D6] bg-[#F3F4EE] px-3 py-1 font-label text-[11px] font-medium text-[#2F4F3E]'
+                        : isSynth
+                        ? 'shrink-0 rounded-sm border border-[#18181B] bg-[#FF5500] px-3 py-1 font-mono text-[10px] font-bold uppercase text-white'
+                        : isCyberpunk
+                        ? 'shrink-0 rounded-none border border-[#FFAC41]/60 bg-[#FFAC41]/10 px-3 py-1 font-mono text-[10px] font-bold uppercase text-[#FFAC41]'
+                        : isCockpit
+                        ? 'shrink-0 rounded-none border border-[#F59E0B]/50 bg-[#F59E0B]/10 px-3 py-1 font-mono text-[10px] font-bold uppercase text-[#F59E0B]'
+                        : isSwiss
+                        ? 'shrink-0 rounded-none border border-[#0A0A0A] bg-[#0A0A0A] px-3 py-1 font-mono text-[10px] font-medium uppercase text-white'
+                        : isNothing
+                        ? 'shrink-0 rounded-full border border-white/20 bg-[#18181B] px-3 py-1 font-mono text-[10px] uppercase text-[#F4F4F0]'
+                        : isUtility
+                        ? 'shrink-0 rounded-none border border-[#84CC16] bg-[#252D20] px-3 py-1 font-mono text-[10px] font-bold uppercase text-[#84CC16]'
+                        : 'shrink-0 rounded-full border border-dark-primary/50 bg-dark-primary-container/20 px-3 py-1 font-label text-[11px] font-semibold text-dark-primary transition-colors hover:bg-dark-primary-container/35'
+                    }
                   >
                     Enable
                   </button>
