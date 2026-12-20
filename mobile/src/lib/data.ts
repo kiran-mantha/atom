@@ -18,10 +18,20 @@ export const DEFAULT_VOICE = 'Puck';
 export const DEFAULT_HONORIFIC = 'Sir';
 export const DEFAULT_LANGUAGE: AssistantLanguage = 'English';
 export const ASSISTANT_LANGUAGES: AssistantLanguage[] = ['English', 'Hindi', 'Telugu', 'Kannada'];
+export const DEFAULT_REMINDER_MINUTES = 5;
+export const REMINDER_MINUTE_OPTIONS = [5, 10, 15, 30, 60] as const;
 export const MAX_CHAT_MESSAGES = 200;
 export const MAX_NOTES = 100;
 
 const TAGS: ChecklistTag[] = ['today', 'work', 'errands'];
+
+export function normalizeReminderMinutes(value: unknown): number {
+  const num = Number(value);
+  if (Number.isFinite(num) && (REMINDER_MINUTE_OPTIONS as readonly number[]).includes(num)) {
+    return num;
+  }
+  return DEFAULT_REMINDER_MINUTES;
+}
 
 export function normalizeLanguage(value: unknown): AssistantLanguage {
   return typeof value === 'string' && ASSISTANT_LANGUAGES.includes(value as AssistantLanguage)
@@ -44,6 +54,7 @@ export function defaultSettings(apiKey: string): Settings {
     fireflies: true,
     themeId: DEFAULT_THEME_ID,
     language: DEFAULT_LANGUAGE,
+    reminderMinutes: DEFAULT_REMINDER_MINUTES,
     activeSessionId: null
   };
 }
@@ -250,6 +261,19 @@ export function addAgendaEvent(
 
 export function deleteAgendaEvent(data: AppData, id: string): AppData {
   return { ...data, agenda: data.agenda.filter((event) => event.id !== id) };
+}
+
+/** Removes agenda events whose end time (start + duration) has already passed. */
+export function clearFinishedAgenda(data: AppData): AppData {
+  const now = Date.now();
+  const filtered = data.agenda.filter((event) => {
+    const startMs = new Date(event.startIso).getTime();
+    if (!Number.isFinite(startMs)) return true;
+    const endMs = startMs + event.durationMinutes * 60 * 1000;
+    return endMs > now;
+  });
+  if (filtered.length === data.agenda.length) return data;
+  return { ...data, agenda: filtered };
 }
 
 export const COMPLETED_TASK_RETENTION_MS = 12 * 60 * 60 * 1000;
@@ -492,6 +516,7 @@ export function normalizeAppData(raw: unknown): AppData {
       fireflies: settingsSource.fireflies === undefined ? true : Boolean(settingsSource.fireflies),
       themeId: normalizeThemeId(settingsSource.themeId),
       language: normalizeLanguage(settingsSource.language),
+      reminderMinutes: normalizeReminderMinutes(settingsSource.reminderMinutes),
       lastBackupAt: str(settingsSource.lastBackupAt).trim() || undefined,
       activeSessionId: sessions.length > 0 ? sessions[0].id : null
     }
