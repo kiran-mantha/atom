@@ -9,7 +9,13 @@ export function buildBackup(data: AppData): BackupFile {
     app: 'atom-mobile',
     version: 1,
     exportedAt: new Date().toISOString(),
-    data
+    data: {
+      ...data,
+      settings: {
+        ...data.settings,
+        apiKey: ''
+      }
+    }
   };
 }
 
@@ -30,7 +36,14 @@ export function parseBackup(json: string): AppData {
       ? (parsed as Record<string, unknown>).data
       : parsed;
   const data = normalizeAppData(candidate);
-  if (data.checklist.length + data.agenda.length + data.sessions.reduce((sum, s) => sum + s.messages.length, 0) + data.notes.length === 0) {
+  if (
+    data.checklist.length +
+      data.agenda.length +
+      data.sessions.reduce((sum, s) => sum + s.messages.length, 0) +
+      data.notes.length +
+      (data.docNotes?.length ?? 0) ===
+    0
+  ) {
     throw new Error('That backup has no ATOM data in it.');
   }
   return data;

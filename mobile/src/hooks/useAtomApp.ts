@@ -349,11 +349,15 @@ export function useAtomApp() {
   const importBackup = useCallback(
     async (file: File) => {
       const next = await readBackupFile(file);
-      replace(next);
+      const currentApiKey = getData().settings.apiKey;
+      const merged = next.settings.apiKey
+        ? next
+        : D.updateSettings(next, { apiKey: currentApiKey });
+      replace(merged);
       setError(null);
-      return next;
+      return merged;
     },
-    [replace]
+    [getData, replace]
   );
 
   const eraseAll = useCallback(async () => {
