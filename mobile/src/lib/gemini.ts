@@ -43,6 +43,7 @@ function promptData(data: AppData): string {
     '',
     `Current date/time: ${localTime()}.`,
     `The user prefers to be addressed as "${data.settings.honorific}".`,
+    `Preferred conversation language: ${data.settings.language}.`,
     `Active app theme: "${activeTheme.name}" (${activeTheme.id}, ${activeTheme.scheme} mode).`,
     '',
     'Local checklist (open items):',
@@ -67,12 +68,18 @@ Use the provided tools to read and change the local checklist, agenda, daily log
 
 Be warm, concise, and practical. Do not invent data that is not in the local state below.`;
 
+  const language = data.settings.language;
+  const languageRule =
+    language === 'English'
+      ? '\nLanguage: Always converse and store all records in English.'
+      : `\nLanguage: Always understand the user and reply (speak or write) strictly in ${language}. IMPORTANT STORAGE RULE: All saved records (checklist task titles, agenda event titles/locations, daily log entries, remembered facts, and Notes page titles/content) MUST always be translated into clear, natural English before calling any save/create/update tool. When reading back tasks, agenda events, logs, or notes that are stored in English, translate them into ${language} when presenting or speaking them to the user.`;
+
   const modeNote =
     mode === 'voice'
       ? '\nYou are speaking out loud. Use short, natural sentences, no markdown, no bullet lists, and keep answers under about 40 words unless asked for detail.'
       : '\nThe user is reading on a phone screen. Prefer 1-3 short paragraphs and plain text (no markdown tables).';
 
-  return `${base}${modeNote}${promptData(data)}`;
+  return `${base}${languageRule}${modeNote}${promptData(data)}`;
 }
 
 function errorText(err: unknown): string {
