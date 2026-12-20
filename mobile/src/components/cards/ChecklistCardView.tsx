@@ -657,30 +657,32 @@ export function ChecklistCardView({
                       : item.tag}
               </span>
             </div>
-            {!isCockpit && !isKyoto && (
-              <button
-                type="button"
-                onClick={() => onDelete(item.id)}
-                aria-label={`Delete ${item.title}`}
-                className={
-                  isSwiss
-                    ? 'mt-0.5 text-[#525252] hover:text-[#DC2626]'
-                    : isBotanical
-                    ? 'mt-0.5 text-[#7D9183] hover:text-[#B91C1C]'
-                    : isSynth
-                    ? 'mt-0.5 text-[#8C8980] hover:text-[#DC2626]'
-                    : isCyberpunk
-                    ? 'mt-0.5 text-[#9D6B82] hover:text-[#FF1E56]'
-                    : isNothing
-                      ? 'mt-0.5 text-[#71717A] hover:text-[#D71921]'
-                      : 'mt-0.5 text-dark-on-surface-variant hover:text-dark-error'
-                }
-              >
-                <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
-                  delete
-                </span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => onDelete(item.id)}
+              aria-label={`Delete ${item.title}`}
+              className={
+                isSwiss
+                  ? 'mt-0.5 text-[#525252] hover:text-[#DC2626]'
+                  : isKyoto
+                  ? 'mt-0.5 text-[#6E736B] transition-colors hover:text-[#D96B43]'
+                  : isBotanical
+                  ? 'mt-0.5 text-[#7D9183] hover:text-[#B91C1C]'
+                  : isSynth
+                  ? 'mt-0.5 text-[#8C8980] hover:text-[#DC2626]'
+                  : isCyberpunk
+                  ? 'mt-0.5 text-[#9D6B82] hover:text-[#FF1E56]'
+                  : isCockpit
+                  ? 'mt-0.5 text-[#6B7280] transition-colors hover:text-[#EF4444]'
+                  : isNothing
+                    ? 'mt-0.5 text-[#71717A] hover:text-[#D71921]'
+                    : 'mt-0.5 text-dark-on-surface-variant hover:text-dark-error'
+              }
+            >
+              <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                delete
+              </span>
+            </button>
           </div>
         ))}
       </div>
