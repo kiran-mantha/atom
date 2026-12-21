@@ -76,15 +76,6 @@ export function ChecklistCardView({
   const completedTotal = items.filter((item) => item.completed).length;
   const orderedItems = [...activeItems, ...completedItems];
   const active = activeItems.length;
-  const activeByTag = TAGS.reduce<Record<ChecklistTag, number>>(
-    (counts, option) => {
-      counts[option.value] = items.filter(
-        (item) => item.tag === option.value && !item.completed
-      ).length;
-      return counts;
-    },
-    { today: 0, work: 0, errands: 0 }
-  );
 
   const submit = () => {
     const value = draft.trim();
@@ -125,7 +116,7 @@ export function ChecklistCardView({
             aria-label={`Filter category: ${tag}`}
             className="rounded-full border border-[#C084FC]/40 bg-[#C084FC]/20 px-2.5 py-1 font-mono text-label-sm uppercase text-[#E9D5FF] transition-colors hover:bg-[#C084FC]/30"
           >
-            {tag} · {active}
+            {tag}
           </button>
         ) : isCockpit ? (
           <button
@@ -134,7 +125,7 @@ export function ChecklistCardView({
             aria-label={`Change task category, current ${tag}`}
             className="font-mono text-[10px] uppercase text-[#F59E0B] transition-colors hover:text-[#FBBF24]"
           >
-            MODE: {tag} · {active}
+            MODE: {tag}
           </button>
         ) : undefined
       }
@@ -168,7 +159,7 @@ export function ChecklistCardView({
                     : 'bg-[#EDF1E9] text-[#4E6B58] hover:bg-[#E3EAE0]'
                 }`}
               >
-                {option.label} {activeByTag[option.value]}
+                {option.label}
               </button>
             ))}
           </div>
@@ -296,7 +287,7 @@ export function ChecklistCardView({
                     : 'border border-[#2F352C] bg-[#212520] text-[#B9B4AA] hover:text-[#EAE6DF]'
                 }`}
               >
-                {option.label} {activeByTag[option.value]}
+                {option.label}
               </button>
             ))}
           </div>
@@ -313,7 +304,7 @@ export function ChecklistCardView({
                     : 'border-[#0A0A0A] bg-white text-[#0A0A0A]'
                 }`}
               >
-                {option.label} {activeByTag[option.value]}
+                {option.label}
               </button>
             ))}
           </div>
@@ -330,7 +321,7 @@ export function ChecklistCardView({
                     : 'border-[#FF1E56]/50 bg-transparent text-[#FFAC41] hover:border-[#FF1E56]'
                 }`}
               >
-                {option.label} {activeByTag[option.value]}
+                {option.label}
               </button>
             ))}
           </div>
@@ -347,7 +338,7 @@ export function ChecklistCardView({
                     : 'te-key border border-[#C5C1B8] bg-[#F5F4F0] text-[#4A4A45]'
                 }`}
               >
-                {option.label} {activeByTag[option.value]}
+                {option.label}
               </button>
             ))}
           </div>
@@ -364,7 +355,7 @@ export function ChecklistCardView({
                     : 'border-transparent text-[#94A390] hover:text-white'
                 }`}
               >
-                {option.label} {activeByTag[option.value]}
+                {option.label}
               </button>
             ))}
           </div>
@@ -382,7 +373,7 @@ export function ChecklistCardView({
                       : 'border-white/[0.15] text-[#A1A1AA]'
                   }`}
                 >
-                  {option.label} {activeByTag[option.value]}
+                  {option.label}
                 </button>
               ))}
             </div>
@@ -400,7 +391,7 @@ export function ChecklistCardView({
                     : 'border-[#10B981]/35 bg-[#030604] text-[#34D399] hover:border-[#34D399]'
                 }`}
               >
-                {option.label} {activeByTag[option.value]}
+                {option.label}
               </button>
             ))}
           </div>
@@ -419,7 +410,7 @@ export function ChecklistCardView({
                     : 'border-dark-outline-variant text-dark-on-surface-variant'
                 }`}
               >
-                {option.label} {activeByTag[option.value]}
+                {option.label}
               </button>
             ))}
           </div>
