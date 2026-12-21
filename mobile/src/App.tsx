@@ -196,6 +196,7 @@ export default function App() {
           onClose={() => setView('home')}
           onOpenThemes={() => setView('themes')}
           updater={updater}
+          voiceMinimized={voiceMinimized}
         />
         {miniBar}
       </div>

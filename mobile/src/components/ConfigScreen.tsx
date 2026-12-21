@@ -252,9 +252,10 @@ interface ConfigScreenProps {
   onClose: () => void;
   onOpenThemes: () => void;
   updater: UpdaterController;
+  voiceMinimized?: boolean;
 }
 
-export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScreenProps) {
+export function ConfigScreen({ app, onClose, onOpenThemes, updater, voiceMinimized = false }: ConfigScreenProps) {
   const settings = app.store.data.settings;
   const isNiagara = settings.themeId === 'niagara';
   const isUtility = settings.themeId === 'utility';
@@ -546,16 +547,25 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
       <header
         className={
           isKyoto || isBotanical || isSwiss
-            ? 'sticky top-0 z-30 px-4 pb-2 pt-4 safe-top'
+            ? `sticky top-0 z-30 px-4 pb-2 ${voiceMinimized ? 'pt-1' : 'pt-4 safe-top'}`
             : isSynth
-            ? 'sticky top-0 z-30 px-4 pb-2 pt-4 safe-top'
+            ? `sticky top-0 z-30 px-4 pb-2 ${voiceMinimized ? 'pt-1' : 'pt-4 safe-top'}`
             : isCockpit
-            ? 'sticky top-0 z-30 px-gutter-md pb-2 pt-gutter-md safe-top'
+            ? `sticky top-0 z-30 px-gutter-md pb-2 ${voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'}`
             : isNothing
-            ? 'sticky top-0 z-30 bg-[#0D0D0F] px-4 pb-2 pt-3 safe-top'
+            ? `sticky top-0 z-30 bg-[#0D0D0F] px-4 pb-2 ${voiceMinimized ? 'pt-1' : 'pt-3 safe-top'}`
             : isUtility
-              ? 'sticky top-0 z-30 border-b border-[#333A31] bg-[#1E221D] px-4 py-3 safe-top'
-              : 'sticky top-0 z-30 px-gutter-md pb-gutter-sm pt-gutter-md safe-top'
+              ? `sticky top-0 z-30 border-b border-[#333A31] bg-[#1E221D] px-4 ${
+                  voiceMinimized ? 'pb-3 pt-1' : 'py-3 safe-top'
+                }`
+              : `sticky top-0 z-30 px-gutter-md pb-gutter-sm ${
+                  voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'
+                }`
+        }
+        style={
+          voiceMinimized
+            ? { top: 'calc(env(safe-area-inset-top, 0px) + 66px)' }
+            : undefined
         }
       >
         <div
