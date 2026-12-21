@@ -1253,7 +1253,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater }: ConfigScre
                           : 'bg-dark-surface-container'
                     }
                   >
-                    {mins} min before
+                    {mins === 0 ? 'At start time' : `${mins} min before`}
                   </option>
                 ))}
               </select>

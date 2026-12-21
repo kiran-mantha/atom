@@ -19,7 +19,7 @@ export const DEFAULT_HONORIFIC = 'Sir';
 export const DEFAULT_LANGUAGE: AssistantLanguage = 'English';
 export const ASSISTANT_LANGUAGES: AssistantLanguage[] = ['English', 'Hindi', 'Telugu', 'Kannada'];
 export const DEFAULT_REMINDER_MINUTES = 5;
-export const REMINDER_MINUTE_OPTIONS = [5, 10, 15, 30, 60] as const;
+export const REMINDER_MINUTE_OPTIONS = [0, 5, 10, 15, 30, 60] as const;
 export const MAX_CHAT_MESSAGES = 200;
 export const MAX_NOTES = 100;
 
