@@ -68,10 +68,18 @@ export function HomeScreen({
   const [checklistTag, setChecklistTag] = useState<ChecklistTag>('today');
   useEffect(() => {
     if (activeCard !== 'checklist') return;
-    const firstActiveTag = CHECKLIST_TAGS.find((candidate) =>
-      data.checklist.some((item) => item.tag === candidate && !item.completed)
-    );
-    setChecklistTag(firstActiveTag ?? 'today');
+    let bestTag: ChecklistTag = 'today';
+    let bestCount = 0;
+    for (const candidate of CHECKLIST_TAGS) {
+      const count = data.checklist.filter(
+        (item) => item.tag === candidate && !item.completed
+      ).length;
+      if (count > bestCount) {
+        bestCount = count;
+        bestTag = candidate;
+      }
+    }
+    setChecklistTag(bestTag);
     // Only pick the default category when the Daily Task page opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeCard]);
