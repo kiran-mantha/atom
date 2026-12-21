@@ -1,4 +1,4 @@
-import { useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import type { AtomApp } from '../hooks/useAtomApp';
 import { getTheme } from '../lib/themes';
 import type { ChecklistTag } from '../lib/types';
@@ -66,6 +66,15 @@ export function HomeScreen({
 }: HomeScreenProps) {
   const { data } = app.store;
   const [checklistTag, setChecklistTag] = useState<ChecklistTag>('today');
+  useEffect(() => {
+    if (activeCard !== 'checklist') return;
+    const firstActiveTag = CHECKLIST_TAGS.find((candidate) =>
+      data.checklist.some((item) => item.tag === candidate && !item.completed)
+    );
+    setChecklistTag(firstActiveTag ?? 'today');
+    // Only pick the default category when the Daily Task page opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeCard]);
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const handleTouchStart = (e: React.TouchEvent) => {
