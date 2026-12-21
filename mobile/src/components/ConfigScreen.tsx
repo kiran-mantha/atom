@@ -1315,7 +1315,7 @@ export function ConfigScreen({ app, onClose, onOpenThemes, updater, voiceMinimiz
                     }`}
                   >
                     {exactAlarm
-                      ? 'On-time alerts enabled. On HyperOS/Xiaomi, set Battery saver to No restrictions.'
+                      ? 'On-time alerts enabled. If reminders are delayed, set Battery saver to No restrictions for ATOM in your device settings.'
                       : 'Off — reminders may be delayed a few minutes by Android.'}
                   </p>
                 </div>
