@@ -162,7 +162,12 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
       headerRight={
         isCyberpunk ? (
           <span className="shrink-0 border border-[#FF1E56]/50 bg-[#FF1E56]/20 px-2 py-0.5 font-mono text-[11px] text-[#FF1E56]">
-            {String(visibleLogs.length).padStart(2, '0')} TODAY
+            {String(visibleLogs.length).padStart(2, '0')}{' '}
+            {selectedDate === todayIso
+              ? 'TODAY'
+              : selectedDate === yesterdayIso
+                ? 'YESTERDAY'
+                : selectedDate}
           </span>
         ) : isSpatial ? (
           <button
