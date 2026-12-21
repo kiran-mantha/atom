@@ -103,6 +103,9 @@ export function HomeScreen({
   const hasApiKey = app.hasApiKey;
 
   const activeTasks = data.checklist.filter((item) => !item.completed).length;
+  const activeInCurrentTag = data.checklist.filter(
+    (item) => item.tag === checklistTag && !item.completed
+  ).length;
   const upcomingEvents = data.agenda.filter(
     (event) => new Date(event.startIso).getTime() >= Date.now()
   ).length;
@@ -595,7 +598,7 @@ export function HomeScreen({
                 ACTIVE TASKS
               </span>
               <span className="font-display text-display-lg-mobile text-[#D4A373]">
-                {String(activeTasks).padStart(2, '0')}
+                {String(activeInCurrentTag).padStart(2, '0')}
               </span>
             </div>
             <button

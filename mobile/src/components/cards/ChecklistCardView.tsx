@@ -76,7 +76,15 @@ export function ChecklistCardView({
   const completedTotal = items.filter((item) => item.completed).length;
   const orderedItems = [...activeItems, ...completedItems];
   const active = activeItems.length;
-  const allActive = items.filter((item) => !item.completed).length;
+  const activeByTag = TAGS.reduce<Record<ChecklistTag, number>>(
+    (counts, option) => {
+      counts[option.value] = items.filter(
+        (item) => item.tag === option.value && !item.completed
+      ).length;
+      return counts;
+    },
+    { today: 0, work: 0, errands: 0 }
+  );
 
   const submit = () => {
     const value = draft.trim();
@@ -97,11 +105,11 @@ export function ChecklistCardView({
       swissFlush={isSwiss}
       swissEyebrow="01 / TASKS"
       swissStatLabel="ACTIVE"
-      swissStatValue={String(allActive).padStart(2, '0')}
+      swissStatValue={String(active).padStart(2, '0')}
       synthBadge={
         isSynth ? (
           <div className="shrink-0 rounded-sm border border-[#44443E] bg-[#2C2C28] px-3 py-1 font-mono text-headline-md text-[#FF5500]">
-            {String(allActive).padStart(2, '0')}
+            {String(active).padStart(2, '0')}
           </div>
         ) : undefined
       }
@@ -117,7 +125,7 @@ export function ChecklistCardView({
             aria-label={`Filter category: ${tag}`}
             className="rounded-full border border-[#C084FC]/40 bg-[#C084FC]/20 px-2.5 py-1 font-mono text-label-sm uppercase text-[#E9D5FF] transition-colors hover:bg-[#C084FC]/30"
           >
-            {tag}
+            {tag} · {active}
           </button>
         ) : isCockpit ? (
           <button
@@ -126,7 +134,7 @@ export function ChecklistCardView({
             aria-label={`Change task category, current ${tag}`}
             className="font-mono text-[10px] uppercase text-[#F59E0B] transition-colors hover:text-[#FBBF24]"
           >
-            MODE: {tag}
+            MODE: {tag} · {active}
           </button>
         ) : undefined
       }
@@ -160,7 +168,7 @@ export function ChecklistCardView({
                     : 'bg-[#EDF1E9] text-[#4E6B58] hover:bg-[#E3EAE0]'
                 }`}
               >
-                {option.label}
+                {option.label} {activeByTag[option.value]}
               </button>
             ))}
           </div>
@@ -288,7 +296,7 @@ export function ChecklistCardView({
                     : 'border border-[#2F352C] bg-[#212520] text-[#B9B4AA] hover:text-[#EAE6DF]'
                 }`}
               >
-                {option.label}
+                {option.label} {activeByTag[option.value]}
               </button>
             ))}
           </div>
@@ -305,7 +313,7 @@ export function ChecklistCardView({
                     : 'border-[#0A0A0A] bg-white text-[#0A0A0A]'
                 }`}
               >
-                {option.label}
+                {option.label} {activeByTag[option.value]}
               </button>
             ))}
           </div>
@@ -322,7 +330,7 @@ export function ChecklistCardView({
                     : 'border-[#FF1E56]/50 bg-transparent text-[#FFAC41] hover:border-[#FF1E56]'
                 }`}
               >
-                {option.label}
+                {option.label} {activeByTag[option.value]}
               </button>
             ))}
           </div>
@@ -339,7 +347,7 @@ export function ChecklistCardView({
                     : 'te-key border border-[#C5C1B8] bg-[#F5F4F0] text-[#4A4A45]'
                 }`}
               >
-                {option.label}
+                {option.label} {activeByTag[option.value]}
               </button>
             ))}
           </div>
@@ -356,7 +364,7 @@ export function ChecklistCardView({
                     : 'border-transparent text-[#94A390] hover:text-white'
                 }`}
               >
-                {option.label}
+                {option.label} {activeByTag[option.value]}
               </button>
             ))}
           </div>
@@ -374,7 +382,7 @@ export function ChecklistCardView({
                       : 'border-white/[0.15] text-[#A1A1AA]'
                   }`}
                 >
-                  {option.label}
+                  {option.label} {activeByTag[option.value]}
                 </button>
               ))}
             </div>
@@ -392,7 +400,7 @@ export function ChecklistCardView({
                     : 'border-[#10B981]/35 bg-[#030604] text-[#34D399] hover:border-[#34D399]'
                 }`}
               >
-                {option.label}
+                {option.label} {activeByTag[option.value]}
               </button>
             ))}
           </div>
@@ -411,7 +419,7 @@ export function ChecklistCardView({
                     : 'border-dark-outline-variant text-dark-on-surface-variant'
                 }`}
               >
-                {option.label}
+                {option.label} {activeByTag[option.value]}
               </button>
             ))}
           </div>
