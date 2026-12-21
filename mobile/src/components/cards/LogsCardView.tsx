@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Note } from '../../lib/types';
 import { CardShell } from './CardShell';
 
@@ -26,6 +26,12 @@ function formatStamp12(iso: string): string {
   return date
     .toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })
     .toUpperCase();
+}
+
+const disabledClass = 'cursor-not-allowed opacity-30';
+
+function withDisabledClass(className: string, disabled: boolean): string {
+  return disabled ? `${className} ${disabledClass}` : className;
 }
 
 interface LogsCardViewProps {
@@ -56,6 +62,12 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
     return map;
   }, [logs]);
 
+  useEffect(() => {
+    if (selectedDate !== todayIso && !((countByDate.get(selectedDate) ?? 0) > 0)) {
+      setSelectedDate(todayIso);
+    }
+  }, [selectedDate, todayIso, countByDate]);
+
   const visibleLogs = useMemo(
     () => logs.filter((entry) => toLocalYmd(entry.createdAt) === selectedDate).reverse(),
     [logs, selectedDate]
@@ -74,6 +86,10 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
     month: 'short',
     year: 'numeric'
   });
+
+  const now = new Date();
+  const isCurrentMonth =
+    calMonth.year === now.getFullYear() && calMonth.month === now.getMonth();
 
   const isUtility =
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'utility';
@@ -103,6 +119,13 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
   const shiftMonth = (delta: number) => {
     setCalMonth(({ year, month }) => {
       const next = new Date(year, month + delta, 1);
+      const current = new Date();
+      if (
+        next.getFullYear() > current.getFullYear() ||
+        (next.getFullYear() === current.getFullYear() && next.getMonth() > current.getMonth())
+      ) {
+        return { year: current.getFullYear(), month: current.getMonth() };
+      }
       return { year: next.getFullYear(), month: next.getMonth() };
     });
   };
@@ -223,15 +246,18 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
             { label: 'Yesterday', ymd: yesterdayIso }
           ].map((item) => {
             const active = selectedDate === item.ymd;
+            const isDisabled =
+              item.ymd !== todayIso && !((countByDate.get(item.ymd) ?? 0) > 0);
             return (
               <button
                 key={item.ymd}
                 type="button"
+                disabled={isDisabled}
                 onClick={() => {
                   setSelectedDate(item.ymd);
                   setCalendarOpen(false);
                 }}
-                className={
+                className={withDisabledClass(
                   isSwiss
                     ? `border px-2.5 py-1 font-mono text-[10px] uppercase transition-colors ${
                         active
@@ -308,8 +334,9 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                           active
                             ? 'bg-dark-secondary/25 text-dark-secondary border border-dark-secondary/40'
                             : 'bg-dark-surface-container-low text-dark-on-surface-variant border border-dark-outline-variant/50'
-                        }`
-                }
+                        }`,
+                  isDisabled
+                )}
               >
                 {item.label}
               </button>
@@ -401,12 +428,13 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
             </span>
             <button
               type="button"
+              disabled={isCurrentMonth}
               onClick={() => shiftMonth(1)}
               aria-label="Next month"
               className={
                 isSwiss
-                  ? 'flex h-7 w-7 items-center justify-center rounded-none text-[#0A0A0A] hover:bg-[#F5F5F5]'
-                  : 'flex h-7 w-7 items-center justify-center rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container-high'
+                  ? 'flex h-7 w-7 items-center justify-center rounded-none text-[#0A0A0A] hover:bg-[#F5F5F5] disabled:cursor-not-allowed disabled:opacity-30'
+                  : 'flex h-7 w-7 items-center justify-center rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container-high disabled:cursor-not-allowed disabled:opacity-30'
               }
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
@@ -430,15 +458,18 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
               const isSelected = ymd === selectedDate;
               const isToday = ymd === todayIso;
               const hasLogs = (countByDate.get(ymd) ?? 0) > 0;
+              const isFuture = ymd > todayIso;
+              const isDisabled = isFuture || (ymd !== todayIso && !hasLogs);
               return (
                 <button
                   key={ymd}
                   type="button"
+                  disabled={isDisabled}
                   onClick={() => {
                     setSelectedDate(ymd);
                     setCalendarOpen(false);
                   }}
-                  className={`relative flex h-8 flex-col items-center justify-center font-mono text-mono-xs transition-colors ${
+                  className={withDisabledClass(`relative flex h-8 flex-col items-center justify-center font-mono text-mono-xs transition-colors ${
                     isSwiss
                       ? isSelected
                         ? 'bg-[#DC2626] font-semibold text-white'
@@ -456,7 +487,7 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                         : isToday
                           ? 'rounded-sm border border-dark-primary/60 text-dark-primary'
                           : 'rounded-sm text-dark-on-surface hover:bg-dark-surface-container-high'
-                  }`}
+                  }`, isDisabled)}
                 >
                   <span>{day}</span>
                   {hasLogs && (
