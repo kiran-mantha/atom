@@ -5,9 +5,10 @@ interface ThemeScreenProps {
   activeThemeId: ThemeId;
   onSelect: (themeId: ThemeId) => void;
   onClose: () => void;
+  voiceMinimized?: boolean;
 }
 
-export function ThemeScreen({ activeThemeId, onSelect, onClose }: ThemeScreenProps) {
+export function ThemeScreen({ activeThemeId, onSelect, onClose, voiceMinimized = false }: ThemeScreenProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [centeredIndex, setCenteredIndex] = useState(() =>
     Math.max(0, THEMES.findIndex((t) => t.id === activeThemeId))
@@ -58,7 +59,16 @@ export function ThemeScreen({ activeThemeId, onSelect, onClose }: ThemeScreenPro
       className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col justify-between"
       style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 1rem)' }}
     >
-      <header className="sticky top-0 z-30 px-gutter-md pb-gutter-sm pt-gutter-md safe-top">
+      <header
+        className={`sticky top-0 z-30 px-gutter-md pb-gutter-sm ${
+          voiceMinimized ? 'pt-1' : 'pt-gutter-md safe-top'
+        }`}
+        style={
+          voiceMinimized
+            ? { top: 'calc(env(safe-area-inset-top, 0px) + 66px)' }
+            : undefined
+        }
+      >
         <div className="smoked-glass-panel flex items-center justify-between gap-gutter-sm rounded-lg px-gutter-md py-gutter-sm">
           <div className="flex items-center gap-gutter-sm">
             <button

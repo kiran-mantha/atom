@@ -845,7 +845,9 @@ export function AgendaCardView({ events, onAdd, onDelete, onClose }: AgendaCardV
                               ? 'text-label-sm uppercase text-[#EAB308]'
                               : isEditorial
                                 ? 'text-mono-xs uppercase text-[#A89B8E]'
-                                : 'text-label-sm uppercase text-dark-on-surface-variant'
+                                : isMaterial
+                                  ? 'text-mono-xs uppercase text-dark-outline'
+                                  : 'text-label-sm uppercase text-dark-on-surface-variant'
                       }`}
                     >
                       {isSwiss

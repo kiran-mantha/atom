@@ -144,6 +144,14 @@
   background: #FFF8EE !important;
 }
 
+/* Daily Tasks & Logs: disabled Add button when the input is empty */
+[data-theme='brutalist'] section.card-expand-anim form button[type='submit'][aria-label='Add task']:disabled,
+[data-theme='brutalist'] section.card-expand-anim form button[type='submit'][aria-label='Add log entry']:disabled {
+  opacity: 0.4 !important;
+  box-shadow: none !important;
+  cursor: not-allowed;
+}
+
 /* Agenda screen accents (#FCE7F3 header badge, dashed Schedule a block, bordered time box) */
 [data-theme='brutalist'] section.card-expand-anim:has(.eink-agenda-card) > header > div:first-child > div:first-child,
 [data-theme='brutalist'] section.card-expand-anim:has(button:not([type='submit'])) > header > div:first-child > div:first-child:has(> span) {

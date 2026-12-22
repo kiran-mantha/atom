@@ -523,7 +523,7 @@ export function LogsCardView({ logs, onAdd, onDelete, onClose }: LogsCardViewPro
                 isTerminal
                   ? 'border border-[#10B981]/35 bg-[#030604] px-2.5 py-1.5'
                   : isUtility
-                    ? '-mx-gutter-md border-b border-[#2B3129] bg-[#141713] p-gutter-md'
+                    ? '-mx-gutter-md -mt-gutter-sm border-b border-[#2B3129] bg-[#141713] p-gutter-md'
                     : isNiagara
                       ? 'flex-row-reverse'
                       : ''

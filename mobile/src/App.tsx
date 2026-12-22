@@ -180,6 +180,7 @@ export default function App() {
           activeThemeId={themeId}
           onSelect={(nextThemeId) => app.saveSettings({ themeId: nextThemeId })}
           onClose={() => setView('config')}
+          voiceMinimized={voiceMinimized}
         />
         {miniBar}
       </div>
