@@ -1576,7 +1576,7 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
       {/* Visualizer Container */}
       {isBrutal ? (
         <main className="flex flex-1 flex-col justify-center">
-          <div className="relative">
+          <div className="relative -translate-y-[5vh]">
             <div className="flex flex-col items-center justify-center overflow-hidden rounded-sm border-2 border-[#111111] bg-white p-gutter-md shadow-[4px_4px_0_#111111]">
               <RibbonCanvas energy={energy} active={active} themeId={themeId} />
             </div>
