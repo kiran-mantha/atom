@@ -353,6 +353,8 @@ export function ChatCardView({
                   ? 'gap-2'
                   : isSwiss
                   ? 'divide-y divide-[#0A0A0A]'
+                  : isEink
+                  ? 'divide-y divide-[#D6CFC2]'
                   : isCockpit
                   ? 'gap-gutter-xs'
                   : 'gap-gutter-xs'
@@ -515,6 +517,8 @@ export function ChatCardView({
                       ? 'flex items-center justify-between gap-3 rounded-none border-l-2 border-[#F59E0B] bg-[#161D1A] p-3 text-left transition-colors hover:border-[#FBBF24]'
                       : isNothing
                       ? 'flex items-center justify-between gap-gutter-sm rounded-xl border border-white/[0.10] bg-[#1E1E22] px-3.5 py-3 text-left transition-colors hover:bg-[#27272A]/50'
+                      : isEink
+                      ? 'flex items-center justify-between gap-gutter-sm rounded-none p-gutter-sm text-left transition-colors hover:bg-[#EFE9DC]'
                       : 'flex items-center justify-between gap-gutter-sm rounded-sm p-gutter-sm text-left transition-colors hover:bg-dark-surface-container-high'
                   }
                 >

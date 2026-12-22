@@ -28,7 +28,7 @@ export async function syncAgendaReminders(
 
   await LocalNotifications.cancelAll().catch(() => {});
 
-  const safeMinutes = Math.max(1, Math.round(leadMinutes));
+  const safeMinutes = Math.max(0, Math.round(leadMinutes));
   const leadMs = safeMinutes * 60 * 1000;
   const now = Date.now();
   const upcoming = events
@@ -52,7 +52,7 @@ export async function syncAgendaReminders(
   await LocalNotifications.createChannel({
     id: CHANNEL_ID,
     name: 'Agenda reminders',
-    description: `Reminder ${safeMinutes} minutes before an event starts`,
+    description: safeMinutes === 0 ? 'Reminder when an event starts' : `Reminder ${safeMinutes} minutes before an event starts`,
     importance: 3,
     visibility: 1,
     vibration: true
@@ -68,7 +68,7 @@ export async function syncAgendaReminders(
     notifications: upcoming.map(({ event, startsAt }) => ({
       id: reminderId(event.id),
       title: event.title,
-      body: `Starts in ${safeMinutes} minute${safeMinutes === 1 ? '' : 's'} · ${reminderTime(startsAt)}`,
+      body: safeMinutes === 0 ? `Starts now · ${reminderTime(startsAt)}` : `Starts in ${safeMinutes} minute${safeMinutes === 1 ? '' : 's'} · ${reminderTime(startsAt)}`,
       channelId: CHANNEL_ID,
       smallIcon: 'ic_stat_atom',
       schedule: {

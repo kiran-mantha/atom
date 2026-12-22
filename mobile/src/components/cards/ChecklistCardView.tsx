@@ -76,7 +76,6 @@ export function ChecklistCardView({
   const completedTotal = items.filter((item) => item.completed).length;
   const orderedItems = [...activeItems, ...completedItems];
   const active = activeItems.length;
-  const allActive = items.filter((item) => !item.completed).length;
 
   const submit = () => {
     const value = draft.trim();
@@ -97,11 +96,11 @@ export function ChecklistCardView({
       swissFlush={isSwiss}
       swissEyebrow="01 / TASKS"
       swissStatLabel="ACTIVE"
-      swissStatValue={String(allActive).padStart(2, '0')}
+      swissStatValue={String(active).padStart(2, '0')}
       synthBadge={
         isSynth ? (
           <div className="shrink-0 rounded-sm border border-[#44443E] bg-[#2C2C28] px-3 py-1 font-mono text-headline-md text-[#FF5500]">
-            {String(allActive).padStart(2, '0')}
+            {String(active).padStart(2, '0')}
           </div>
         ) : undefined
       }

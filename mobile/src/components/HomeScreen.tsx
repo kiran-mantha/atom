@@ -1,4 +1,4 @@
-import { useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import type { AtomApp } from '../hooks/useAtomApp';
 import { getTheme } from '../lib/themes';
 import type { ChecklistTag } from '../lib/types';
@@ -66,6 +66,23 @@ export function HomeScreen({
 }: HomeScreenProps) {
   const { data } = app.store;
   const [checklistTag, setChecklistTag] = useState<ChecklistTag>('today');
+  useEffect(() => {
+    if (activeCard !== 'checklist') return;
+    let bestTag: ChecklistTag = 'today';
+    let bestCount = 0;
+    for (const candidate of CHECKLIST_TAGS) {
+      const count = data.checklist.filter(
+        (item) => item.tag === candidate && !item.completed
+      ).length;
+      if (count > bestCount) {
+        bestCount = count;
+        bestTag = candidate;
+      }
+    }
+    setChecklistTag(bestTag);
+    // Only pick the default category when the Daily Task page opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeCard]);
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -103,6 +120,9 @@ export function HomeScreen({
   const hasApiKey = app.hasApiKey;
 
   const activeTasks = data.checklist.filter((item) => !item.completed).length;
+  const activeInCurrentTag = data.checklist.filter(
+    (item) => item.tag === checklistTag && !item.completed
+  ).length;
   const upcomingEvents = data.agenda.filter(
     (event) => new Date(event.startIso).getTime() >= Date.now()
   ).length;
@@ -595,7 +615,7 @@ export function HomeScreen({
                 ACTIVE TASKS
               </span>
               <span className="font-display text-display-lg-mobile text-[#D4A373]">
-                {String(activeTasks).padStart(2, '0')}
+                {String(activeInCurrentTag).padStart(2, '0')}
               </span>
             </div>
             <button

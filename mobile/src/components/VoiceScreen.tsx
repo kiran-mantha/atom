@@ -1574,7 +1574,30 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
       )}
 
       {/* Visualizer Container */}
-      {isMaterial ? (
+      {isBrutal ? (
+        <main className="flex flex-1 flex-col justify-center">
+          <div className="relative -translate-y-[5vh]">
+            <div className="flex flex-col items-center justify-center overflow-hidden rounded-sm border-2 border-[#111111] bg-white p-gutter-md shadow-[4px_4px_0_#111111]">
+              <RibbonCanvas energy={energy} active={active} themeId={themeId} />
+            </div>
+            <section
+              aria-label="Voice transcript"
+              className="no-scrollbar absolute inset-x-0 top-full mt-gutter-md flex h-[12vh] flex-col justify-between gap-1 overflow-y-auto rounded-sm border-2 border-[#111111] bg-[#FFFDF9] p-gutter-sm shadow-[4px_4px_0_#111111]"
+            >
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[#52525B]">
+                LIVE TRANSCRIPT
+              </span>
+              {transcriptList}
+              {(!active || app.audio.micError || app.error) && (
+                <div className="flex flex-col items-center gap-gutter-sm">
+                  {startOrKeyCta}
+                  {errorBlock}
+                </div>
+              )}
+            </section>
+          </div>
+        </main>
+      ) : isMaterial ? (
         <div className="flex flex-1 flex-col overflow-hidden rounded-[28px] border border-white/10 bg-[#1E1C22] p-5">
           <div className="flex min-h-0 flex-1 items-center justify-center">
             <RibbonCanvas energy={energy} active={active} themeId={themeId} />
@@ -1610,7 +1633,7 @@ export function VoiceScreen({ app, onMinimize, onEnd, onOpenConfig }: VoiceScree
       )}
 
       {/* Transcript Area */}
-      {!isMaterial && (
+      {!isMaterial && !isBrutal && (
         <section
           aria-label="Voice transcript"
           className={
